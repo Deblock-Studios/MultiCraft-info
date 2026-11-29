@@ -908,12 +908,19 @@
     "author": "",
     "sourceLang": "fr",
     "availableLangs": [
+      "ar",
       "bn",
       "de",
+      "en",
+      "es",
       "fr",
+      "id",
       "ja",
+      "ko",
+      "nl",
       "ru",
-      "tr"
+      "tr",
+      "zh"
     ]
   },
   {

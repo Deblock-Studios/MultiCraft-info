@@ -1,27 +1,34 @@
 {
   "providers": [
     {
-      "provider": "vyceai.com",
+      "provider": "vyceai",
       "endpoint": "https://vyceai.com/v1",
-      "model": "deepseek-v4.1",
+      "model": "glm-5.3-flash",
       "ok": false,
-      "reason": "requête témoin refusée HTTP 403 — {\"error\":{\"message\":\"This model requires lite tier or higher. Upgrade your account to access it.\",\"type\":\"permission_error\",\"param\":null,\"code\":\"tier_required\"}}"
+      "reason": "authentification refusée HTTP 401 — {\"error\":{\"message\":\"Invalid API key.\",\"type\":\"authentication_error\",\"param\":null,\"code\":\"invalid_api_key\"},\"request_id\":\"req_mx2ay65d67d10e515340\"}"
     },
     {
-      "provider": "UnoRouter",
-      "endpoint": "https://api.unorouter.com/v1",
-      "model": "gpt-oss-120b:free",
+      "provider": "vyceai",
+      "endpoint": "https://vyceai.com/v1",
+      "model": "nemotron-3.5-super-vl",
       "ok": false,
-      "reason": "requête témoin refusée HTTP 403 — {\"error\":{\"code\":\"consent_required\",\"message\":\"gpt-oss-120b:free needs your consent for these providers: gq (United States), ltr (United States). Give it once at https://unorouter.com/consents?model=gpt-oss-120b%3Afree; it covers every model these providers serve. (request id: 2026112210075565925836"
+      "reason": "authentification refusée HTTP 401 — {\"error\":{\"message\":\"Invalid API key.\",\"type\":\"authentication_error\",\"param\":null,\"code\":\"invalid_api_key\"},\"request_id\":\"req_mx2ay6ake7041d1f9fca\"}"
     },
     {
-      "provider": "OrcaRouter",
-      "endpoint": "https://api.orcarouter.ai/v1",
-      "model": "deepseek/deepseek-chat",
+      "provider": "vyceai",
+      "endpoint": "https://vyceai.com/v1",
+      "model": "gpt-oss-120b",
       "ok": false,
-      "reason": "requête témoin refusée HTTP 402 — {\"error\":{\"message\":\"You're out of credits — this request needs $0.0002. Add credits to keep going: https://www.orcarouter.ai/console/billing?ref=err_credit_gate#add-credits (request id: 202611221007562409229938268d9d6Y52wNeD5)\",\"type\":\"insufficient_quota\",\"param\":\"\",\"code\":\"insufficient_user_quota\""
+      "reason": "authentification refusée HTTP 401 — {\"error\":{\"message\":\"Invalid API key.\",\"type\":\"authentication_error\",\"param\":null,\"code\":\"invalid_api_key\"},\"request_id\":\"req_mx2ay6f8ce789c0b0f4d\"}"
+    },
+    {
+      "provider": "vyceai",
+      "endpoint": "https://vyceai.com/v1",
+      "model": "wave",
+      "ok": false,
+      "reason": "authentification refusée HTTP 401 — {\"error\":{\"message\":\"Invalid API key.\",\"type\":\"authentication_error\",\"param\":null,\"code\":\"invalid_api_key\"},\"request_id\":\"req_mx2ay6jje3e73587cd0c\"}"
     }
   ],
   "usableProviders": 0,
-  "totalProviders": 3
+  "totalProviders": 4
 }

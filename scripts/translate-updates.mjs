@@ -68,11 +68,24 @@ const rejected = new Map(); // nom → raison du rejet
 // Une requête bloquée ne doit pas geler le job.
 const REQUEST_TIMEOUT_MS = Number(process.env.TRANSLATE_TIMEOUT_MS || 120_000);
 // Appels simultanés.
-const CONCURRENCY = Math.max(1, Number(process.env.TRANSLATE_CONCURRENCY || 4));
+const CONCURRENCY = Math.max(1, Number(process.env.TRANSLATE_CONCURRENCY || 3));
 // Pause avant la seconde chance quand tous les modèles ont refusé.
 const OUTAGE_WAIT_MS = Math.max(0, Number(process.env.TRANSLATE_OUTAGE_WAIT_MS ?? 60_000));
 // Échecs tolérés avec un même modèle avant de passer au suivant.
 const MAX_FAILURES = Math.max(0, Number(process.env.TRANSLATE_MAX_FAILURES ?? 5));
+
+// Limites imposées par l'API.
+// 1 000 tokens maximum par requête (réponse), appliqué à toutes les requêtes.
+const MAX_TOKENS = Math.max(1, Number(process.env.TRANSLATE_MAX_TOKENS || 1000));
+// 30 requêtes par minute au maximum : une requête toutes les 2 s. Par défaut
+// 2,2 s (≈ 27 requêtes/min) pour garder une marge de sécurité.
+const MIN_INTERVAL_MS = Math.max(0, Number(process.env.TRANSLATE_MIN_INTERVAL_MS ?? 2_200));
+// Les articles sont découpés en parties courtes pour que la traduction tienne
+// dans MAX_TOKENS (certaines langues, comme le hindi, utilisent beaucoup de tokens).
+const CHUNK_CHARS = Math.max(200, Number(process.env.TRANSLATE_CHUNK_CHARS || 800));
+// On arrête de lancer de nouveaux articles avant la limite du job GitHub ;
+// le reste sera traduit au prochain run.
+const DEADLINE = Date.now() + Math.max(1, Number(process.env.TRANSLATE_MAX_MINUTES || 335)) * 60_000;
 
 if (!ENDPOINT) {
   console.error('Aucun endpoint de traduction : définir TRANSLATE_ENDPOINT (NexRouter).');
@@ -87,6 +100,20 @@ const hash = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 1
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+// Limiteur de débit global : chaque requête réserve son créneau, donc deux
+// requêtes (même relancées ou simultanées) sont toujours espacées de
+// MIN_INTERVAL_MS, quelle que soit la concurrence.
+let nextSlot = Date.now();
+async function throttle() {
+  const now = Date.now();
+  const start = Math.max(now, nextSlot);
+  nextSlot = start + MIN_INTERVAL_MS;
+  if (start > now) await sleep(start - now);
+}
+
+// Retire un éventuel bloc de réflexion <think>…</think> (modèles Qwen).
+const stripThink = t => String(t ?? '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+
 // Message d'erreur lisible : le corps de la réponse contient la vraie cause.
 async function httpError(res, label) {
   let body = '';
@@ -97,6 +124,7 @@ async function httpError(res, label) {
 // Requête témoin : prouve qu'un modèle répond vraiment.
 async function probe(p) {
   try {
+    await throttle();
     const res = await fetch(`${p.endpoint}/chat/completions`, {
       method: 'POST',
       headers: {
@@ -106,6 +134,7 @@ async function probe(p) {
       body: JSON.stringify({
         model: p.model,
         temperature: 0.2,
+        max_tokens: MAX_TOKENS,
         messages: [{ role: 'user', content: 'Bonjour.' }],
       }),
       signal: AbortSignal.timeout(60_000),
@@ -130,6 +159,7 @@ async function probe(p) {
 // Un modèle est retenu si la clé est acceptée et si la requête témoin aboutit.
 async function checkProvider(p) {
   try {
+    await throttle();
     const res = await fetch(`${p.endpoint}/models`, {
       headers: { 'Authorization': `Bearer ${p.key}` },
       signal: AbortSignal.timeout(30_000),
@@ -166,6 +196,7 @@ async function callModel(system, user, retries = 3) {
   const url = `${active.endpoint}/chat/completions`;
   for (let attempt = 1; attempt <= retries; attempt++) {
     try {
+      await throttle();
       const res = await fetch(url, {
         method: 'POST',
         headers: {
@@ -175,6 +206,7 @@ async function callModel(system, user, retries = 3) {
         body: JSON.stringify({
           model: active.model,
           temperature: 0.2,
+          max_tokens: MAX_TOKENS,
           messages: [
             { role: 'system', content: system },
             { role: 'user',   content: user   },
@@ -199,8 +231,14 @@ async function callModel(system, user, retries = 3) {
       }
 
       const data = await res.json();
-      const text = data?.choices?.[0]?.message?.content ?? '';
-      if (!text.trim()) throw new Error('réponse vide');
+      const choice = data?.choices?.[0];
+      if (choice?.finish_reason === 'length') {
+        const err = new Error(`réponse tronquée (limite de ${MAX_TOKENS} tokens) — réduire TRANSLATE_CHUNK_CHARS`);
+        err.fatal = true; // relancer donnerait le même résultat
+        throw err;
+      }
+      const text = stripThink(choice?.message?.content);
+      if (!text) throw new Error('réponse vide');
       return text;
     } catch (err) {
       console.warn(`  ⚠ tentative ${attempt}/${retries} (${active.model}) : ${err.message}`);
@@ -240,11 +278,55 @@ STRICT RULES:
 - If the file starts with YAML front-matter (--- ... ---):
   keep the keys unchanged; translate only the values,
   except for keys named: slug, date, author, lang, layout, permalink.
+- The input may be only one part of a longer document: translate exactly
+  what is given, never add or complete anything.
 - Natural, fluent ${LANG_NAMES[target]}; keep the author's tone.
 - Output ONLY the translated Markdown. No preamble, no commentary,
   no surrounding code fence.`;
 
-  return callModel(system, markdown);
+  // Une requête par partie : chacune doit tenir dans MAX_TOKENS.
+  const parts = splitMarkdown(markdown, CHUNK_CHARS);
+  const out = [];
+  for (const [i, part] of parts.entries()) {
+    if (parts.length > 1) console.log(`   partie ${i + 1}/${parts.length}`);
+    out.push((await callModel(system, part)).trim());
+  }
+  return out.join('\n\n');
+}
+
+// Découpe le Markdown en parties d'au plus `limit` caractères, aux lignes
+// vides, sans jamais couper un front-matter ni un bloc de code.
+function splitMarkdown(md, limit) {
+  const lines = md.replace(/\r\n/g, '\n').split('\n');
+  const blocks = [];
+  let cur = [];
+  let inFence = false;
+  let inFM = lines[0]?.trim() === '---';
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    cur.push(line);
+    if (inFM) { if (i > 0 && line.trim() === '---') inFM = false; continue; }
+    if (/^\s*(```|~~~)/.test(line)) inFence = !inFence;
+    if (!inFence && line.trim() === '') { blocks.push(cur.join('\n')); cur = []; }
+  }
+  if (cur.length) blocks.push(cur.join('\n'));
+
+  // Un bloc trop long (sans code ni front-matter) est coupé ligne par ligne.
+  const items = [];
+  for (const b of blocks) {
+    const atomic = b.includes('```') || b.includes('~~~') || /^---\n/.test(b);
+    if (b.length > limit && !atomic) items.push(...b.split('\n'));
+    else items.push(b);
+  }
+
+  const chunks = [];
+  let acc = '';
+  for (const it of items) {
+    if (acc && (acc + '\n' + it).length > limit) { chunks.push(acc); acc = ''; }
+    acc = acc ? acc + '\n' + it : it;
+  }
+  if (acc) chunks.push(acc);
+  return chunks.map(c => c.trim()).filter(Boolean);
 }
 
 async function exists(p) {
@@ -310,10 +392,12 @@ async function runPool(jobs) {
   const failures = [];
   let index = 0;
   let skipped = 0;
+  let deferred = 0;
 
   async function worker() {
     while (index < jobs.length) {
       const job = jobs[index++];
+      if (Date.now() > DEADLINE) { deferred++; continue; } // repris au prochain run
       if (bulkRejection || exhaustedReason) {
         skipped++;
         failures.push({ ...job, error: bulkRejection || exhaustedReason, skipped: true });
@@ -334,6 +418,7 @@ async function runPool(jobs) {
   }
 
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, jobs.length) }, worker));
+  if (deferred) console.warn(`  ⏳ ${deferred} traduction(s) reportée(s) au prochain run (temps maximum atteint)`);
   if (skipped) console.error(`  ✗ ${skipped} traduction(s) non tentée(s) : ${bulkRejection || exhaustedReason}`);
   return failures;
 }
@@ -427,7 +512,7 @@ for (const slug of dirs) {
   if (!postJobs.length && !touched) console.log(`= ${slug} : à jour`);
 }
 
-console.log(`${jobs.length} traduction(s) à produire (concurrence ${CONCURRENCY})`);
+console.log(`${jobs.length} traduction(s) à produire (concurrence ${CONCURRENCY}, max. 1 requête / ${MIN_INTERVAL_MS / 1000} s, ${MAX_TOKENS} tokens max)`);
 
 let failures = [];
 

@@ -1,34 +1,13 @@
 {
   "providers": [
     {
-      "provider": "vyceai",
-      "endpoint": "https://vyceai.com/v1",
-      "model": "glm-5.3-flash",
-      "ok": false,
-      "reason": "authentification refusée HTTP 401 — {\"error\":{\"message\":\"Invalid API key.\",\"type\":\"authentication_error\",\"param\":null,\"code\":\"invalid_api_key\"},\"request_id\":\"req_mx2ay65d67d10e515340\"}"
-    },
-    {
-      "provider": "vyceai",
-      "endpoint": "https://vyceai.com/v1",
-      "model": "nemotron-3.5-super-vl",
-      "ok": false,
-      "reason": "authentification refusée HTTP 401 — {\"error\":{\"message\":\"Invalid API key.\",\"type\":\"authentication_error\",\"param\":null,\"code\":\"invalid_api_key\"},\"request_id\":\"req_mx2ay6ake7041d1f9fca\"}"
-    },
-    {
-      "provider": "vyceai",
-      "endpoint": "https://vyceai.com/v1",
-      "model": "gpt-oss-120b",
-      "ok": false,
-      "reason": "authentification refusée HTTP 401 — {\"error\":{\"message\":\"Invalid API key.\",\"type\":\"authentication_error\",\"param\":null,\"code\":\"invalid_api_key\"},\"request_id\":\"req_mx2ay6f8ce789c0b0f4d\"}"
-    },
-    {
-      "provider": "vyceai",
-      "endpoint": "https://vyceai.com/v1",
-      "model": "wave",
-      "ok": false,
-      "reason": "authentification refusée HTTP 401 — {\"error\":{\"message\":\"Invalid API key.\",\"type\":\"authentication_error\",\"param\":null,\"code\":\"invalid_api_key\"},\"request_id\":\"req_mx2ay6jje3e73587cd0c\"}"
+      "provider": "nexrouter",
+      "endpoint": "https://nexrouter.creatif-france.workers.dev/v1",
+      "model": "groq/qwen/qwen3.8-27b",
+      "ok": true,
+      "reason": null
     }
   ],
-  "usableProviders": 0,
-  "totalProviders": 4
+  "usableProviders": 1,
+  "totalProviders": 1
 }

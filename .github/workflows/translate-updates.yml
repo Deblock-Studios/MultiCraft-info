@@ -28,11 +28,9 @@ jobs:
     env:
       TRANSLATE_PROVIDER: nexrouter
       TRANSLATE_API_KEY: ${{ secrets.TRANSLATE_API_KEY }}
-      TRANSLATE_ENDPOINT: ${{ secrets.TRANSLATE_ENDPOINT }}
-      # Modèle primaire
-      TRANSLATE_MODEL: glm-5.3-flash
-      # Modèles de secours, dans l'ordre
-      TRANSLATE_MODEL_FALLBACKS: "nemotron-3.5-super-vl,gpt-oss-120b,wave"
+      TRANSLATE_ENDPOINT: https://nexrouter.creatif-france.workers.dev/v1
+      # Modèle
+      TRANSLATE_MODEL: groq/qwen/qwen3.8-27b
     steps:
       - uses: actions/checkout@v4
         with:

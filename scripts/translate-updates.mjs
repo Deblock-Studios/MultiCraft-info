@@ -4,7 +4,7 @@
  *   node scripts/translate-updates.mjs           # traduit ce qui manque
  *   node scripts/translate-updates.mjs --check   # vérifie les modèles
  *
- * Un seul fournisseur : VyceAI (TRANSLATE_API_KEY / TRANSLATE_ENDPOINT).
+ * Un seul fournisseur : NexRouter (TRANSLATE_API_KEY / TRANSLATE_ENDPOINT).
  * Modèles essayés dans l'ordre : TRANSLATE_MODEL, puis TRANSLATE_MODEL_FALLBACKS
  * (par défaut glm-5.3-flash, nemotron-3.5-super-vl, gpt-oss-120b, wave).
  * Le premier dont la requête témoin aboutit est utilisé seul pour toutes les
@@ -34,9 +34,9 @@ const SRC_FR  = 'post.md';
 const SRC_EN  = 'post-en.md';
 const STICKY_FILE = path.join(UPDATES, '.translate-model');
 
-// --- VyceAI : un seul fournisseur, plusieurs modèles ------------------------
+// --- NexRouter : un seul fournisseur, plusieurs modèles ------------------------
 
-const ENDPOINT = (process.env.TRANSLATE_ENDPOINT || 'https://vyceai.com/v1').replace(/\/+$/, '');
+const ENDPOINT = (process.env.TRANSLATE_ENDPOINT || '').trim().replace(/\/+$/, '');
 const API_KEY  = process.env.TRANSLATE_API_KEY;
 
 const DEFAULT_MODELS = ['glm-5.3-flash', 'nemotron-3.5-super-vl', 'gpt-oss-120b', 'wave'];
@@ -74,8 +74,12 @@ const OUTAGE_WAIT_MS = Math.max(0, Number(process.env.TRANSLATE_OUTAGE_WAIT_MS ?
 // Échecs tolérés avec un même modèle avant de passer au suivant.
 const MAX_FAILURES = Math.max(0, Number(process.env.TRANSLATE_MAX_FAILURES ?? 5));
 
+if (!ENDPOINT) {
+  console.error('Aucun endpoint de traduction : définir TRANSLATE_ENDPOINT (NexRouter).');
+  process.exit(1);
+}
 if (!PROVIDERS.length) {
-  console.error('Aucune clé de traduction : définir TRANSLATE_API_KEY (VyceAI).');
+  console.error('Aucune clé de traduction : définir TRANSLATE_API_KEY (NexRouter).');
   process.exit(1);
 }
 
@@ -399,7 +403,7 @@ if (process.argv.includes('--check') || process.env.TRANSLATE_CHECK) {
     const verdict = await checkProvider(p);
     console.log(verdict.ok ? '  ✓ opérationnel' : `  ✗ ${verdict.reason}`);
     report.push({
-      provider: 'vyceai',
+      provider: 'nexrouter',
       endpoint: p.endpoint,
       model: p.model,
       ok: verdict.ok,
@@ -428,7 +432,7 @@ console.log(`${jobs.length} traduction(s) à produire (concurrence ${CONCURRENCY
 let failures = [];
 
 if (jobs.length) {
-  console.log(`modèles VyceAI, dans l'ordre : ${PROVIDERS.map(p => p.name).join(' → ')} (bascule après ${MAX_FAILURES} échecs)`);
+  console.log(`modèles NexRouter, dans l'ordre : ${PROVIDERS.map(p => p.name).join(' → ')} (bascule après ${MAX_FAILURES} échecs)`);
 
   // Passe au modèle suivant et vérifie qu'il répond vraiment. Dès qu'un
   // modèle répond, il devient « sticky » : il sert pour toutes les

@@ -21,14 +21,14 @@ jobs:
   translate:
     runs-on: ubuntu-latest
     timeout-minutes: 350
-    # Un seul fournisseur : VyceAI. Le script essaie le premier modèle, puis
+    # Un seul fournisseur : NexRouter. Le script essaie le premier modèle, puis
     # descend la liste tant qu'aucun ne répond vraiment. Dès qu'un modèle
     # fonctionne, il est utilisé seul pour toutes les traductions du run
     # (« sticky model ») et mémorisé pour les runs suivants.
     env:
-      TRANSLATE_PROVIDER: vyceai
-      TRANSLATE_API_KEY: ${{ secrets.VYCEAI_API_KEY }}
-      TRANSLATE_ENDPOINT: ${{ vars.VYCEAI_ENDPOINT }}
+      TRANSLATE_PROVIDER: nexrouter
+      TRANSLATE_API_KEY: ${{ secrets.TRANSLATE_API_KEY }}
+      TRANSLATE_ENDPOINT: ${{ secrets.TRANSLATE_ENDPOINT }}
       # Modèle primaire
       TRANSLATE_MODEL: glm-5.3-flash
       # Modèles de secours, dans l'ordre
@@ -48,7 +48,7 @@ jobs:
         with:
           node-version: 20
 
-      - name: Vérifier VyceAI
+      - name: Vérifier NexRouter
         continue-on-error: true
         run: node scripts/translate-updates.mjs --check
 

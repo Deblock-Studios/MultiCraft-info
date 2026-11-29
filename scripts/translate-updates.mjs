@@ -75,14 +75,20 @@ const OUTAGE_WAIT_MS = Math.max(0, Number(process.env.TRANSLATE_OUTAGE_WAIT_MS ?
 const MAX_FAILURES = Math.max(0, Number(process.env.TRANSLATE_MAX_FAILURES ?? 5));
 
 // Limites imposées par l'API.
-// 1 000 tokens maximum par requête (réponse), appliqué à toutes les requêtes.
+// 1 000 tokens maximum par requête (plafond), ET 1 000 tokens de sortie par
+// MINUTE au total (limite Groq « OTPM », erreur 429 sinon) : le limiteur
+// ci-dessous compte les tokens sur une fenêtre glissante d'une minute.
 const MAX_TOKENS = Math.max(1, Number(process.env.TRANSLATE_MAX_TOKENS || 1000));
+const TOKENS_PER_MIN = Math.max(1, Number(process.env.TRANSLATE_TOKENS_PER_MIN || 1000));
+const TOKEN_BUDGET = Math.floor(TOKENS_PER_MIN * 0.95); // marge de sécurité
+const WINDOW_MS = Number(process.env.TRANSLATE_WINDOW_MS || 60_000);
+const PROBE_TOKENS = 200;
 // 30 requêtes par minute au maximum : une requête toutes les 2 s. Par défaut
 // 2,2 s (≈ 27 requêtes/min) pour garder une marge de sécurité.
 const MIN_INTERVAL_MS = Math.max(0, Number(process.env.TRANSLATE_MIN_INTERVAL_MS ?? 2_200));
 // Les articles sont découpés en parties courtes pour que la traduction tienne
 // dans MAX_TOKENS (certaines langues, comme le hindi, utilisent beaucoup de tokens).
-const CHUNK_CHARS = Math.max(200, Number(process.env.TRANSLATE_CHUNK_CHARS || 800));
+const CHUNK_CHARS = Math.max(200, Number(process.env.TRANSLATE_CHUNK_CHARS || 500));
 // On arrête de lancer de nouveaux articles avant la limite du job GitHub ;
 // le reste sera traduit au prochain run.
 const DEADLINE = Date.now() + Math.max(1, Number(process.env.TRANSLATE_MAX_MINUTES || 335)) * 60_000;
@@ -100,15 +106,42 @@ const hash = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 1
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-// Limiteur de débit global : chaque requête réserve son créneau, donc deux
-// requêtes (même relancées ou simultanées) sont toujours espacées de
-// MIN_INTERVAL_MS, quelle que soit la concurrence.
+// Limiteur global, deux contraintes à la fois :
+//  - une requête toutes les MIN_INTERVAL_MS (requêtes par minute) ;
+//  - au plus TOKEN_BUDGET tokens de sortie par fenêtre glissante d'une minute.
+// Une requête « réserve » son max_tokens avant de partir ; une fois la réponse
+// reçue, la réservation est remplacée par les tokens réellement consommés.
+const spent = [];            // { t, n } : tokens utilisés (ou réservés) à l'instant t
 let nextSlot = Date.now();
-async function throttle() {
-  const now = Date.now();
-  const start = Math.max(now, nextSlot);
-  nextSlot = start + MIN_INTERVAL_MS;
-  if (start > now) await sleep(start - now);
+let gate = Promise.resolve(); // les admissions se font une par une
+
+function acquire(reserve) {
+  const run = gate.then(async () => {
+    for (;;) {
+      const now = Date.now();
+      while (spent.length && now - spent[0].t >= WINDOW_MS) spent.shift();
+      const used = spent.reduce((a, e) => a + e.n, 0);
+      // `used === 0` : une requête plus grosse que le budget part quand même, seule.
+      if (used + reserve <= TOKEN_BUDGET || used === 0) {
+        const wait = nextSlot - now;
+        if (wait > 0) await sleep(wait);
+        break;
+      }
+      await sleep(Math.max(200, spent[0].t + WINDOW_MS - now + 200));
+    }
+    const t = Date.now();
+    nextSlot = t + MIN_INTERVAL_MS;
+    const slot = { t, n: reserve };
+    spent.push(slot);
+    return slot;
+  });
+  gate = run.catch(() => {});
+  return run;
+}
+// Remplace la réservation par la consommation réelle (si l'API la donne).
+function settle(slot, data) {
+  const n = data?.usage?.completion_tokens;
+  if (Number.isFinite(n)) slot.n = n;
 }
 
 // Retire un éventuel bloc de réflexion <think>…</think> (modèles Qwen).
@@ -116,15 +149,18 @@ const stripThink = t => String(t ?? '').replace(/<think>[\s\S]*?<\/think>/gi, ''
 
 // Message d'erreur lisible : le corps de la réponse contient la vraie cause.
 async function httpError(res, label) {
-  let body = '';
-  try { body = (await res.text()).replace(/\s+/g, ' ').slice(0, 300); } catch {}
-  return new Error(`${label} HTTP ${res.status}${body ? ` — ${body}` : ''}`);
+  let full = '';
+  try { full = (await res.text()).replace(/\s+/g, ' '); } catch {}
+  const body = full.slice(0, 300);
+  const err = new Error(`${label} HTTP ${res.status}${body ? ` — ${body}` : ''}`);
+  err.body = full;
+  return err;
 }
 
 // Requête témoin : prouve qu'un modèle répond vraiment.
 async function probe(p) {
   try {
-    await throttle();
+    const slot = await acquire(PROBE_TOKENS);
     const res = await fetch(`${p.endpoint}/chat/completions`, {
       method: 'POST',
       headers: {
@@ -134,7 +170,7 @@ async function probe(p) {
       body: JSON.stringify({
         model: p.model,
         temperature: 0.2,
-        max_tokens: MAX_TOKENS,
+        max_tokens: PROBE_TOKENS,
         messages: [{ role: 'user', content: 'Bonjour.' }],
       }),
       signal: AbortSignal.timeout(60_000),
@@ -143,13 +179,17 @@ async function probe(p) {
       // Une réponse 200 mais vide ne compte pas.
       try {
         const data = await res.json();
-        const text = data?.choices?.[0]?.message?.content ?? '';
-        if (!String(text).trim()) return { ok: false, reason: 'requête témoin : réponse vide' };
+        settle(slot, data);
+        const choice = data?.choices?.[0];
+        const text = stripThink(choice?.message?.content);
+        // Réponse coupée par la limite = le modèle répond bien (il réfléchit longtemps).
+        if (!text && choice?.finish_reason !== 'length') return { ok: false, reason: 'requête témoin : réponse vide' };
       } catch {
         return { ok: false, reason: 'requête témoin : réponse illisible' };
       }
       return { ok: true };
     }
+    slot.n = 0;
     return { ok: false, reason: (await httpError(res, 'requête témoin refusée')).message };
   } catch (err) {
     return { ok: false, reason: `requête témoin impossible : ${err.message}` };
@@ -159,7 +199,7 @@ async function probe(p) {
 // Un modèle est retenu si la clé est acceptée et si la requête témoin aboutit.
 async function checkProvider(p) {
   try {
-    await throttle();
+    await acquire(0);
     const res = await fetch(`${p.endpoint}/models`, {
       headers: { 'Authorization': `Bearer ${p.key}` },
       signal: AbortSignal.timeout(30_000),
@@ -192,11 +232,11 @@ function probeActive() {
   return activeProbe;
 }
 
-async function callModel(system, user, retries = 3) {
+async function callModel(system, user, maxTokens = MAX_TOKENS, retries = 5) {
   const url = `${active.endpoint}/chat/completions`;
   for (let attempt = 1; attempt <= retries; attempt++) {
     try {
-      await throttle();
+      const slot = await acquire(maxTokens);
       const res = await fetch(url, {
         method: 'POST',
         headers: {
@@ -206,7 +246,7 @@ async function callModel(system, user, retries = 3) {
         body: JSON.stringify({
           model: active.model,
           temperature: 0.2,
-          max_tokens: MAX_TOKENS,
+          max_tokens: maxTokens,
           messages: [
             { role: 'system', content: system },
             { role: 'user',   content: user   },
@@ -215,12 +255,24 @@ async function callModel(system, user, retries = 3) {
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });
 
+      if (!res.ok) slot.n = 0; // une requête refusée ne consomme pas de tokens
       const retryable = res.status === 400 || res.status === 408 ||
         res.status === 409 || res.status === 422 || res.status === 429 || res.status >= 500;
       if (retryable) {
         const retryAfter = Number(res.headers.get('retry-after'));
         const err = await httpError(res, 'temporaire — retry');
         if (Number.isFinite(retryAfter) && retryAfter > 0) err.retryAfter = retryAfter;
+        if (!err.retryAfter && res.status === 429) {
+          // « Please try again in 12.3s » (ou 1m2.5s) dans le message de l'API.
+          const phrase = /try again in\s+([0-9hms.]+)/i.exec(err.body || '')?.[1];
+          if (phrase) {
+            const mm = /(\d+)m(?!s)/.exec(phrase);
+            const ss = /([\d.]+)s/.exec(phrase.replace(/ms/g, ''));
+            err.retryAfter = (mm ? Number(mm[1]) * 60 : 0) + (ss ? Number(ss[1]) : 0) || 5;
+          } else {
+            err.retryAfter = 30;
+          }
+        }
         if (res.status === 400 || res.status === 422) err.invalidRequest = true;
         throw err;
       }
@@ -231,10 +283,12 @@ async function callModel(system, user, retries = 3) {
       }
 
       const data = await res.json();
+      settle(slot, data);
       const choice = data?.choices?.[0];
       if (choice?.finish_reason === 'length') {
-        const err = new Error(`réponse tronquée (limite de ${MAX_TOKENS} tokens) — réduire TRANSLATE_CHUNK_CHARS`);
+        const err = new Error(`réponse tronquée (limite de ${maxTokens} tokens) — réduire TRANSLATE_CHUNK_CHARS`);
         err.fatal = true; // relancer donnerait le même résultat
+        err.truncated = true;
         throw err;
       }
       const text = stripThink(choice?.message?.content);
@@ -256,7 +310,7 @@ async function callModel(system, user, retries = 3) {
       }
       if (err.fatal || attempt === retries) throw err;
       const waitMs = err.retryAfter
-        ? Math.min(err.retryAfter * 1000, 60_000)
+        ? Math.min(err.retryAfter * 1000 + 1000, 90_000)
         : Math.min(2000 * 2 ** (attempt - 1), 30_000);
       await sleep(waitMs);
     }
@@ -289,7 +343,17 @@ STRICT RULES:
   const out = [];
   for (const [i, part] of parts.entries()) {
     if (parts.length > 1) console.log(`   partie ${i + 1}/${parts.length}`);
-    out.push((await callModel(system, part)).trim());
+    // On ne réserve que ce qu'il faut (le budget de tokens par minute est la
+    // vraie limite) ; si la réponse est coupée, nouvel essai avec le plafond.
+    const est = Math.min(MAX_TOKENS, Math.max(150, Math.ceil(part.length * 0.7)));
+    let text;
+    try {
+      text = await callModel(system, part, est);
+    } catch (err) {
+      if (!err.truncated || est >= MAX_TOKENS) throw err;
+      text = await callModel(system, part, MAX_TOKENS);
+    }
+    out.push(text.trim());
   }
   return out.join('\n\n');
 }
@@ -512,7 +576,7 @@ for (const slug of dirs) {
   if (!postJobs.length && !touched) console.log(`= ${slug} : à jour`);
 }
 
-console.log(`${jobs.length} traduction(s) à produire (concurrence ${CONCURRENCY}, max. 1 requête / ${MIN_INTERVAL_MS / 1000} s, ${MAX_TOKENS} tokens max)`);
+console.log(`${jobs.length} traduction(s) à produire (concurrence ${CONCURRENCY}, max. 1 requête / ${MIN_INTERVAL_MS / 1000} s, ${TOKENS_PER_MIN} tokens/min, ${MAX_TOKENS} tokens max par requête)`);
 
 let failures = [];
 

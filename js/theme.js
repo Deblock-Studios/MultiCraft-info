@@ -41,7 +41,13 @@
     { id: 'pink',   hex: '#ec4899' },
     { id: 'red',    hex: '#ef4444' },
     { id: 'orange', hex: '#f97316' },
-    { id: 'amber',  hex: '#eab308' }
+    { id: 'amber',  hex: '#eab308' },
+    // Couleurs de Noël : débloquées une par une au calendrier de l'avent
+    // (js/advent.js les marque dans mc_advent_unlocked). Refusées avant.
+    { id: 'noel',   hex: '#d92b2b', seasonal: true },
+    { id: 'gold',   hex: '#d4af37', seasonal: true },
+    { id: 'ice',    hex: '#7dd3fc', seasonal: true },
+    { id: 'ginger', hex: '#b45309', seasonal: true }
   ];
 
   // Rôles Material copiés dans --md-sys-color-*. Les tonalités (tones) sont
@@ -110,6 +116,18 @@
       if (ACCENTS[i].id === id) return ACCENTS[i];
     }
     return ACCENTS[0];
+  }
+
+  // Une couleur saisonnière n'est utilisable qu'une fois sa case ouverte au
+  // calendrier de l'avent : l'id de la récompense est « accent-<id> ».
+  function accentLocked(accent) {
+    if (!accent || !accent.seasonal) return false;
+    try {
+      const list = JSON.parse(localStorage.getItem('mc_advent_unlocked') || '[]');
+      return !(Array.isArray(list) && list.indexOf('accent-' + accent.id) !== -1);
+    } catch (e) {
+      return true;
+    }
   }
 
   function prefersDark() {
@@ -240,6 +258,7 @@
 
   function setAccent(id) {
     const accent = getAccent(id);
+    if (accentLocked(accent)) return;
     write(ACCENT_STORAGE_KEY, accent.id);
     syncChoices();
     if (root.classList.contains(THEME_CLASS)) refreshPalette();
@@ -343,6 +362,14 @@
   /* ── Démarrage ─────────────────────────────────────────────────────────── */
 
   root.setAttribute('data-scheme', read(SCHEME_STORAGE_KEY, SCHEMES, 'auto'));
+
+  // Une couleur de Noël mémorisée peut avoir perdu son déblocage (stockage
+  // effacé, autre profil) : on retombe alors sur le vert par défaut.
+  (function resetLockedAccent() {
+    const stored = getAccent(read(ACCENT_STORAGE_KEY, ACCENTS.map(function (a) { return a.id; }), 'green'));
+    if (accentLocked(stored)) write(ACCENT_STORAGE_KEY, 'green');
+  })();
+
   applyTheme(read(THEME_STORAGE_KEY, THEMES, 'normal'));
 
   // Le fond « auto » suit le système tant que la page est ouverte.

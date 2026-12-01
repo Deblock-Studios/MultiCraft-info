@@ -946,6 +946,9 @@
     serveurs: document.getElementById('page-serveurs'),
     stats: document.getElementById('page-stats'),
     'le-jeu': document.getElementById('page-le-jeu'),
+    // Calendrier de l'avent : la section n'existe qu'en décembre (js/advent.js
+    // la retire du DOM hors saison, la route /avent retombe alors sur l'accueil).
+    avent: document.getElementById('page-avent'),
     profil: document.getElementById('page-profil'),
     compte: document.getElementById('page-compte'),
   };

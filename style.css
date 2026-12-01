@@ -4401,3 +4401,636 @@ body.modal-open {
     font-size: 1.25rem;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Calendrier de l'avent (js/advent.js)
+   Le calendrier n'existe que du 1er au 25 décembre, mais ses récompenses
+   (effets, cosmétiques, badges) restent utilisables toute l'année : leurs
+   styles sont donc permanents. Tout passe par les variables du site, ce qui
+   fait suivre le thème Material sans règle dédiée dans material.css.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.advent-nav-link[hidden],
+.settings-swatch[hidden],
+.settings-advent[hidden] {
+  display: none !important;
+}
+
+/* ── Page du calendrier ── */
+
+.advent-progress {
+  margin: 0 0 0.9rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.advent-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(114px, 1fr));
+  gap: 10px;
+}
+
+.advent-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 118px;
+  padding: 16px 8px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(160deg, var(--bg-card-hover), var(--bg-card));
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: transform var(--transition), border-color var(--transition),
+    box-shadow var(--transition), background var(--transition);
+}
+
+.advent-tile:hover {
+  transform: translateY(-3px);
+  border-color: rgba(217, 43, 43, 0.55);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
+}
+
+.advent-tile:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+.advent-tile-num {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+
+.advent-tile-face {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.advent-tile-label {
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.advent-tile.is-locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: var(--bg-surface);
+  box-shadow: none;
+}
+
+.advent-tile.is-locked:hover {
+  transform: none;
+  border-color: var(--border-strong);
+}
+
+.advent-tile.is-available {
+  border-color: rgba(217, 43, 43, 0.45);
+  background: linear-gradient(160deg, rgba(217, 43, 43, 0.18), var(--bg-card));
+}
+
+.advent-tile.is-available .advent-tile-label {
+  color: #f0a6a6;
+}
+
+.advent-tile.is-claimed {
+  border-color: rgba(242, 201, 76, 0.32);
+}
+
+.advent-tile.is-today::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px rgba(242, 201, 76, 0.6);
+  pointer-events: none;
+}
+
+.advent-tile.is-active::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+
+.advent-tile.is-refused {
+  animation: adventShake 0.45s ease;
+}
+
+.advent-note {
+  margin-top: 0.9rem;
+  font-size: 0.84rem;
+  color: #f0a6a6;
+}
+
+.advent-footnote {
+  margin-top: 1.4rem;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--text-dim);
+}
+
+.advent-hint {
+  margin-bottom: 0.6rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.advent-subtitle {
+  margin: 0.2rem 0 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ── Détail d'une case ── */
+
+.advent-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.advent-modal[hidden] {
+  display: none;
+}
+
+.advent-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 6, 8, 0.74);
+  backdrop-filter: blur(3px);
+}
+
+.advent-modal-card {
+  position: relative;
+  width: min(420px, 100%);
+  padding: 26px 24px 22px;
+  border-radius: 18px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  text-align: center;
+  animation: adventPop 0.28s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.advent-modal-card:focus {
+  outline: none;
+}
+
+.advent-modal-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+
+.advent-modal-close:hover {
+  background: var(--bg-card-hover);
+  color: var(--text);
+}
+
+.advent-modal-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.advent-modal-icon {
+  margin: 0.5rem 0 0.2rem;
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+.advent-modal-card h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.15rem;
+}
+
+.advent-modal-desc {
+  margin-bottom: 0.9rem;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.advent-modal-hint {
+  margin-bottom: 0.9rem;
+  font-size: 0.76rem;
+  color: var(--text-dim);
+}
+
+.advent-modal-card .btn {
+  min-width: 150px;
+}
+
+/* ── Cosmétiques sur la photo de profil ── */
+
+.deblock-user-info {
+  position: relative;
+}
+
+.advent-cosmetic-layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.advent-cosmetic-layer svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.advent-cosmetic-layer--mini {
+  inset: auto;
+  left: 0.3rem;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin-top: -13px;
+}
+
+.advent-badge-inline {
+  margin-left: 0.3rem;
+  font-size: 0.95em;
+}
+
+.advent-cosmetic-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 0.4rem;
+}
+
+.advent-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 98px;
+  padding: 10px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card-hover);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: border-color var(--transition), transform var(--transition),
+    box-shadow var(--transition);
+}
+
+.advent-choice:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+}
+
+.advent-choice.is-active {
+  border-color: var(--green);
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+
+.advent-choice-preview {
+  position: relative;
+  display: block;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #2a3442, #182028);
+}
+
+.advent-choice-face {
+  position: absolute;
+  inset: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 32%, #55637a, #232c38);
+}
+
+.advent-cosmetic-layer--preview {
+  inset: 0;
+}
+
+.advent-choice-name {
+  line-height: 1.3;
+  text-align: center;
+}
+
+.advent-badge-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.advent-badge-choice {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card-hover);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.advent-badge-choice:hover {
+  border-color: var(--green-dim);
+}
+
+.advent-badge-choice.is-active {
+  border-color: var(--green);
+  background: var(--green-glow);
+}
+
+/* ── Menu Paramètres : effets débloqués ── */
+
+.settings-advent {
+  margin-top: 12px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border-strong);
+}
+
+/* ── Couche des effets visuels ── */
+
+.advent-effects {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.advent-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Neige */
+.advent-flake {
+  position: absolute;
+  top: -6vh;
+  color: #eaf4ff;
+  line-height: 1;
+  text-shadow: 0 0 6px rgba(234, 244, 255, 0.55);
+  animation: adventFall linear infinite;
+}
+
+@keyframes adventFall {
+  from {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(var(--drift, 0vw), 122vh, 0) rotate(210deg);
+  }
+}
+
+/* Étoiles */
+.advent-star {
+  position: absolute;
+  width: var(--size, 3px);
+  height: var(--size, 3px);
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 7px #ffffff, 0 0 14px rgba(255, 255, 255, 0.55);
+  animation: adventTwinkle ease-in-out infinite alternate;
+}
+
+@keyframes adventTwinkle {
+  from {
+    opacity: 0.15;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 0.95;
+    transform: scale(1.15);
+  }
+}
+
+/* Confettis */
+.advent-confetti {
+  position: absolute;
+  top: -4vh;
+  width: 7px;
+  height: 11px;
+  border-radius: 2px;
+  animation: adventConfetti linear infinite;
+}
+
+@keyframes adventConfetti {
+  from {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(4vw, 112vh, 0) rotate(var(--spin, 360deg));
+  }
+}
+
+/* Cadeaux et boules qui montent */
+.advent-ornament {
+  position: absolute;
+  bottom: -8vh;
+  line-height: 1;
+  animation: adventRise linear infinite;
+}
+
+@keyframes adventRise {
+  from {
+    transform: translate3d(0, 0, 0) rotate(-12deg);
+  }
+  to {
+    transform: translate3d(-3vw, -122vh, 0) rotate(24deg);
+  }
+}
+
+/* Guirlande lumineuse */
+.advent-layer--lights {
+  height: 74px;
+}
+
+.advent-wire {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 74px;
+}
+
+.advent-bulb {
+  position: absolute;
+  width: 8px;
+  height: 11px;
+  margin-left: -4px;
+  border-radius: 50% 50% 42% 42%;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor, 0 0 20px currentColor;
+  animation: adventFlicker 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes adventFlicker {
+  from {
+    opacity: 0.45;
+    filter: brightness(0.8);
+  }
+  to {
+    opacity: 1;
+    filter: brightness(1.3);
+  }
+}
+
+/* Lueur de bougies */
+.advent-layer--glow {
+  background:
+    radial-gradient(55% 45% at 0% 0%, rgba(255, 170, 80, 0.18), transparent 70%),
+    radial-gradient(45% 40% at 100% 100%, rgba(255, 120, 60, 0.14), transparent 70%);
+  animation: adventGlow 5s ease-in-out infinite alternate;
+}
+
+@keyframes adventGlow {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Aurore boréale : posée sur le fond ambiant existant */
+html.advent-aurora .ambient-bg::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(38% 28% at 30% 30%, rgba(56, 189, 148, 0.35), transparent 70%),
+    radial-gradient(34% 26% at 70% 55%, rgba(96, 165, 250, 0.28), transparent 70%),
+    radial-gradient(42% 28% at 55% 18%, rgba(167, 139, 250, 0.22), transparent 70%);
+  filter: blur(50px);
+  opacity: 0.8;
+  animation: adventAurora 22s ease-in-out infinite alternate;
+}
+
+@keyframes adventAurora {
+  from {
+    transform: translate3d(-3%, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(4%, 3%, 0) scale(1.12);
+  }
+}
+
+/* Cadre sucre d'orge */
+html.advent-candy::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  border: 7px solid transparent;
+  border-image: repeating-linear-gradient(45deg, #d92b2b 0 12px, #ffffff 12px 24px) 7;
+  pointer-events: none;
+}
+
+/* ── Animations communes ── */
+
+@keyframes adventPop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes adventShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-2px); }
+}
+
+/* ── Mouvement réduit : les particules deviennent un décor fixe ── */
+
+@media (prefers-reduced-motion: reduce) {
+  .advent-flake,
+  .advent-confetti {
+    animation: none;
+    top: var(--y, 40vh);
+  }
+
+  .advent-ornament {
+    animation: none;
+    bottom: var(--y, 40vh);
+  }
+
+  .advent-star,
+  .advent-bulb,
+  .advent-layer--glow,
+  html.advent-aurora .ambient-bg::after {
+    animation: none;
+  }
+
+  .advent-tile,
+  .advent-choice {
+    transition: none;
+  }
+}
+
+/* ── Petits écrans ── */
+
+@media (max-width: 560px) {
+  .advent-grid {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 8px;
+  }
+
+  .advent-tile {
+    min-height: 100px;
+    padding: 14px 6px 10px;
+  }
+
+  .advent-tile-face {
+    font-size: 1.5rem;
+  }
+
+  .advent-choice {
+    width: 84px;
+  }
+}

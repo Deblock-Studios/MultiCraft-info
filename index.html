@@ -523,6 +523,9 @@
         <a href="/serveurs" class="nav-link" data-nav="serveurs" data-i18n="nav.servers">Serveurs</a>
         <a href="/stats" class="nav-link" data-nav="stats" data-i18n="nav.stats">Stats</a>
         <a href="/le-jeu" class="nav-link" data-nav="le-jeu" data-i18n="nav.theGame">Le jeu</a>
+        <!-- Lien du calendrier de l'avent : masqué jusqu'à confirmation de la
+             saison par js/advent.js (1er → 25 décembre uniquement). -->
+        <a href="/avent" class="nav-link advent-nav-link" data-nav="avent" hidden>Calendrier de l’avent</a>
         <a href="https://multicraft-hub.netlify.app/" class="nav-link">Multicraft Hub</a>
       </nav>
       <!-- Sélecteur de thème : bouton Paramètres + menu Normal / Material Design 3 -->
@@ -594,8 +597,27 @@
                       style="--swatch: #f97316" data-i18n-aria-label="settings.accentOrange" aria-label="Orange" title="Orange"></button>
               <button type="button" class="settings-swatch" role="radio" aria-checked="false" data-accent-choice="amber"
                       style="--swatch: #eab308" data-i18n-aria-label="settings.accentAmber" aria-label="Ambre" title="Ambre"></button>
+              <!-- Couleurs de Noël : révélées par js/advent.js une fois la case
+                   correspondante du calendrier ouverte (js/theme.js les refuse
+                   tant qu'elles sont verrouillées). -->
+              <button type="button" class="settings-swatch advent-accent" role="radio" aria-checked="false" data-accent-choice="noel"
+                      style="--swatch: #d92b2b" aria-label="Rouge Noël" title="Rouge Noël" hidden></button>
+              <button type="button" class="settings-swatch advent-accent" role="radio" aria-checked="false" data-accent-choice="gold"
+                      style="--swatch: #d4af37" aria-label="Or festif" title="Or festif" hidden></button>
+              <button type="button" class="settings-swatch advent-accent" role="radio" aria-checked="false" data-accent-choice="ice"
+                      style="--swatch: #7dd3fc" aria-label="Bleu glacial" title="Bleu glacial" hidden></button>
+              <button type="button" class="settings-swatch advent-accent" role="radio" aria-checked="false" data-accent-choice="ginger"
+                      style="--swatch: #b45309" aria-label="Pain d’épice" title="Pain d’épice" hidden></button>
             </div>
             <p class="settings-hint" data-i18n="settings.accentHint">La palette Material est calculée à partir de cette couleur.</p>
+          </div>
+
+          <!-- Effets débloqués au calendrier de l'avent : la section n'apparaît
+               qu'une fois une récompense ouverte (js/advent.js). -->
+          <div class="settings-advent" id="settings-advent" hidden>
+            <p class="settings-menu-title" id="settings-advent-title">Effets de Noël</p>
+            <div class="settings-row" id="settings-advent-list"></div>
+            <p class="settings-hint" id="settings-advent-hint">Débloqués au calendrier de l’avent. Enregistrés sur cet appareil.</p>
           </div>
         </div>
       </div>
@@ -803,6 +825,31 @@
       <div id="datacenters-container" class="datacenters-grid"></div>
     </section>
     <!-- Page Compte Deblock / Deblock Account page -->
+    <!-- Calendrier de l'avent — section retirée du DOM hors décembre par js/advent.js -->
+    <section id="page-avent" class="page">
+      <div class="page-header">
+        <h1 class="porthole-title" id="advent-title">Calendrier de l’avent</h1>
+        <p class="page-subtitle" id="advent-subtitle">Une case par jour, du 1er au 25 décembre. Chaque case débloque un effet, une couleur ou un cosmétique à garder toute l’année.</p>
+      </div>
+      <p class="advent-progress" id="advent-progress" aria-live="polite">0 / 25 cases ouvertes</p>
+      <div class="advent-grid" id="advent-grid" role="list"></div>
+      <p class="advent-note" id="advent-note" aria-live="polite" hidden></p>
+      <p class="advent-footnote">Les récompenses débloquées restent disponibles après le 25 décembre, dans les paramètres du site et sur votre profil.</p>
+
+      <!-- Détail d'une case (construit par js/advent.js) -->
+      <div class="advent-modal" id="advent-modal" hidden>
+        <div class="advent-modal-backdrop" data-advent-close></div>
+        <div class="advent-modal-card" role="dialog" aria-modal="true" aria-labelledby="advent-modal-title" tabindex="-1">
+          <button type="button" class="advent-modal-close" data-advent-close aria-label="Fermer">✕</button>
+          <p class="advent-modal-eyebrow" id="advent-modal-eyebrow"></p>
+          <div class="advent-modal-icon" id="advent-modal-icon" aria-hidden="true"></div>
+          <h2 id="advent-modal-title"></h2>
+          <p class="advent-modal-desc" id="advent-modal-desc"></p>
+          <p class="advent-modal-hint" id="advent-modal-hint" hidden></p>
+          <button type="button" class="btn btn-primary" id="advent-modal-action" hidden></button>
+        </div>
+      </div>
+    </section>
     <section id="page-compte" class="page auth-page">
       <div class="auth-layout">
         <div class="auth-hero">
@@ -958,6 +1005,15 @@
         <button id="deblock-logout-btn" class="btn btn-secondary" data-i18n="profile.logoutBtn">Se déconnecter</button>
       </div>
       <!-- Danger zone -->
+      <!-- Cosmétiques de Noël — rempli par js/advent.js, masqué tant qu'aucune
+           récompense de ce type n'a été débloquée. -->
+      <div class="profile-section" id="advent-profile-section" hidden>
+        <h3 id="advent-profile-title">Cosmétiques de Noël</h3>
+        <p class="advent-hint" id="advent-profile-hint">Débloqués au calendrier de l’avent et appliqués sur cet appareil.</p>
+        <div class="advent-cosmetic-grid" id="advent-cosmetic-grid"></div>
+        <h4 class="advent-subtitle" id="advent-badge-title">Badge</h4>
+        <div class="advent-badge-grid" id="advent-badge-grid"></div>
+      </div>
       <div class="profile-section profile-danger">
         <h3 data-i18n="profile.deleteAccount">Supprimer mon compte</h3>
         <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.75rem;" data-i18n="profile.deleteConfirm">
@@ -1165,7 +1221,8 @@
 <script defer src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script defer src="/i18n.js"></script>
 <script defer src="/js/theme.js"></script>
-<script defer src="/js/deblock-auth.js"></script>
+  <script defer src="/js/deblock-auth.js"></script>
+  <script defer src="/js/advent.js"></script>
 <script defer src="/script.js"></script>
 <script defer src="/banner.js"></script>
   <!-- 100% privacy-first analytics -->

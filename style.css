@@ -1607,6 +1607,29 @@ body.modal-open {
   margin: 0.25rem 0 0;
 }
 
+.footer-telegram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-top: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.04);
+  text-decoration: none;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.footer-telegram:hover,
+.footer-telegram:focus-visible {
+  color: #fff;
+  background: #229ed9;
+  border-color: #229ed9;
+  transform: translateY(-1px);
+}
+
 @media (max-width: 600px) {
   .footer-top {
     flex-direction: column;

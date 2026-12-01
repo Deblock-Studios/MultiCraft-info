@@ -629,6 +629,15 @@ html.theme-material .home-card:nth-child(2):hover {
   border-radius: 56px 20px 56px 56px;
 }
 
+/* Carte Telegram : pleine largeur, sous les deux autres. */
+html.theme-material .home-card:nth-child(3) {
+  grid-column: 1 / -1;
+  min-height: clamp(160px, 16vw, 200px);
+  background: var(--m3-secondary-container);
+  color: var(--m3-on-secondary-container);
+  border-radius: 56px 56px 20px 56px;
+}
+
 html.theme-material .home-card-icon {
   display: grid;
   place-items: center;

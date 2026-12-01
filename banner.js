@@ -11,6 +11,10 @@
    *
    *   **fr:** Message en français
    *   **en:** English message
+   *   **de:** Deutsche Nachricht
+   *
+   * Une ligne peut être ajoutée pour n'importe quelle langue du site ; à
+   * défaut de traduction, la bannière affiche le message français.
    */
   var COLOR_MAP = {
     'vert':  { bg: '#16a34a', text: '#fff' },
@@ -21,7 +25,7 @@
   };
 
   function parseBanner(raw) {
-    var result = { isDisplayed: false, fr: '', en: '', color: null };
+    var result = { isDisplayed: false, messages: {}, fr: '', en: '', color: null };
 
     // Extract frontmatter between first two ---
     var fmMatch = raw.match(/^---\s*\n([\s\S]*?)\n---/);
@@ -29,7 +33,8 @@
       var fm = fmMatch[1];
       var displayedMatch = fm.match(/isDisplayed\s*:\s*(\S+)/i);
       if (displayedMatch) {
-        result.isDisplayed = displayedMatch[1].trim().toLowerCase() === 'oui';
+        var displayed = displayedMatch[1].trim().toLowerCase();
+        result.isDisplayed = displayed === 'oui' || displayed === 'yes' || displayed === 'true';
       }
       var colorMatch = fm.match(/color\s*:\s*(\S+)/i);
       if (colorMatch) {
@@ -37,11 +42,15 @@
       }
     }
 
-    // Extract **fr:** and **en:** lines
-    var frMatch = raw.match(/\*\*fr:\*\*\s*(.+)/i);
-    var enMatch = raw.match(/\*\*en:\*\*\s*(.+)/i);
-    if (frMatch) result.fr = frMatch[1].trim();
-    if (enMatch) result.en = enMatch[1].trim();
+    // Une ligne « **<langue>:** message » par langue disponible.
+    var lineRe = /^\s*\*\*([a-z]{2,3}(?:-[a-z]{2})?):\*\*\s*(.+)$/gim;
+    var line;
+    while ((line = lineRe.exec(raw))) {
+      var code = line[1].toLowerCase();
+      if (!result.messages[code]) result.messages[code] = line[2].trim();
+    }
+    result.fr = result.messages.fr || '';
+    result.en = result.messages.en || '';
 
     return result;
   }
@@ -52,7 +61,7 @@
   // (instead of a plain "1") means the banner reappears whenever the
   // announcement is changed — it is only hidden for content already seen.
   function signature(data) {
-    var s = (data.fr || '') + '|' + (data.en || '') + '|' + (data.color || '');
+    var s = JSON.stringify(data.messages || {}) + '|' + (data.color || '');
     var h = 5381;
     for (var i = 0; i < s.length; i++) {
       h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
@@ -83,8 +92,10 @@
       return;
     }
 
-    var lang = (window.i18n && window.i18n.lang) || 'fr';
-    var msg = lang === 'en' ? data.en : data.fr;
+    var lang = ((window.i18n && window.i18n.lang) || 'fr').toLowerCase();
+    var base = lang.split('-')[0];
+    // Langue choisie, puis français (langue de référence du site), puis anglais.
+    var msg = data.messages[lang] || data.messages[base] || data.fr || data.en || '';
     var closeLabel = lang === 'en' ? 'Close announcement' : 'Fermer l\'annonce';
 
     banner.innerHTML = '';

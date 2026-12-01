@@ -2077,7 +2077,53 @@ html.theme-material .m3-ripple-wave {
     width: calc(100% - 24px);
   }
 
+  /* La barre doit tenir dans la largeur d'un téléphone : les contrôles de
+     droite rétrécissent avec la largeur au lieu de pousser la pastille de
+     compte hors de l'écran (cela élargissait toute la page et laissait une
+     bande morte sur le côté droit). Les clamp() retrouvent les tailles
+     ci-dessus dès ~450 px. */
   html.theme-material .header-inner {
-    padding: 0 6px 0 16px;
+    gap: clamp(3px, 1.4vw, 8px);
+    padding: 0 clamp(4px, 1.6vw, 6px) 0 clamp(10px, 4.5vw, 16px);
+  }
+
+  html.theme-material .logo {
+    gap: clamp(6px, 2vw, 10px);
+    font-size: clamp(0.88rem, 3.4vw, 1.05rem);
+  }
+
+  html.theme-material .logo::before {
+    width: clamp(20px, 6.4vw, 26px);
+    height: clamp(20px, 6.4vw, 26px);
+  }
+
+  html.theme-material .nav-toggle {
+    padding: clamp(0.3rem, 1.6vw, 0.55rem);
+  }
+
+  html.theme-material .settings-toggle {
+    width: clamp(30px, 9.5vw, 40px);
+    height: clamp(30px, 9.5vw, 40px);
+  }
+
+  html.theme-material .settings-toggle svg {
+    width: clamp(14px, 4.2vw, 17px);
+    height: clamp(14px, 4.2vw, 17px);
+  }
+
+  html.theme-material .lang-toggle {
+    height: clamp(30px, 9.5vw, 40px);
+    padding: 0 clamp(7px, 2.4vw, 12px);
+    gap: clamp(4px, 1.4vw, 6px);
+  }
+
+  html.theme-material #deblock-login-btn {
+    height: clamp(30px, 9.5vw, 40px);
+    padding: 0 clamp(8px, 3vw, 18px);
+  }
+
+  html.theme-material .deblock-user-info {
+    gap: 0.25rem;
+    padding: 0.2rem 0.35rem;
   }
 }

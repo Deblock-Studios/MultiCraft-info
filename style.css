@@ -3740,6 +3740,10 @@ body.modal-open {
     flex-direction: column;
     align-items: stretch;
     gap: 0.65rem;
+    /* En colonne, un conteneur qui peut passer à la ligne mesure chaque ligne
+       sur son contenu : les enfants ne s'étiraient plus et débordaient sur
+       les écrans étroits (~320 px). */
+    flex-wrap: nowrap;
   }
 
   .search-bar {

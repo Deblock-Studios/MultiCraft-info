@@ -1,6 +1,6 @@
 ---
 isDisplayed: oui
-color: green
+color: vert
 ---
 
 **fr:** 🎄 DÉCEMBRE est là ! Le calendrier de l'avent MultiCraft Info est disponible ! Ouvrez-le chaque jour pour débloquer des effets hivernaux, des thèmes de Noël et des cosmétiques de profil (nouveauté !). Ces récompenses seront rares à l'avenir, ne les manquez pas ! ❄️

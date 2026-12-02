@@ -1,5 +1,6 @@
 /* ── MultiCraft Info — apparence et thème ───────────────────────────────────
-   Trois réglages, tous mémorisés sur l'appareil (localStorage) :
+   Trois réglages, enregistrés sur le compte (js/user-prefs.js) et recopiés
+   dans localStorage pour un affichage immédiat au chargement :
 
      mc_theme     normal | material   habillage général du site
      mc_scheme    auto | light | dark | amoled   fond du thème Material
@@ -244,9 +245,15 @@
     else clearPalette();
   }
 
+  // Le compte garde ces réglages : on prévient js/user-prefs.js de l'envoi.
+  function syncAccount() {
+    if (window.UserPrefs && window.UserPrefs.push) window.UserPrefs.push();
+  }
+
   function setTheme(theme) {
     write(THEME_STORAGE_KEY, THEMES.indexOf(theme) !== -1 ? theme : 'normal');
     applyTheme(theme);
+    syncAccount();
   }
 
   function setScheme(scheme) {
@@ -254,6 +261,7 @@
     root.setAttribute('data-scheme', read(SCHEME_STORAGE_KEY, SCHEMES, 'auto'));
     syncChoices();
     if (root.classList.contains(THEME_CLASS)) refreshPalette();
+    syncAccount();
   }
 
   function setAccent(id) {
@@ -262,6 +270,7 @@
     write(ACCENT_STORAGE_KEY, accent.id);
     syncChoices();
     if (root.classList.contains(THEME_CLASS)) refreshPalette();
+    syncAccount();
   }
 
   // Coche les options correspondant aux réglages enregistrés.
@@ -365,12 +374,24 @@
 
   // Une couleur de Noël mémorisée peut avoir perdu son déblocage (stockage
   // effacé, autre profil) : on retombe alors sur le vert par défaut.
-  (function resetLockedAccent() {
+  function resetLockedAccent() {
     const stored = getAccent(read(ACCENT_STORAGE_KEY, ACCENTS.map(function (a) { return a.id; }), 'green'));
     if (accentLocked(stored)) write(ACCENT_STORAGE_KEY, 'green');
-  })();
+  }
 
+  resetLockedAccent();
   applyTheme(read(THEME_STORAGE_KEY, THEMES, 'normal'));
+
+  // Le compte vient d'être lu (connexion, autre appareil) : on applique ses
+  // réglages, y compris les couleurs de Noël qu'il a débloquées.
+  function reloadStoredPrefs() {
+    root.setAttribute('data-scheme', read(SCHEME_STORAGE_KEY, SCHEMES, 'auto'));
+    resetLockedAccent();
+    applyTheme(read(THEME_STORAGE_KEY, THEMES, 'normal'));
+    syncChoices();
+  }
+
+  doc.addEventListener('prefschange', reloadStoredPrefs);
 
   // Le fond « auto » suit le système tant que la page est ouverte.
   if (window.matchMedia) {

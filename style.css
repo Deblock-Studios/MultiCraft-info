@@ -2696,6 +2696,26 @@ body.modal-open {
   object-fit: cover;
 }
 
+/* Avatar du chat + cosmétique de l'avent (chapeau, couronne, cadre…) */
+.chat-msg-avatar-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+}
+
+.chat-msg-avatar-wrap .chat-msg-avatar {
+  width: 100%;
+  height: 100%;
+}
+
+/* Le dessin déborde volontairement du cercle : on lui laisse de la place. */
+.advent-cosmetic-layer.chat-msg-cosmetic {
+  inset: -5px;
+  z-index: 1;
+}
+
 .chat-msg-content {
   display: flex;
   flex-direction: column;

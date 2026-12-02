@@ -3247,6 +3247,21 @@
     addMessageActions();
   }
 
+  /* Colonne « cosmetic » de global_chat absente de la base : on arrête de
+     l'envoyer (l'avatar garde alors le cosmétique local, cf. sql/advent_cosmetics.sql). */
+  var chatCosmeticColumnMissing = false;
+
+  function postChatMessage(payload, cosmeticId) {
+    var body = cosmeticId
+      ? Object.assign({}, payload, { cosmetic: cosmeticId })
+      : payload;
+    return fetch(SUPABASE_URL + '/rest/v1/global_chat', {
+      method: 'POST',
+      headers: Object.assign({}, getApiHeaders(), { 'Prefer': 'return=representation' }),
+      body: JSON.stringify(body),
+    });
+  }
+
   function buildPrivateMessageHtml(msg) {
     const currentUser = Deblock.getUser();
     var isSelf = currentUser && msg.sender_id === currentUser.id;
@@ -3256,6 +3271,7 @@
     var avatarHtml = avatar
       ? '<img class="chat-msg-avatar" src="' + escapeHtmlChat(avatar) + '" alt="' + escapeHtmlChat(senderName) + '" loading="lazy">'
       : '<div class="chat-msg-avatar" style="background:var(--bg-card);display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--text-muted);border-radius:50%;">' + escapeHtmlChat(senderName.charAt(0).toUpperCase()) + '</div>';
+    avatarHtml = chatAvatarHtml(avatarHtml, msg, !!isSelf);
 
     var time = msg.created_at ? formatTime(msg.created_at) : '';
     var userDisplay = senderName || 'Anonyme';
@@ -3287,6 +3303,59 @@
       .replace(/'/g, '&#039;');
   }
 
+  /* ── Cosmétique de l'avent sur les avatars du chat ──────────────────────
+     Le cosmétique porté (js/advent.js) habille notre propre avatar, y compris
+     sur nos anciens messages ; celui des autres membres arrive avec le
+     message, dans la colonne « cosmetic » de global_chat
+     (cf. sql/advent_cosmetics.sql). Un identifiant inconnu ne dessine rien. */
+  function wornCosmeticId() {
+    return window.Advent && typeof Advent.worn === 'function' ? (Advent.worn() || '') : '';
+  }
+
+  function chatCosmeticId(msg, isSelf) {
+    if (isSelf) return wornCosmeticId();
+    return msg && typeof msg.cosmetic === 'string' ? msg.cosmetic : '';
+  }
+
+  function chatAvatarHtml(avatarHtml, msg, isSelf) {
+    var id = chatCosmeticId(msg, isSelf);
+    var layer = id && window.Advent && typeof Advent.cosmeticLayer === 'function'
+      ? Advent.cosmeticLayer(id, 'chat-msg-cosmetic')
+      : null;
+    if (!layer) return avatarHtml;
+    var wrap = document.createElement('span');
+    wrap.className = 'chat-msg-avatar-wrap';
+    wrap.innerHTML = avatarHtml;
+    wrap.appendChild(layer);
+    return wrap.outerHTML;
+  }
+
+  /* Le cosmétique change sans rechargement : on rhabille les avatars déjà
+     affichés plutôt que de reconstruire les messages (on garde le défilement). */
+  function refreshChatCosmetics() {
+    var id = wornCosmeticId();
+    Array.prototype.forEach.call(document.querySelectorAll('#chat-messages .chat-msg.self'), function (row) {
+      var avatar = row.querySelector('.chat-msg-avatar');
+      if (!avatar) return;
+      var old = row.querySelector('.chat-msg-cosmetic');
+      if (old) old.remove();
+      var layer = id && window.Advent && typeof Advent.cosmeticLayer === 'function'
+        ? Advent.cosmeticLayer(id, 'chat-msg-cosmetic')
+        : null;
+      if (!layer) return;
+      var wrap = row.querySelector('.chat-msg-avatar-wrap');
+      if (!wrap) {
+        wrap = document.createElement('span');
+        wrap.className = 'chat-msg-avatar-wrap';
+        avatar.parentNode.insertBefore(wrap, avatar);
+        wrap.appendChild(avatar);
+      }
+      wrap.appendChild(layer);
+    });
+  }
+
+  document.addEventListener('adventcosmeticchange', refreshChatCosmetics);
+
   function formatTime(isoString) {
     try {
       var d = new Date(isoString);
@@ -3304,6 +3373,7 @@
     var avatar = msg.avatar_url
       ? '<img class="chat-msg-avatar" src="' + escapeHtmlChat(msg.avatar_url) + '" alt="' + escapeHtmlChat(msg.username) + '" loading="lazy">'
       : '<div class="chat-msg-avatar" style="background:var(--bg-card);display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--text-muted);border-radius:50%;">' + escapeHtmlChat(msg.username ? msg.username.charAt(0).toUpperCase() : '?') + '</div>';
+    avatar = chatAvatarHtml(avatar, msg, !!isSelf);
 
     var time = msg.created_at ? formatTime(msg.created_at) : '';
     var userDisplay = msg.username || 'Anonyme';
@@ -3668,11 +3738,22 @@
         channel: channel,
       };
 
-      var res = await fetch(SUPABASE_URL + '/rest/v1/global_chat', {
-        method: 'POST',
-        headers: Object.assign({}, getApiHeaders(), { 'Prefer': 'return=representation' }),
-        body: JSON.stringify(payload),
-      });
+      /* Le cosmétique porté accompagne le message pour que les autres membres
+         le voient sur l'avatar. Tant que la colonne n'existe pas en base, on
+         réessaie sans elle pour ne jamais perdre le message. */
+      var cosmeticId = wornCosmeticId();
+      var sendCosmetic = cosmeticId && !chatCosmeticColumnMissing;
+      var res = await postChatMessage(payload, sendCosmetic ? cosmeticId : '');
+
+      if (res.status === 400 && sendCosmetic) {
+        var errorBody = '';
+        try { errorBody = await res.clone().text(); } catch (e) { errorBody = ''; }
+        if (/cosmetic/i.test(errorBody)) {
+          chatCosmeticColumnMissing = true;
+          res = await postChatMessage(payload, '');
+        }
+      }
+
       if (!res.ok) {
         if (res.status === 400) { console.warn('Table global_chat manquante dans Supabase'); chatSendBtn.disabled = false; return; }
         throw new Error('HTTP ' + res.status);

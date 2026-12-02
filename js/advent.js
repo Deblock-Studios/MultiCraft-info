@@ -7,7 +7,10 @@
    calendrier disparaît le 26 décembre (la section et son lien de navigation
    sont retirés du DOM avant que script.js ne lise les pages).
 
-   Stockage local, même principe que mc_theme / mc_scheme de js/theme.js :
+   Stockage : les récompenses sont enregistrées sur le compte de l'utilisateur
+   (user_metadata.mc_prefs, via js/user-prefs.js) et recopiées dans
+   localStorage, même clés qu'avant, pour un affichage immédiat au chargement
+   et pour les visiteurs non connectés :
      mc_advent_unlocked   ids des récompenses débloquées
      mc_advent_effects    effets visuels activés
      mc_advent_cosmetic   cosmétique porté sur la photo de profil
@@ -305,9 +308,9 @@
       lockedNote: 'Cette case s’ouvre le {day} décembre.',
       claimedNote: 'Case du {day} décembre ouverte !',
       settingsTitle: 'Effets de Noël',
-      settingsHint: 'Débloqués au calendrier de l’avent. Enregistrés sur cet appareil.',
+      settingsHint: 'Débloqués au calendrier de l’avent et enregistrés sur votre compte.',
       profileTitle: 'Cosmétiques de Noël',
-      profileHint: 'Débloqués au calendrier de l’avent et appliqués sur cet appareil.',
+      profileHint: 'Débloqués au calendrier de l’avent et enregistrés sur votre compte.',
       cosmeticNone: 'Aucun',
       badgeTitle: 'Badge',
       badgeNone: 'Sans badge',
@@ -336,9 +339,9 @@
       lockedNote: 'This box opens on {day} December.',
       claimedNote: 'Box for {day} December opened!',
       settingsTitle: 'Christmas effects',
-      settingsHint: 'Unlocked in the advent calendar. Saved on this device.',
+      settingsHint: 'Unlocked in the advent calendar and saved to your account.',
       profileTitle: 'Christmas cosmetics',
-      profileHint: 'Unlocked in the advent calendar and applied on this device.',
+      profileHint: 'Unlocked in the advent calendar and saved to your account.',
       cosmeticNone: 'None',
       badgeTitle: 'Badge',
       badgeNone: 'No badge',
@@ -1365,6 +1368,11 @@
     } catch (e) { /* stockage indisponible */ }
   }
 
+  // Le compte garde les récompenses : on demande l'envoi à js/user-prefs.js.
+  function syncAccount() {
+    if (window.UserPrefs && window.UserPrefs.push) window.UserPrefs.push();
+  }
+
   /* ── État ────────────────────────────────────────────────────────────── */
 
   let unlocked = readList(UNLOCK_KEY);
@@ -1568,6 +1576,7 @@
     if (on && index === -1) activeEffects.push(id);
     else if (!on && index !== -1) activeEffects.splice(index, 1);
     store(EFFECT_KEY, activeEffects);
+    syncAccount();
     applyEffects();
     renderCalendar();
     renderSettings();
@@ -1605,13 +1614,21 @@
   function renderCosmetics() {
     clearCosmeticHosts();
     const item = itemById(wornCosmetic);
-    if (!item || item.type !== 'cosmetic') return;
+    const worn = item && item.type === 'cosmetic' ? item.id : '';
 
-    const profileWrap = document.querySelector('.profile-avatar-preview-wrap');
-    if (profileWrap) profileWrap.appendChild(cosmeticLayer(item));
+    if (worn) {
+      const profileWrap = document.querySelector('.profile-avatar-preview-wrap');
+      if (profileWrap) profileWrap.appendChild(cosmeticLayer(item));
 
-    const chip = document.querySelector('.deblock-user-info');
-    if (chip) chip.appendChild(cosmeticLayer(item, 'advent-cosmetic-layer--mini'));
+      const chip = document.querySelector('.deblock-user-info');
+      if (chip) chip.appendChild(cosmeticLayer(item, 'advent-cosmetic-layer--mini'));
+    }
+
+    /* Les avatars du chat sont déjà affichés : ils se rhabillent sans attendre
+       le prochain rendu des messages. */
+    try {
+      document.dispatchEvent(new CustomEvent('adventcosmeticchange', { detail: { id: worn } }));
+    } catch (e) { /* navigateur sans CustomEvent */ }
   }
 
   function renderBadge() {
@@ -1631,6 +1648,7 @@
   function setCosmetic(id) {
     wornCosmetic = itemById(id) && itemById(id).type === 'cosmetic' ? id : '';
     storeString(COSMETIC_KEY, wornCosmetic);
+    syncAccount();
     renderCosmetics();
     renderProfileSection();
     renderCalendar();
@@ -1639,6 +1657,7 @@
   function setBadge(id) {
     wornBadge = itemById(id) && itemById(id).type === 'badge' ? id : '';
     storeString(BADGE_KEY, wornBadge);
+    syncAccount();
     renderBadge();
     renderProfileSection();
     renderCalendar();
@@ -1728,6 +1747,7 @@
     if (!item || isUnlocked(item.id) || !canOpen(day)) return false;
     unlocked.push(item.id);
     store(UNLOCK_KEY, unlocked);
+    syncAccount();
     return true;
   }
 
@@ -2049,6 +2069,26 @@
     }
   } catch (e) { /* auth indisponible */ }
 
+  /* Le compte vient d'être lu (connexion, autre appareil) : on relit le miroir
+     local et on redessine calendrier, effets, cosmétique et badge. */
+  function reloadFromAccount() {
+    unlocked = readList(UNLOCK_KEY);
+    activeEffects = readList(EFFECT_KEY).filter(function (id) {
+      const item = itemById(id);
+      return !!(item && item.type === 'effect');
+    });
+    wornCosmetic = readString(COSMETIC_KEY);
+    wornBadge = readString(BADGE_KEY);
+    if (!itemById(wornCosmetic)) wornCosmetic = '';
+    if (!itemById(wornBadge)) wornBadge = '';
+    applyEffects();
+    renderCosmetics();
+    renderBadge();
+    renderAllTexts();
+  }
+
+  document.addEventListener('prefschange', reloadFromAccount);
+
   /* ── Démarrage ───────────────────────────────────────────────────────── */
 
   function init() {
@@ -2089,6 +2129,12 @@
     isSeason: isSeason,
     today: currentDay,
     unlocked: function () { return unlocked.slice(); },
+    /* Cosmétique porté et son dessin, pour les avatars du chat (script.js). */
+    worn: function () { return wornCosmetic; },
+    cosmeticLayer: function (id, extraClass) {
+      const item = itemById(id);
+      return item && item.type === 'cosmetic' ? cosmeticLayer(item, extraClass) : null;
+    },
     unlock: function (day) {
       if (claim(day)) { renderAllTexts(); applyEffects(); }
     },
@@ -2101,6 +2147,7 @@
       store(EFFECT_KEY, []);
       storeString(COSMETIC_KEY, '');
       storeString(BADGE_KEY, '');
+      syncAccount();
       applyEffects();
       renderCosmetics();
       renderBadge();

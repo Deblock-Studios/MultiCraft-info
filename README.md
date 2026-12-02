@@ -54,6 +54,12 @@ background, and everything still works.
 
 `amoled` is the same dark palette with true-black surfaces (`#000`), for OLED screens.
 
+Four extra accents are unlocked by the advent calendar: `noel` (deep Christmas red, `#b3122b`,
+deliberately darker than the built-in `red`), `gold`, `ice` and `ginger`. Besides seeding the
+Material palette they are marked on `<html>` with `data-accent`, and `style.css` paints a
+diagonal candy stripe over the buttons in a second Christmas colour (cream, green, white,
+ginger) — so a seasonal accent never looks like one of the eight default ones.
+
 Material Web components are loaded from `https://esm.run` through an import map, and used
 where they replace hand-written markup one-for-one: `md-switch` for the profile setting and
 `md-circular-progress` for every loading indicator. They are optional: if the CDN fails,

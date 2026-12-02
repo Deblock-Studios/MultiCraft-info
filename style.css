@@ -5081,3 +5081,34 @@ html.advent-candy::after {
     width: 84px;
   }
 }
+
+/* ── Accents de Noël : rayures de travers sur les boutons ─────────────────
+   Les quatre couleurs débloquées au calendrier de l'avent ne changent pas
+   seulement la palette Material : chaque bouton reçoit un rayage diagonal
+   dans une seconde teinte de Noël (crème pour le rouge, vert pour l'or, blanc
+   pour la glace, pain d'épice clair pour le marron). La rayure est posée en
+   background-image et en !important pour survivre aux `background` raccourcis
+   des états :hover. */
+
+html.theme-material[data-accent='noel']   { --season-stripe: rgba(255, 246, 232, 0.16); }
+html.theme-material[data-accent='gold']   { --season-stripe: rgba(31, 143, 77, 0.24); }
+html.theme-material[data-accent='ice']    { --season-stripe: rgba(255, 255, 255, 0.26); }
+html.theme-material[data-accent='ginger'] { --season-stripe: rgba(255, 234, 200, 0.20); }
+
+/* Réservé aux commandes : une ligne de travers tous les 15 px, assez discrète
+   pour ne pas gêner la lecture des libellés (les grandes rangées pleines de
+   texte, comme les choix du menu, restent nettes). */
+html.theme-material[data-accent] .btn,
+html.theme-material[data-accent] .btn-deblock-auth,
+html.theme-material[data-accent] .chat-send-btn,
+html.theme-material[data-accent] .chat-bubble,
+html.theme-material[data-accent] .chat-tab.is-active,
+html.theme-material[data-accent] .settings-toggle,
+html.theme-material[data-accent] .advent-tile,
+html.theme-material[data-accent] .scroll-top-btn {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--season-stripe) 0 3px,
+    transparent 3px 15px
+  ) !important;
+}

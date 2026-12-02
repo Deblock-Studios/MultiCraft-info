@@ -45,7 +45,10 @@
     { id: 'amber',  hex: '#eab308' },
     // Couleurs de Noël : débloquées une par une au calendrier de l'avent
     // (js/advent.js les marque dans mc_advent_unlocked). Refusées avant.
-    { id: 'noel',   hex: '#d92b2b', seasonal: true },
+    // Rouge plus profond que le rouge du site (#ef4444) : la palette Material
+    // le distingue nettement, et les boutons reçoivent un rayage de Noël
+    // (voir la règle [data-accent] dans style.css).
+    { id: 'noel',   hex: '#b3122b', seasonal: true },
     { id: 'gold',   hex: '#d4af37', seasonal: true },
     { id: 'ice',    hex: '#7dd3fc', seasonal: true },
     { id: 'ginger', hex: '#b45309', seasonal: true }
@@ -287,6 +290,12 @@
     Array.prototype.forEach.call(doc.querySelectorAll('[data-accent-choice]'), function (item) {
       item.setAttribute('aria-checked', item.getAttribute('data-accent-choice') === accent ? 'true' : 'false');
     });
+
+    /* Les accents saisonniers (Noël) sont signalés sur <html> : style.css s'en
+       sert pour rayer les boutons, ce qui les distingue des accents de base. */
+    const accentDef = getAccent(accent);
+    if (accentDef && accentDef.seasonal) root.setAttribute('data-accent', accentDef.id);
+    else root.removeAttribute('data-accent');
   }
 
   /* ── Menu Paramètres ────────────────────────────────────────────────────── */

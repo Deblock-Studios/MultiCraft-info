@@ -33,7 +33,8 @@
     { name: 'adventUnlocked', key: 'mc_advent_unlocked', list: true },
     { name: 'adventEffects', key: 'mc_advent_effects', list: true },
     { name: 'adventCosmetic', key: 'mc_advent_cosmetic', list: false },
-    { name: 'adventBadge', key: 'mc_advent_badge', list: false }
+    { name: 'adventBadge', key: 'mc_advent_badge', list: false },
+    { name: 'clickSounds', key: 'mc_click_sounds', list: false }
   ];
 
   /* ── Miroir local ────────────────────────────────────────────────────── */

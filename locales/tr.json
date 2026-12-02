@@ -241,6 +241,9 @@
   "settings.accentRed": "Kırmızı",
   "settings.accentOrange": "Turuncu",
   "settings.accentAmber": "Kehribar",
+  "settings.sounds": "Sound",
+  "settings.clickSounds": "Click sounds",
+  "settings.clickSoundsDesc": "Sound played on every click",
 
   "nav.stats": "İstatistikler",
   "stats.subtitle": "Sunucu veritabanının gelişimi, ölçüm ölçüm.",

@@ -3083,8 +3083,41 @@
   /* ── Language change ── */
   document.addEventListener('langchange', function () { syncDescLangSelect(); if (serversLoaded) renderServers(serversActiveList || filteredServers, serversDisplayedCount); if (updatesLoaded && updatesContainer) { updatesLoaded = false; serversLoaded = false; loadUpdates(); loadServers(); } var dcPage = document.getElementById('page-le-jeu'); if (dcPage && dcPage.classList.contains('active')) renderDatacenters(); if (downloadsLoaded && downloadsData) { populateVersionSelect(androidSelect, androidBtn, downloadsData.android || []); populateVersionSelect(windowsSelect, windowsBtn, downloadsData.windows || []); } var modalCopyBtn = document.getElementById('modal-copy-btn'); if (modalCopyBtn && !modalCopyBtn._copied) modalCopyBtn.textContent = window.i18n.t('modal.copy'); document.title = getPageTitle(currentPageFromPath()); history.replaceState(null, '', pagePath(currentPageFromPath()) + (location.search || '')); });
 
-  /* ── Son ── */
-  document.addEventListener('click', function (e) { const target = e.target.closest('a, button, [role="button"]'); if (target) { const audio = new Audio('/btn_press.ogg'); audio.play().catch(function (err) { console.warn('Impossible de jouer le son :', err); }); } });
+  /* ── Son ──
+     Le bruit de clic se coupe depuis le menu Paramètres (bouton « Sons de
+     clic »). Le choix vit dans localStorage (mc_click_sounds = 'off') et suit
+     le compte via js/user-prefs.js. */
+  var CLICK_SOUND_KEY = 'mc_click_sounds';
+
+  function clickSoundsEnabled() {
+    try { return localStorage.getItem(CLICK_SOUND_KEY) !== 'off'; } catch (e) { return true; }
+  }
+
+  document.addEventListener('click', function (e) {
+    if (!clickSoundsEnabled()) return;
+    const target = e.target.closest('a, button, [role="button"]');
+    if (!target) return;
+    const audio = new Audio('/btn_press.ogg');
+    audio.play().catch(function (err) { console.warn('Impossible de jouer le son :', err); });
+  });
+
+  (function initClickSoundSetting() {
+    var btn = document.getElementById('settings-click-sound');
+    if (!btn) return;
+    var paint = function () {
+      btn.setAttribute('aria-checked', clickSoundsEnabled() ? 'true' : 'false');
+    };
+    paint();
+    btn.addEventListener('click', function () {
+      try {
+        localStorage.setItem(CLICK_SOUND_KEY, clickSoundsEnabled() ? 'off' : 'on');
+      } catch (e) { /* stockage indisponible */ }
+      paint();
+      if (window.UserPrefs && typeof UserPrefs.push === 'function') UserPrefs.push();
+    });
+    // Le compte vient d'être lu (connexion, autre appareil) : on relit le choix.
+    document.addEventListener('prefschange', paint);
+  })();
 
   /* ── Fonctions du chat ── */
 

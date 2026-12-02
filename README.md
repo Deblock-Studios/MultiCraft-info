@@ -191,26 +191,29 @@ The site runs on plain HTML/CSS/JS; here is everything it borrows from elsewhere
 | [Flags from Wikimedia Commons](flags/README.md) | Wikimedia Commons contributors | Public domain / CC0 1.0 | language switcher (`/flags/*.svg`), source and licence of each file in `flags/README.md` |
 | MultiCraft Font | MultiCraft Studio OÜ | CC BY-SA 3.0 | site typeface (`MultiCraftFont.woff2`) |
 
-### Christmas cosmetics and icons
+### Christmas cosmetics
 
-The advent calendar cosmetics (`COSMETIC_SVG` in `js/advent.js`: Santa hat, antlers, elf hat,
-crown, halo, top hat, party hat, scarf, golden frame) are **original SVG drawings made for
-MultiCraft Info** on a 0–100 grid. No stock icon pack is copied or traced, so they need no
-third-party credit; they ship with the code under the GPL-3.0 licence. The glyphs shown on
-the calendar tiles (🎅 ❄️ 🎁 …) are Unicode emoji drawn by the reader's own emoji font — the
-site never ships them as images.
+The avatar cosmetics of the advent calendar (`COSMETIC_SVG` in `js/advent.js`) are free icon
+set artwork, recoloured and repositioned on a 0–100 grid to sit on the profile picture:
 
-The interface icons are inline SVG; some reuse the standard geometry of
+| Cosmetic | Icon | Author | Licence |
+| -------- | ---- | ------ | ------- |
+| Santa hat, elf hat, crown, party hat | `santa-hat`, `jester-hat`, `crown`, `party-hat` from [game-icons.net](https://game-icons.net) | Delapouite (hats), Lorc (crown) | CC BY 3.0 |
+| Reindeer antlers | `antlers-pair` from [UIX Icons](https://github.com/mdrakibshekh/uix-icons) | MD Rakib Shekh | MIT |
+| Halo | `circle` from [Iconoir](https://iconoir.com) | Luca Burgio | MIT |
+| Top hat, scarf | `top-hat`, `scarf` from [Twemoji](https://github.com/jdecked/twemoji) | Twitter/X and contributors | Graphics CC BY 4.0 |
+| Golden frame | `laurel-wreath-fill` from [MingCute](https://github.com/mingcute-design/mingcute-icons) | MingCute Design | Apache-2.0 |
+
+Changes made locally: flat colours adapted to the Christmas palette, icons scaled and
+positioned to overlay the avatar (the source files keep their own viewBox and strokes).
+Their licence notices are repeated at the top of `COSMETIC_SVG`.
+
+The glyphs shown on the calendar tiles (🎅 ❄️ 🎁 …) are Unicode emoji drawn by the reader's
+own emoji font — the site never ships them as images. The interface icons are inline SVG;
+some reuse the standard geometry of
 [Material Icons](https://github.com/google/material-design-icons) (Google, Apache-2.0 —
 chat, send, settings, language) and [Feather Icons](https://feathericons.com) (Cole Bemis,
 MIT — refresh, upload, download, arrows).
-
-Should a cosmetic ever be replaced by artwork from a free set, the usual candidates are
-[Twemoji](https://github.com/jdecked/twemoji) (graphics CC BY 4.0),
-[OpenMoji](https://openmoji.org) (CC BY-SA 4.0),
-[Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT) and
-[Material Symbols](https://fonts.google.com/icons) (Apache-2.0); each one requires its
-credit line and licence notice to be added to this section.
 
 ## Licenses
 <p>

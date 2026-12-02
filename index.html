@@ -575,6 +575,20 @@
             </button>
           </div>
 
+          <!-- Son de clic : disponible dans les deux thèmes. Le bouton bascule
+               l'attribut localStorage mc_click_sounds (et le compte). -->
+          <p class="settings-menu-title" data-i18n="settings.sounds">Sons</p>
+          <div class="settings-row">
+            <button type="button" class="settings-item" id="settings-click-sound" role="switch" aria-checked="true">
+              <span class="settings-item-icon" aria-hidden="true">🔊</span>
+              <span class="settings-item-copy">
+                <strong data-i18n="settings.clickSounds">Sons de clic</strong>
+                <small data-i18n="settings.clickSoundsDesc">Bruit joué à chaque clic sur le site</small>
+              </span>
+              <span class="settings-check" aria-hidden="true">✓</span>
+            </button>
+          </div>
+
           <!-- Les deux sections suivantes n'ont de sens qu'en thème Material. -->
           <div class="settings-material-only">
             <p class="settings-menu-title" data-i18n="settings.scheme">Fond</p>

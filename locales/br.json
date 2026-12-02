@@ -241,6 +241,9 @@
   "settings.accentRed": "Ruzh",
   "settings.accentOrange": "Orañj",
   "settings.accentAmber": "Ambre",
+  "settings.sounds": "Sound",
+  "settings.clickSounds": "Click sounds",
+  "settings.clickSoundsDesc": "Sound played on every click",
 
   "nav.stats": "Stadegoù",
   "stats.subtitle": "Emdroadur diaz roadennoù ar servijerien, advezh goude advezh.",

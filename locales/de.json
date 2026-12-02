@@ -241,6 +241,9 @@
   "settings.accentRed": "Rot",
   "settings.accentOrange": "Orange",
   "settings.accentAmber": "Bernstein",
+  "settings.sounds": "Sound",
+  "settings.clickSounds": "Click sounds",
+  "settings.clickSoundsDesc": "Sound played on every click",
 
   "nav.stats": "Statistiken",
   "stats.subtitle": "Entwicklung der Serverdatenbank, Momentaufnahme für Momentaufnahme.",

@@ -241,6 +241,9 @@
   "settings.accentRed": "レッド",
   "settings.accentOrange": "オレンジ",
   "settings.accentAmber": "アンバー",
+  "settings.sounds": "Sound",
+  "settings.clickSounds": "Click sounds",
+  "settings.clickSoundsDesc": "Sound played on every click",
 
   "nav.stats": "統計",
   "stats.subtitle": "サーバーデータベースの推移を計測ごとに表示します。",

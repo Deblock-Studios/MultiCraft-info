@@ -241,6 +241,9 @@
   "settings.accentRed": "Red",
   "settings.accentOrange": "Orange",
   "settings.accentAmber": "Amber",
+  "settings.sounds": "Sound",
+  "settings.clickSounds": "Click sounds",
+  "settings.clickSoundsDesc": "Sound played on every click",
 
   "nav.stats": "Stats",
   "stats.subtitle": "Evolution of the server database, snapshot by snapshot.",

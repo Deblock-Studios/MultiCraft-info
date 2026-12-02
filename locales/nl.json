@@ -241,6 +241,9 @@
   "settings.accentRed": "Rood",
   "settings.accentOrange": "Oranje",
   "settings.accentAmber": "Amber",
+  "settings.sounds": "Sound",
+  "settings.clickSounds": "Click sounds",
+  "settings.clickSoundsDesc": "Sound played on every click",
 
   "nav.stats": "Statistieken",
   "stats.subtitle": "Evolutie van de serverdatabase, meting per meting.",

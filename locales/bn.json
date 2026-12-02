@@ -241,6 +241,9 @@
   "settings.accentRed": "লাল",
   "settings.accentOrange": "কমলা",
   "settings.accentAmber": "অ্যাম্বার",
+  "settings.sounds": "Sound",
+  "settings.clickSounds": "Click sounds",
+  "settings.clickSoundsDesc": "Sound played on every click",
 
   "nav.stats": "পরিসংখ্যান",
   "stats.subtitle": "সার্ভার ডেটাবেসের পরিবর্তন, প্রতি রেকর্ডে।",

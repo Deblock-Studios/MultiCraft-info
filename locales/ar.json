@@ -241,6 +241,9 @@
   "settings.accentRed": "أحمر",
   "settings.accentOrange": "برتقالي",
   "settings.accentAmber": "كهرماني",
+  "settings.sounds": "Sound",
+  "settings.clickSounds": "Click sounds",
+  "settings.clickSoundsDesc": "Sound played on every click",
 
   "nav.stats": "الإحصائيات",
   "stats.subtitle": "تطور قاعدة بيانات السيرفرات، قياسًا بعد قياس.",

@@ -241,6 +241,9 @@
   "settings.accentRed": "红色",
   "settings.accentOrange": "橙色",
   "settings.accentAmber": "琥珀色",
+  "settings.sounds": "Sound",
+  "settings.clickSounds": "Click sounds",
+  "settings.clickSoundsDesc": "Sound played on every click",
 
   "nav.stats": "统计",
   "stats.subtitle": "服务器数据库的演变，逐次统计。",

@@ -241,6 +241,9 @@
   "settings.accentRed": "Merah",
   "settings.accentOrange": "Oranye",
   "settings.accentAmber": "Kuning kecoklatan",
+  "settings.sounds": "Sound",
+  "settings.clickSounds": "Click sounds",
+  "settings.clickSoundsDesc": "Sound played on every click",
 
   "nav.stats": "Statistik",
   "stats.subtitle": "Perkembangan basis data server, catatan demi catatan.",

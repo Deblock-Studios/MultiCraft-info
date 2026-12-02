@@ -241,6 +241,9 @@
   "settings.accentRed": "빨강",
   "settings.accentOrange": "주황",
   "settings.accentAmber": "호박색",
+  "settings.sounds": "Sound",
+  "settings.clickSounds": "Click sounds",
+  "settings.clickSoundsDesc": "Sound played on every click",
 
   "nav.stats": "통계",
   "stats.subtitle": "서버 데이터베이스의 변화를 측정별로 보여줍니다.",

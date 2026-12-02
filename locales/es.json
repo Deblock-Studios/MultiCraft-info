@@ -241,6 +241,9 @@
   "settings.accentRed": "Rojo",
   "settings.accentOrange": "Naranja",
   "settings.accentAmber": "Ámbar",
+  "settings.sounds": "Sound",
+  "settings.clickSounds": "Click sounds",
+  "settings.clickSoundsDesc": "Sound played on every click",
 
   "nav.stats": "Estadísticas",
   "stats.subtitle": "Evolución de la base de datos de servidores, registro a registro.",

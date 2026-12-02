@@ -241,6 +241,9 @@
   "settings.accentRed": "Червоний",
   "settings.accentOrange": "Оранжевий",
   "settings.accentAmber": "Бурштиновий",
+  "settings.sounds": "Sound",
+  "settings.clickSounds": "Click sounds",
+  "settings.clickSoundsDesc": "Sound played on every click",
 
   "nav.stats": "Статистика",
   "stats.subtitle": "Динаміка бази даних серверів, замір за заміром.",

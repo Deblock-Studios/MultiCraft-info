@@ -5082,30 +5082,60 @@ html.advent-candy::after {
   }
 }
 
-/* ── Accents de Noël : rayures de travers sur les boutons ─────────────────
-   Les quatre couleurs débloquées au calendrier de l'avent ne changent pas
-   seulement la palette Material : chaque bouton reçoit un rayage diagonal
-   dans une seconde teinte de Noël (crème pour le rouge, vert pour l'or, blanc
-   pour la glace, pain d'épice clair pour le marron). La rayure est posée en
-   background-image et en !important pour survivre aux `background` raccourcis
-   des états :hover. */
+/* ── Accents de Noël : boutons dans une autre couleur de Noël ─────────────
+   Les quatre couleurs débloquées au calendrier de l'avent ne teintent pas
+   seulement la page : les boutons principaux prennent une teinte de Noël
+   *différente* de celle de la page, rayée en diagonale d'une troisième
+   couleur. Rouge + boutons vert sapin, or + boutons cramoisis, glace + boutons
+   bleu nuit, pain d'épice + boutons vert forêt : impossible de les confondre
+   avec les huit accents de base. Les !important sont là pour que les rayures
+   survivent aux `background` raccourcis des états :hover. */
 
-html.theme-material[data-accent='noel']   { --season-stripe: rgba(255, 246, 232, 0.16); }
-html.theme-material[data-accent='gold']   { --season-stripe: rgba(31, 143, 77, 0.24); }
-html.theme-material[data-accent='ice']    { --season-stripe: rgba(255, 255, 255, 0.26); }
-html.theme-material[data-accent='ginger'] { --season-stripe: rgba(255, 234, 200, 0.20); }
+html.theme-material[data-accent='noel'] {
+  --season-button: #1f7a4c;
+  --season-button-hover: #196340;
+  --season-stripe: rgba(255, 246, 232, 0.24);
+}
 
-/* Réservé aux commandes : une ligne de travers tous les 15 px, assez discrète
-   pour ne pas gêner la lecture des libellés (les grandes rangées pleines de
-   texte, comme les choix du menu, restent nettes). */
-html.theme-material[data-accent] .btn,
+html.theme-material[data-accent='gold'] {
+  --season-button: #a51c30;
+  --season-button-hover: #8a1628;
+  --season-stripe: rgba(242, 201, 76, 0.44);
+}
+
+html.theme-material[data-accent='ice'] {
+  --season-button: #1d4f7c;
+  --season-button-hover: #17405f;
+  --season-stripe: rgba(255, 255, 255, 0.34);
+}
+
+html.theme-material[data-accent='ginger'] {
+  --season-button: #2d6a45;
+  --season-button-hover: #245537;
+  --season-stripe: rgba(255, 234, 200, 0.34);
+}
+
+html.theme-material[data-accent] .btn-primary,
 html.theme-material[data-accent] .btn-deblock-auth,
-html.theme-material[data-accent] .chat-send-btn,
-html.theme-material[data-accent] .chat-bubble,
-html.theme-material[data-accent] .chat-tab.is-active,
-html.theme-material[data-accent] .settings-toggle,
+html.theme-material[data-accent] .chat-send-btn {
+  background-color: var(--season-button) !important;
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--season-stripe) 0 3px,
+    transparent 3px 15px
+  ) !important;
+  color: #fff;
+}
+
+html.theme-material[data-accent] .btn-primary:hover,
+html.theme-material[data-accent] .btn-deblock-auth:hover {
+  background-color: var(--season-button-hover) !important;
+}
+
+/* Le calendrier et la roue Paramètres gardent le seul rayage, sans couleur
+   imposée : ils restent lisibles. */
 html.theme-material[data-accent] .advent-tile,
-html.theme-material[data-accent] .scroll-top-btn {
+html.theme-material[data-accent] .settings-toggle {
   background-image: repeating-linear-gradient(
     135deg,
     var(--season-stripe) 0 3px,

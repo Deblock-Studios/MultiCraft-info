@@ -235,7 +235,10 @@
   ];
 
   /* ── Dessins des cosmétiques (viewBox 0 0 100 100, l'avatar remplit la
-        zone ; les chapeaux débordent au-dessus du cercle) ───────────────── */
+        zone ; les chapeaux débordent au-dessus du cercle) ─────────────────
+     Dessins originaux réalisés pour MultiCraft Info sur une grille 0–100 :
+     aucun pack d'icônes n'est copié, aucune attribution tierce n'est donc
+     requise pour eux (voir « Credits » dans README.md). */
 
   const COSMETIC_SVG = {
     santa:

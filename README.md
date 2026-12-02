@@ -179,6 +179,39 @@ HTML/JS but absent from the locale files. Development tool only — the site nev
 > a language, add its code there too — otherwise its URL prefix is not recognized and its
 > preview falls back to English.
 
+## Credits
+
+The site runs on plain HTML/CSS/JS; here is everything it borrows from elsewhere.
+
+| Resource | Author | Licence | Used for |
+| -------- | ------ | ------- | -------- |
+| [Material Web](https://github.com/material-components/material-web) (`@material/web`, from esm.run) | Google LLC | Apache-2.0 | `md-switch` and `md-circular-progress`, see *Themes* |
+| [Material Color Utilities](https://github.com/material-foundation/material-color-utilities) | Google LLC | Apache-2.0 | Material 3 tonal palettes built from the accent colour (`js/theme.js`) |
+| [supabase-js](https://github.com/supabase/supabase-js) (from unpkg) | Supabase Inc. | MIT | Deblock accounts, chat, reviews |
+| [Flags from Wikimedia Commons](flags/README.md) | Wikimedia Commons contributors | Public domain / CC0 1.0 | language switcher (`/flags/*.svg`), source and licence of each file in `flags/README.md` |
+| MultiCraft Font | MultiCraft Studio OÜ | CC BY-SA 3.0 | site typeface (`MultiCraftFont.woff2`) |
+
+### Christmas cosmetics and icons
+
+The advent calendar cosmetics (`COSMETIC_SVG` in `js/advent.js`: Santa hat, antlers, elf hat,
+crown, halo, top hat, party hat, scarf, golden frame) are **original SVG drawings made for
+MultiCraft Info** on a 0–100 grid. No stock icon pack is copied or traced, so they need no
+third-party credit; they ship with the code under the GPL-3.0 licence. The glyphs shown on
+the calendar tiles (🎅 ❄️ 🎁 …) are Unicode emoji drawn by the reader's own emoji font — the
+site never ships them as images.
+
+The interface icons are inline SVG; some reuse the standard geometry of
+[Material Icons](https://github.com/google/material-design-icons) (Google, Apache-2.0 —
+chat, send, settings, language) and [Feather Icons](https://feathericons.com) (Cole Bemis,
+MIT — refresh, upload, download, arrows).
+
+Should a cosmetic ever be replaced by artwork from a free set, the usual candidates are
+[Twemoji](https://github.com/jdecked/twemoji) (graphics CC BY 4.0),
+[OpenMoji](https://openmoji.org) (CC BY-SA 4.0),
+[Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT) and
+[Material Symbols](https://fonts.google.com/icons) (Apache-2.0); each one requires its
+credit line and licence notice to be added to this section.
+
 ## Licenses
 <p>
 License for the code : GNU General Public License V3 <br>

@@ -5085,34 +5085,66 @@ html.advent-candy::after {
 /* ── Accents de Noël : tous les boutons en vert et marron, rayés ───────────
    Dès qu'une couleur débloquée au calendrier est active (attribut data-accent
    posé sur <html> par js/theme.js), chaque bouton du site passe au vert forêt
-   avec des rayures de travers marron, et rien d'autre ne change : le fond et
-   les cartes gardent leur apparence habituelle. Les !important sont là pour
-   passer par-dessus les background raccourcis des variantes (.btn-primary,
-   .btn-ghost, .chat-send-btn…) et des états :hover. */
+   avec des traits de travers marron opaques, et rien d'autre ne change : le
+   fond et les cartes gardent leur apparence habituelle. Les !important sont là
+   pour passer par-dessus les background raccourcis des variantes (.btn-primary,
+   .btn-ghost, .chat-send-btn…), des états :hover et des listes déroulantes. */
 
 html.theme-material[data-accent] {
   --season-button: #2f6b3f;
-  --season-button-hover: #275a35;
-  --season-stripe: rgba(122, 74, 33, 0.55);
+  --season-button-hover: #285c36;
+  --season-stripe: #85552b;
   --season-stripes: repeating-linear-gradient(
     135deg,
-    var(--season-stripe) 0 4px,
-    transparent 4px 13px
+    var(--season-stripe) 0 7px,
+    transparent 7px 17px
   );
 }
 
 html.theme-material[data-accent] button,
 html.theme-material[data-accent] .btn,
-html.theme-material[data-accent] [role='button'] {
+html.theme-material[data-accent] [role='button'],
+html.theme-material[data-accent] select,
+html.theme-material[data-accent] .filter-select,
+html.theme-material[data-accent] .stats-chip,
+html.theme-material[data-accent] .nav-link,
+html.theme-material[data-accent] .deblock-profile-link,
+html.theme-material[data-accent] .home-card {
   background-color: var(--season-button) !important;
   background-image: var(--season-stripes) !important;
-  color: #fff;
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
 }
 
 html.theme-material[data-accent] button:hover,
-html.theme-material[data-accent] .btn:hover {
+html.theme-material[data-accent] .btn:hover,
+html.theme-material[data-accent] .nav-link:hover,
+html.theme-material[data-accent] .home-card:hover,
+html.theme-material[data-accent] .deblock-profile-link:hover {
   background-color: var(--season-button-hover) !important;
   background-image: var(--season-stripes) !important;
+}
+
+/* Les listes déroulantes (.filter-select, .download-version-select…) dessinent
+   leur chevron en background-image avec une taille de 18 px : sans ces lignes,
+   les rayures ne s'afficheraient que dans un timbre de 18 px en haut à gauche.
+   On les étale donc sur toute la liste ; le petit chevron natif, lui, est
+   remplacé par le rayage (on garde la forme de pastille et le clic). */
+html.theme-material[data-accent] select {
+  background-size: auto !important;
+  background-repeat: repeat !important;
+  background-position: 0 0 !important;
+}
+
+/* Les cartes d'accueil ont leur propre texte coloré : on le passe en blanc
+   pour qu'il reste lisible sur le vert, et l'icône prend un fond sombre. */
+html.theme-material[data-accent] .home-card *,
+html.theme-material[data-accent] .stats-chip * {
+  color: #fff !important;
+}
+
+html.theme-material[data-accent] .home-card-icon {
+  background-color: rgba(0, 0, 0, 0.2) !important;
 }
 
 /* Exceptions : les pastilles de couleur doivent montrer la couleur qu'elles
@@ -5120,10 +5152,11 @@ html.theme-material[data-accent] .btn:hover {
 html.theme-material[data-accent] button.settings-swatch {
   background-color: var(--swatch) !important;
   background-image: none !important;
+  border-color: transparent !important;
 }
 
 html.theme-material[data-accent] button.btn-danger {
   background-color: #b3261e !important;
   background-image: var(--season-stripes) !important;
-  color: #fff;
+  color: #fff !important;
 }

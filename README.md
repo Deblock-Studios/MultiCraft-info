@@ -57,9 +57,10 @@ background, and everything still works.
 Four extra accents are unlocked by the advent calendar: `noel` (deep Christmas red, `#b3122b`,
 deliberately darker than the built-in `red`), `gold`, `ice` and `ginger`. Besides seeding the
 Material palette they are marked on `<html>` with `data-accent`, and `style.css` then turns
-every button of the site into forest green with diagonal brown stripes — buttons only, the
-page background and its cards keep their normal look. Two exceptions stay meaningful: the
-accent swatches of the settings menu keep the colour they represent, and the destructive
+every clickable control into forest green with thick, opaque diagonal brown stripes: buttons,
+the home cards, the filter dropdowns, nav items. Nothing else changes — the page background
+and the content cards keep their normal look. Two exceptions stay meaningful: the accent
+swatches of the settings menu keep the colour they represent, and the destructive
 `btn-danger` stays red (striped like the others). A seasonal accent therefore never looks
 like one of the eight defaults.
 

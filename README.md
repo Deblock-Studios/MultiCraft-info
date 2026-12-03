@@ -56,12 +56,12 @@ background, and everything still works.
 
 Four extra accents are unlocked by the advent calendar: `noel` (deep Christmas red, `#b3122b`,
 deliberately darker than the built-in `red`), `gold`, `ice` and `ginger`. Besides seeding the
-Material palette they are marked on `<html>` with `data-accent`, and `style.css` then paints
-the main buttons in a *different* Christmas colour, with a diagonal candy stripe in a third
-one: deep red page with pine-green buttons under `noel`, gold page with crimson buttons under
-`gold`, and so on. The same faint stripe runs across the whole page and inside every card,
-panel and chat window, so the seasonal look is not limited to the calendar. A seasonal accent
-therefore never looks like one of the eight defaults.
+Material palette they are marked on `<html>` with `data-accent`, and `style.css` then turns
+every button of the site into forest green with diagonal brown stripes — buttons only, the
+page background and its cards keep their normal look. Two exceptions stay meaningful: the
+accent swatches of the settings menu keep the colour they represent, and the destructive
+`btn-danger` stays red (striped like the others). A seasonal accent therefore never looks
+like one of the eight defaults.
 
 Material Web components are loaded from `https://esm.run` through an import map, and used
 where they replace hand-written markup one-for-one: `md-switch` for the profile setting and

@@ -59,7 +59,9 @@ deliberately darker than the built-in `red`), `gold`, `ice` and `ginger`. Beside
 Material palette they are marked on `<html>` with `data-accent`, and `style.css` then paints
 the main buttons in a *different* Christmas colour, with a diagonal candy stripe in a third
 one: deep red page with pine-green buttons under `noel`, gold page with crimson buttons under
-`gold`, and so on. A seasonal accent therefore never looks like one of the eight defaults.
+`gold`, and so on. The same faint stripe runs across the whole page and inside every card,
+panel and chat window, so the seasonal look is not limited to the calendar. A seasonal accent
+therefore never looks like one of the eight defaults.
 
 Material Web components are loaded from `https://esm.run` through an import map, and used
 where they replace hand-written markup one-for-one: `md-switch` for the profile setting and

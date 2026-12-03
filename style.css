@@ -5095,24 +5095,32 @@ html.theme-material[data-accent='noel'] {
   --season-button: #1f7a4c;
   --season-button-hover: #196340;
   --season-stripe: rgba(255, 246, 232, 0.24);
+  --season-page-stripe: rgba(255, 246, 232, 0.05);
+  --season-card-stripe: rgba(255, 246, 232, 0.09);
 }
 
 html.theme-material[data-accent='gold'] {
   --season-button: #a51c30;
   --season-button-hover: #8a1628;
   --season-stripe: rgba(242, 201, 76, 0.44);
+  --season-page-stripe: rgba(242, 201, 76, 0.07);
+  --season-card-stripe: rgba(242, 201, 76, 0.12);
 }
 
 html.theme-material[data-accent='ice'] {
   --season-button: #1d4f7c;
   --season-button-hover: #17405f;
   --season-stripe: rgba(255, 255, 255, 0.34);
+  --season-page-stripe: rgba(255, 255, 255, 0.06);
+  --season-card-stripe: rgba(255, 255, 255, 0.10);
 }
 
 html.theme-material[data-accent='ginger'] {
   --season-button: #2d6a45;
   --season-button-hover: #245537;
   --season-stripe: rgba(255, 234, 200, 0.34);
+  --season-page-stripe: rgba(255, 234, 200, 0.06);
+  --season-card-stripe: rgba(255, 234, 200, 0.10);
 }
 
 html.theme-material[data-accent] .btn-primary,
@@ -5130,6 +5138,36 @@ html.theme-material[data-accent] .chat-send-btn {
 html.theme-material[data-accent] .btn-primary:hover,
 html.theme-material[data-accent] .btn-deblock-auth:hover {
   background-color: var(--season-button-hover) !important;
+}
+
+/* Le rayage gagne les surfaces du site (cartes, panneaux, fenêtres) et la page
+   entière, avec un voile plus léger : le thème de Noël se voit partout, pas
+   seulement sur le calendrier. */
+html.theme-material[data-accent] body {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--season-page-stripe) 0 3px,
+    transparent 3px 26px
+  );
+  background-attachment: fixed;
+}
+
+html.theme-material[data-accent] .home-card,
+html.theme-material[data-accent] .info-card,
+html.theme-material[data-accent] .update-post,
+html.theme-material[data-accent] .server-card,
+html.theme-material[data-accent] .review-card,
+html.theme-material[data-accent] .download-card,
+html.theme-material[data-accent] .stats-card,
+html.theme-material[data-accent] .profile-section,
+html.theme-material[data-accent] .auth-panel,
+html.theme-material[data-accent] .modal-box,
+html.theme-material[data-accent] .chat-window {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--season-card-stripe) 0 3px,
+    transparent 3px 22px
+  );
 }
 
 /* Le calendrier et la roue Paramètres gardent le seul rayage, sans couleur

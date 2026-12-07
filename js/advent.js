@@ -1414,6 +1414,36 @@
     return layerHost;
   }
 
+  /* Voiles d'aurore boréale : ils ont leur propre couche dans le fond de la
+     page (style.css). Posés sur .ambient-bg, ils disparaissaient avec le thème
+     Material, qui masque ce conteneur. */
+  let auroraLayer = null;
+
+  function ensureAuroraLayer() {
+    if (auroraLayer && auroraLayer.isConnected) return auroraLayer;
+    auroraLayer = document.createElement('div');
+    auroraLayer.className = 'advent-aurora-veils';
+    auroraLayer.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(auroraLayer);
+    return auroraLayer;
+  }
+
+  /* La guirlande est accrochée sous la barre de navigation : le header est
+     sticky au-dessus de la couche d'effets (z-index 100 contre 90), donc à la
+     hauteur 0 les ampoules étaient cachées derrière le menu. */
+  function headerBottom() {
+    const header = document.querySelector('.site-header');
+    const rect = header ? header.getBoundingClientRect() : null;
+    return rect && rect.height ? Math.round(rect.bottom + 4) : 14;
+  }
+
+  function positionLights() {
+    if (!layerHost) return;
+    const layer = layerHost.querySelector('.advent-layer--lights');
+    if (!layer) return;
+    layer.style.setProperty('--advent-lights-top', headerBottom() + 'px');
+  }
+
   function buildSnow(count) {
     const layer = document.createElement('div');
     layer.className = 'advent-layer advent-layer--snow';
@@ -1540,12 +1570,15 @@
     if (hasEffect('effect-ornaments')) host.appendChild(buildOrnaments(Math.round(16 * many)));
     if (hasEffect('effect-lights')) host.appendChild(buildLights());
     if (hasEffect('effect-glow')) host.appendChild(buildGlow());
+
+    positionLights();
   }
 
   function applyEffects() {
     const root = document.documentElement;
     root.classList.toggle('advent-candy', hasEffect('effect-candy'));
     root.classList.toggle('advent-aurora', hasEffect('effect-aurora'));
+    ensureAuroraLayer();
     buildEffectLayers();
   }
 
@@ -2094,6 +2127,12 @@
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(rebuild, 220);
     });
+
+    // Le header est sticky et se compacte au défilement : la guirlande le suit.
+    window.addEventListener('scroll', positionLights, { passive: true });
+    if (window.ResizeObserver) {
+      new ResizeObserver(positionLights).observe(document.body);
+    }
 
     document.addEventListener('langchange', renderAllTexts);
     window.addEventListener('langchange', renderAllTexts);

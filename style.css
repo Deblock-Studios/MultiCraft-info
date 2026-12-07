@@ -4928,9 +4928,14 @@ body.modal-open {
   }
 }
 
-/* Guirlande lumineuse */
+/* Guirlande lumineuse — accrochée sous la barre de navigation. Le header est
+   sticky avec un z-index supérieur à celui de la couche d'effets : posée à la
+   hauteur 0, la guirlande passait derrière le menu (js/advent.js renseigne
+   --advent-lights-top à partir du bas du header). */
 .advent-layer--lights {
   height: 74px;
+  top: var(--advent-lights-top, 0px);
+  bottom: auto;
 }
 
 .advent-wire {
@@ -4979,18 +4984,27 @@ body.modal-open {
   }
 }
 
-/* Aurore boréale : posée sur le fond ambiant existant */
-html.advent-aurora .ambient-bg::after {
-  content: '';
-  position: absolute;
-  inset: -20%;
+/* Aurore boréale : voiles animés dans le fond de la page. L'effet était peint
+   sur .ambient-bg::after, or ce conteneur passe en display:none avec le thème
+   Material : il restait donc invisible. Les voiles ont leur propre couche,
+   présente dans les deux thèmes. */
+.advent-aurora-veils {
+  display: none;
+  position: fixed;
+  inset: -15%;
+  z-index: 0;
+  pointer-events: none;
   background:
-    radial-gradient(38% 28% at 30% 30%, rgba(56, 189, 148, 0.35), transparent 70%),
-    radial-gradient(34% 26% at 70% 55%, rgba(96, 165, 250, 0.28), transparent 70%),
-    radial-gradient(42% 28% at 55% 18%, rgba(167, 139, 250, 0.22), transparent 70%);
-  filter: blur(50px);
-  opacity: 0.8;
+    radial-gradient(42% 95% at 15% -5%, rgba(0, 255, 170, 0.55), transparent 72%),
+    radial-gradient(38% 95% at 48% -8%, rgba(70, 140, 255, 0.45), transparent 72%),
+    radial-gradient(34% 90% at 82% 2%, rgba(160, 110, 255, 0.4), transparent 72%),
+    repeating-linear-gradient(92deg, transparent 0 6%, rgba(140, 255, 210, 0.16) 9%, transparent 12% 22%);
+  filter: blur(36px);
   animation: adventAurora 22s ease-in-out infinite alternate;
+}
+
+html.advent-aurora .advent-aurora-veils {
+  display: block;
 }
 
 @keyframes adventAurora {
@@ -5050,7 +5064,7 @@ html.advent-candy::after {
   .advent-star,
   .advent-bulb,
   .advent-layer--glow,
-  html.advent-aurora .ambient-bg::after {
+  .advent-aurora-veils {
     animation: none;
   }
 

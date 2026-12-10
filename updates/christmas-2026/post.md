@@ -1,4 +1,4 @@
- ---
+---
 date: 2026-12-10
 title: Noël en bêta !
 images: [1.jpg]

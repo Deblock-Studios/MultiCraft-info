@@ -311,13 +311,29 @@
   },
   {
     "slug": "christmas-2026",
-    "date": "",
-    "title": "christmas-2026",
+    "date": "2026-12-10",
+    "title": "Noël en bêta !",
     "author": "",
     "sourceLang": "fr",
     "availableLangs": [
-      "fr"
-    ]
+      "ar",
+      "bn",
+      "de",
+      "en",
+      "es",
+      "fr",
+      "hi",
+      "id",
+      "ja",
+      "ko",
+      "nl",
+      "pt",
+      "ru",
+      "tr",
+      "uk",
+      "zh"
+    ],
+    "images": "[1.jpg]"
   },
   {
     "slug": "cuivre-et-bambou",

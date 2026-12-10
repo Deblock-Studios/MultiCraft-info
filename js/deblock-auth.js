@@ -77,8 +77,11 @@
             return;
           }
 
-          // Get current session
-          supabase.auth.getSession().then(function (result) {
+          // Restaure d'abord une éventuelle session passée dans l'URL par un
+          // autre site Deblock (MultiDB → MultiCraft Info), puis lit la session.
+          restoreSessionFromUrl().then(function () {
+            return supabase.auth.getSession();
+          }).then(function (result) {
             var session = result.data && result.data.session ? result.data.session : null;
             if (session) {
               currentUser = session.user;
@@ -126,6 +129,39 @@
     });
 
     return initializationPromise;
+  }
+
+  /* ── Restaure une session passée via l'URL (SSO inter-sites) ──
+     Un autre site Deblock (MultiDB) peut renvoyer l'utilisateur ici avec
+     ?access_token=…&refresh_token=… (cf. buildAuthRedirect). On reconstruit
+     alors la session locale puis on nettoie l'URL pour ne pas laisser
+     traîner les jetons. */
+  function restoreSessionFromUrl() {
+    var params;
+    try {
+      params = new URLSearchParams(window.location.search);
+    } catch (e) {
+      return Promise.resolve();
+    }
+    var accessToken = params.get('access_token');
+    var refreshToken = params.get('refresh_token');
+    if (!accessToken || !refreshToken) return Promise.resolve();
+
+    return supabase.auth.setSession({
+      access_token: accessToken,
+      refresh_token: refreshToken,
+    }).then(function () {
+      try {
+        params.delete('access_token');
+        params.delete('refresh_token');
+        params.delete('expires_in');
+        params.delete('token_type');
+        params.delete('type');
+        var query = params.toString();
+        var clean = window.location.pathname + (query ? '?' + query : '') + window.location.hash;
+        window.history.replaceState({}, document.title, clean);
+      } catch (e) { /* ignore */ }
+    }).catch(function () { /* jeton invalide : on ignore */ });
   }
 
   /* ── Notify all listeners ── */

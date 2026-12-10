@@ -490,6 +490,65 @@
       align-items: center;
       padding: 2rem 0;
     }
+    /* ── 2FA (TOTP) ── */
+    .deblock-mfa-hint,
+    .profile-mfa-hint {
+      margin: 0 0 0.9rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .profile-mfa-badge {
+      display: inline-block;
+      margin-left: 0.4rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(74, 222, 128, 0.16);
+      color: var(--green);
+      font-size: 0.7rem;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+    .profile-mfa-steps {
+      margin: 0 0 0.9rem 1.1rem;
+      padding: 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+    .profile-mfa-qr {
+      width: 196px;
+      padding: 8px;
+      margin-bottom: 0.75rem;
+      background: #fff;
+      border-radius: var(--radius-sm);
+    }
+    .profile-mfa-qr:empty {
+      display: none;
+    }
+    .profile-mfa-qr img {
+      display: block;
+      width: 180px;
+      height: 180px;
+    }
+    .profile-mfa-secret {
+      margin-bottom: 0.9rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+    .profile-mfa-secret code {
+      display: block;
+      margin-top: 3px;
+      color: var(--text);
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+    }
+    .profile-mfa-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
     @media (max-width: 600px) {
       #alert-banner {
         font-size: 0.80rem;
@@ -964,6 +1023,19 @@
               <a href="#" id="deblock-back-to-login" style="color:var(--green);" data-i18n="deblock.backToLogin">← Retour à la connexion</a>
             </p>
           </div>
+          <!-- Two-step verification mode (TOTP) -->
+          <div id="deblock-mfa-mode" hidden>
+            <h2 class="auth-panel-title" data-i18n="deblock.mfaTitle">Vérification en 2 étapes</h2>
+            <p class="deblock-mfa-hint" data-i18n="deblock.mfaHint">Ouvre ton application d'authentification et entre le code à 6 chiffres. La session ne s'ouvre qu'après la vérification.</p>
+            <div class="deblock-form-group" style="margin-top:0.5rem;">
+              <label for="deblock-mfa-code" data-i18n="deblock.mfaCode">Code à 6 chiffres</label>
+              <input type="text" id="deblock-mfa-code" class="review-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
+            </div>
+            <button id="deblock-mfa-submit" class="btn btn-primary" style="width:100%;margin-top:0.75rem;" data-i18n="deblock.mfaVerify">Vérifier</button>
+            <p class="deblock-auth-switch" style="margin-top:0.75rem;font-size:0.82rem;color:var(--text-muted);text-align:center;">
+              <a href="#" id="deblock-mfa-cancel" style="color:var(--text-dim);" data-i18n="deblock.mfaCancel">Annuler et se déconnecter</a>
+            </p>
+          </div>
           <!-- Loading spinner for auth -->
           <div id="deblock-auth-loading" class="deblock-auth-loading" hidden>
             <md-circular-progress indeterminate aria-hidden="true"></md-circular-progress>
@@ -1039,6 +1111,42 @@
           <input type="password" id="profile-new-password" class="review-input" placeholder="Nouveau mot de passe (6 caractères minimum)" data-i18n-placeholder="profile.newPassword" autocomplete="new-password" style="width:100%;">
           <input type="password" id="profile-confirm-password" class="review-input" placeholder="Confirmer le mot de passe" data-i18n-placeholder="profile.confirmPassword" autocomplete="new-password" style="width:100%;">
           <button id="profile-save-password" class="btn btn-primary" data-i18n="profile.save" style="align-self:flex-start;">Enregistrer</button>
+        </div>
+      </div>
+      <!-- Double authentification (TOTP) -->
+      <div class="profile-section profile-mfa-section">
+        <h3><span data-i18n="profile.mfaTitle">Double authentification</span> <span id="profile-mfa-badge" class="profile-mfa-badge" hidden data-i18n="profile.mfaOn">Activée</span></h3>
+        <p class="profile-mfa-hint" data-i18n="profile.mfaHint">Un code à 6 chiffres de ton application d'authentification, en plus du mot de passe.</p>
+
+        <div data-mfa-state="off">
+          <button type="button" id="profile-mfa-start" class="btn btn-primary" data-i18n="profile.mfaStart">Activer la 2FA</button>
+        </div>
+
+        <div data-mfa-state="setup" hidden>
+          <ol class="profile-mfa-steps">
+            <li data-i18n="profile.mfaStep1">Scanne ce QR code avec Google Authenticator, Microsoft Authenticator, Authy ou 1Password.</li>
+            <li data-i18n="profile.mfaStep2">Entre ensuite le code à 6 chiffres affiché dans l'application.</li>
+          </ol>
+          <div class="profile-mfa-qr" id="profile-mfa-qr"></div>
+          <p class="profile-mfa-secret"><span data-i18n="profile.mfaSecret">Clé manuelle (si le scan ne marche pas)</span> <code id="profile-mfa-secret">—</code></p>
+          <div class="profile-input-row" style="flex-direction:column;gap:0.5rem;">
+            <input type="text" id="profile-mfa-code" class="review-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" style="width:100%;">
+            <p id="profile-mfa-verify-error" class="review-error-msg" hidden></p>
+            <div class="profile-mfa-actions">
+              <button type="button" id="profile-mfa-verify" class="btn btn-primary" data-i18n="profile.mfaConfirm">Vérifier et activer</button>
+              <button type="button" id="profile-mfa-cancel" class="btn btn-secondary" data-i18n="profile.mfaCancel">Annuler</button>
+            </div>
+          </div>
+        </div>
+
+        <div data-mfa-state="on" hidden>
+          <p class="profile-mfa-hint" id="profile-mfa-since"></p>
+          <p class="profile-mfa-hint" data-i18n="profile.mfaDisableHint">Entre un code de ton application pour confirmer.</p>
+          <div class="profile-input-row" style="flex-direction:column;gap:0.5rem;">
+            <input type="text" id="profile-mfa-off-code" class="review-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" style="width:100%;">
+            <p id="profile-mfa-off-error" class="review-error-msg" hidden></p>
+            <button type="button" id="profile-mfa-disable" class="btn btn-danger" style="align-self:flex-start;" data-i18n="profile.mfaDisable">Désactiver la 2FA</button>
+          </div>
         </div>
       </div>
       <!-- Déconnexion -->
@@ -1270,6 +1378,7 @@
 <script defer src="/js/user-prefs.js"></script>
 <script defer src="/js/theme.js"></script>
   <script defer src="/js/deblock-auth.js"></script>
+  <script defer src="/js/mfa.js"></script>
   <script defer src="/js/advent.js"></script>
 <script defer src="/script.js"></script>
 <script defer src="/banner.js"></script>

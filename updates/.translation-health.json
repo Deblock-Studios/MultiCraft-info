@@ -4,10 +4,10 @@
       "provider": "nexrouter",
       "endpoint": "https://nexrouter.creatif-france.workers.dev/v1",
       "model": "groq/qwen/qwen3.8-27b",
-      "ok": true,
-      "reason": null
+      "ok": false,
+      "reason": "authentification refusée HTTP 401 — {\"error\":{\"message\":\"Clé API manquante, invalide, expirée ou révoquée.\",\"type\":\"invalid_request_error\",\"code\":\"invalid_api_key\",\"param\":null}}"
     }
   ],
-  "usableProviders": 1,
+  "usableProviders": 0,
   "totalProviders": 1
 }

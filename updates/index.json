@@ -311,12 +311,27 @@
   },
   {
     "slug": "christmas-2026",
-    "date": "",
+    "date": "2026-12-10",
     "title": "christmas-2026",
     "author": "",
     "sourceLang": "fr",
     "availableLangs": [
-      "fr"
+"ar",
+      "bn",
+      "de",
+      "en",
+      "es",
+      "fr",
+      "hi",
+      "id",
+      "ja",
+      "ko",
+      "nl",
+      "pt",
+      "ru",
+      "tr",
+      "uk",
+      "zh"
     ]
   },
   {

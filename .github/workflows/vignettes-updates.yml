@@ -1,0 +1,65 @@
+# Génère les vignettes WebP des images des mises à jour.
+#
+# Le script scripts/optimize-updates-images.py écrit des copies WebP à côté de
+# chaque image et met à jour updates/media.json. Ce workflow le lance, puis
+# commite le résultat : plus besoin de Python sur son ordinateur.
+#
+# Deux déclencheurs :
+#   - à la main, onglet Actions → « Vignettes WebP des mises à jour » → Run
+#     workflow (pratique depuis un téléphone) ;
+#   - à chaque push sur main qui touche updates/.
+#
+# Le commit du robot est le seul cas où le workflow ne se relance pas : la
+# condition du job regarde le message du commit. On n'utilise pas « [skip ci] »
+# dans le message, car Netlify lit aussi cette balise et ne déploierait pas les
+# nouvelles vignettes.
+
+name: Vignettes WebP des mises à jour
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'updates/**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vignettes-webp
+  cancel-in-progress: false
+
+jobs:
+  webp:
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      !startsWith(github.event.head_commit.message, 'chore(updates): vignettes WebP')
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Installer Pillow
+        run: pip install 'pillow==13.0.0'
+
+      - name: Générer les vignettes
+        run: python scripts/optimize-updates-images.py
+
+      - name: Commiter le résultat
+        run: |
+          if [ -z "$(git status --porcelain updates)" ]; then
+            echo "Rien à changer : tout est déjà à jour."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add updates
+          git commit -m 'chore(updates): vignettes WebP'
+          git push

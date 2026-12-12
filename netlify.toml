@@ -13,3 +13,8 @@
 [[edge_functions]]
   function = "meta"
   path = "/*"
+  # Les fichiers des mises à jour (texte, images, vidéos) ne sont pas des pages :
+  # meta n'a rien à y faire. Les exclure laisse Netlify servir ces fichiers
+  # directement, avec les en-têtes de cache de _headers (qui ne s'appliquent pas
+  # au contenu traité par une fonction edge).
+  excludedPath = "/updates/*"

@@ -1449,6 +1449,10 @@
   let updatesSentinel = null;
   let updatesObserver = null;
   let updatesScrollHandler = null;
+  // Chargement des articles à la demande : un lot à la fois. Le jeton invalide
+  // les lots encore en vol quand la page est rechargée (changement de langue).
+  let updatesLoadToken = 0;
+  let updatesRendering = false;
 
   /* Code du fichier de traduction à charger pour la langue courante :
      pt-BR → pt, es-MX → es, ja → ja. fr et en n'ont pas de fichier traduit
@@ -1474,50 +1478,234 @@
     return head.indexOf('<!doctype') !== 0 && head.indexOf('<html') !== 0;
   }
 
-  async function fetchUpdatePost(folder, fileName) {
+  /* Cache local des fiches : le texte d'un article déjà reçu est relu depuis
+     localStorage, sans requête. Une entrée expire au bout d'un jour, pour
+     qu'une correction du fichier finisse par arriver. Le stockage peut être
+     plein ou interdit (navigation privée) : le cache est alors simplement
+     ignoré et le réseau fait le travail. */
+  const UPDATES_CACHE_KEY = 'mc_updates_posts_v1';
+  const UPDATES_CACHE_TTL = 24 * 60 * 60 * 1000;
+  const UPDATES_CACHE_MAX_ENTRIES = 40;
+  let updatesPostCache = null;
+
+  function updatesCacheRead() {
+    if (updatesPostCache) return updatesPostCache;
+    updatesPostCache = {};
     try {
-      const res = await fetch('/updates/' + folder + '/' + fileName);
+      const raw = localStorage.getItem(UPDATES_CACHE_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && typeof parsed === 'object') updatesPostCache = parsed;
+    } catch (e) { /* stockage indisponible ou illisible */ }
+    return updatesPostCache;
+  }
+
+  function updatesCacheWrite(cache) {
+    try {
+      localStorage.setItem(UPDATES_CACHE_KEY, JSON.stringify(cache));
+      return;
+    } catch (e) { /* quota plein : on garde les entrées les plus récentes */ }
+    const keys = Object.keys(cache).sort(function (a, b) {
+      return (cache[b].t || 0) - (cache[a].t || 0);
+    }).slice(0, UPDATES_CACHE_MAX_ENTRIES);
+    const smaller = {};
+    keys.forEach(function (key) { smaller[key] = cache[key]; });
+    updatesPostCache = smaller;
+    try { localStorage.setItem(UPDATES_CACHE_KEY, JSON.stringify(smaller)); } catch (e2) { /* ignore */ }
+  }
+
+  function updatesCacheGet(path) {
+    const cache = updatesCacheRead();
+    const entry = cache[path];
+    if (!entry || typeof entry.text !== 'string') return null;
+    if (typeof entry.t !== 'number' || (Date.now() - entry.t) > UPDATES_CACHE_TTL) {
+      delete cache[path];
+      return null;
+    }
+    return entry.text;
+  }
+
+  function updatesCacheSet(path, text) {
+    const cache = updatesCacheRead();
+    cache[path] = { t: Date.now(), text: text };
+    updatesCacheWrite(cache);
+  }
+
+  async function fetchUpdatePost(folder, fileName) {
+    const path = '/updates/' + folder + '/' + fileName;
+    const cached = updatesCacheGet(path);
+    if (cached && isMarkdownPost(cached)) return cached;
+    try {
+      const res = await fetch(path);
       if (!res.ok) return null;
       const text = await res.text();
       if (!isMarkdownPost(text)) {
         console.warn('[updates] ' + folder + '/' + fileName + ' : contenu HTML ignoré');
         return null;
       }
+      updatesCacheSet(path, text);
       return text;
     } catch (e) { return null; }
   }
 
+  /* ── Index des mises à jour ──
+     updates/index.json est écrit par scripts/translate-updates.mjs : il donne la
+     date et les langues de chaque fiche. La liste est construite à partir de cet
+     index, et le texte d'un article (post.md ou sa traduction) n'est téléchargé
+     qu'au moment où sa fiche s'affiche. Avant, les 58 articles partaient tous en
+     même temps au chargement de la page. Le manifeste reste la source de vérité
+     de la liste : une fiche absente du manifeste n'est pas affichée. */
+  async function fetchUpdatesIndex() {
+    try {
+      const res = await fetch('/updates/index.json');
+      if (!res.ok) return null;
+      const list = await res.json();
+      if (!Array.isArray(list)) return null;
+      const byId = {};
+      list.forEach(function (entry) {
+        if (entry && entry.slug) byId[entry.slug] = entry;
+      });
+      return byId;
+    } catch (e) { return null; }
+  }
+
+  /* ── Taille des images et vignettes ──
+     updates/media.json est écrit par scripts/optimize-updates-images.py : il
+     donne la taille d'origine de chaque fichier et les variantes WebP écrites
+     à côté (1.png.480.webp, 1.png.1280.webp). Une fiche ajoutée depuis n'a pas
+     d'entrée : son image d'origine s'affiche, simplement sans vignette. */
+  let updatesMedia = null;
+
+  async function fetchUpdatesMedia() {
+    try {
+      const res = await fetch('/updates/media.json');
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data && typeof data === 'object' ? data : null;
+    } catch (e) { return null; }
+  }
+
+  function updateMediaEntry(folder, file) {
+    if (!updatesMedia) return null;
+    const entry = updatesMedia[folder + '/images/' + file];
+    return entry && typeof entry === 'object' ? entry : null;
+  }
+
+  /* Balise d'une image de fiche. Les variantes WebP partent en srcset : le
+     navigateur prend la 480 px dans la grille et la 1 280 px pour une image
+     seule. width/height réservent la place avant le chargement, donc la page
+     ne saute plus quand les images arrivent. data-full est la version du zoom. */
+  function updateImageHtml(folder, file, count) {
+    const single = count === 1;
+    const base = '/updates/' + folder + '/images/' + file;
+    const entry = updateMediaEntry(folder, file);
+    if (!entry) {
+      return '<img src="' + base + '" alt="" loading="lazy" decoding="async">';
+    }
+    const candidates = Array.isArray(entry.v) ? entry.v.map(function (v) {
+      return { url: base + '.' + v[0] + '.webp', width: v[0] };
+    }) : [];
+    if (!candidates.length) {
+      return '<img src="' + base + '" width="' + entry.w + '" height="' + entry.h +
+        '" alt="" loading="lazy" decoding="async">';
+    }
+    const full = candidates[candidates.length - 1].url;
+    const srcset = candidates.map(function (c) { return c.url + ' ' + c.width + 'w'; }).join(', ');
+    // Largeur affichée, pour que le navigateur choisisse la bonne vignette :
+    // 520 px pour une image seule, sinon la largeur d'une colonne de la grille.
+    const sizes = single
+      ? '(max-width: 768px) calc(100vw - 3rem), 520px'
+      : '(max-width: 768px) calc(100vw - 3rem), calc((100vw - 8rem) / ' + count + ')';
+    return '<img src="' + full + '" srcset="' + srcset + '" sizes="' + sizes +
+      '" width="' + entry.w + '" height="' + entry.h +
+      '" alt="" loading="lazy" decoding="async" data-full="' + full + '">';
+  }
+
+  /* Fichiers d'un article, dans l'ordre de préférence : langue courante, puis
+     anglais, puis français. Le fichier anglais s'appelle « post-en.md » (les
+     autres sont « post.<langue>.md »). availableLangs vient de l'index : il évite
+     de demander une traduction qui n'existe pas, car une requête manquante ne
+     renvoie pas 404 mais la page d'accueil (voir isMarkdownPost). */
+  function updateCandidateFiles(post) {
+    var langFile = updatesLangFile();
+    if (langFile === 'fr') return ['post.md'];
+    var langs = post.availableLangs;
+    var has = function (code) { return !langs || langs.indexOf(code) !== -1; };
+    var files = [];
+    if (langFile === 'en') {
+      // Deux orthographes existent pour l'anglais. L'index ne connaît que
+      // « post.en.md » : quand il ne la liste pas, on essaie « post-en.md »
+      // d'abord, pour éviter une requête qui répond la page d'accueil.
+      if (has('en')) files.push('post.en.md', 'post-en.md');
+      else files.push('post-en.md', 'post.en.md');
+    } else if (has(langFile)) {
+      files.push('post.' + langFile + '.md', 'post-en.md');
+    } else {
+      files.push('post-en.md');
+    }
+    files.push('post.md');
+    return files.filter(function (file, i) { return files.indexOf(file) === i; });
+  }
+
+  /* Télécharge et analyse le texte d'un article, une seule fois. Renvoie false
+     quand aucun fichier lisible n'existe : la fiche est alors retirée de la
+     liste, comme avant où elle n'était jamais affichée. */
+  async function loadUpdatePostBody(post) {
+    if (post.bodyLoaded) return post.bodyOk;
+    post.bodyLoaded = true;
+    const candidates = updateCandidateFiles(post);
+    for (let i = 0; i < candidates.length; i++) {
+      const text = await fetchUpdatePost(post.folder, candidates[i]);
+      if (!text) continue;
+      const parsed = parseFrontmatter(text);
+      post.body = parsed.body;
+      post.title = parsed.meta.title || post.title;
+      post.date = parsed.meta.date || post.date || post.folder.split('-').slice(0, 3).join('-');
+      post.images = Array.isArray(parsed.meta.images) ? parsed.meta.images : parsed.meta.images ? [parsed.meta.images] : [];
+      post.bodyOk = true;
+      return true;
+    }
+    post.bodyOk = false;
+    return false;
+  }
+
   async function loadUpdates() {
+    const token = ++updatesLoadToken;
+    updatesRendering = false;
     try {
       const manifestRes = await fetch('/updates/manifest.json');
       if (!manifestRes.ok) throw new Error('Manifest introuvable');
       const folders = await manifestRes.json();
-      const langFile = updatesLangFile();
-      // fr = source (post.md), en = post-en.md, autres langues = post-<lang>.md
-      const wantsTranslation = langFile !== 'fr';
-      const preferredFile = 'post.' + langFile + '.md';
-      const posts = await Promise.all(folders.map(async function (folder) {
-        // Ordre de recherche : langue courante, puis anglais, puis français
-        const candidates = wantsTranslation
-          ? [preferredFile, 'post-en.md', 'post.md']
-          : ['post.md'];
-        let raw = null;
-        let usedFile = null;
-        for (const candidate of candidates) {
-          const text = await fetchUpdatePost(folder, candidate);
-          if (text) { raw = text; usedFile = candidate; break; }
-        }
-        if (raw === null) return null;
-        const parsed = parseFrontmatter(raw);
+      if (token !== updatesLoadToken) return;
+      const extra = await Promise.all([fetchUpdatesIndex(), fetchUpdatesMedia()]);
+      if (token !== updatesLoadToken) return;
+      const indexById = extra[0];
+      updatesMedia = extra[1];
+
+      const posts = folders.map(function (folder) {
+        const entry = indexById && indexById[folder];
         return {
           folder: folder,
-          date: parsed.meta.date || folder.split('-').slice(0, 3).join('-'),
-          title: parsed.meta.title || folder,
-          images: Array.isArray(parsed.meta.images) ? parsed.meta.images : parsed.meta.images ? [parsed.meta.images] : [],
-          body: parsed.body,
+          date: (entry && entry.date) || '',
+          title: (entry && entry.title) || folder,
+          availableLangs: entry && Array.isArray(entry.availableLangs) ? entry.availableLangs : null,
+          images: [],
+          body: '',
+          bodyLoaded: false,
+          bodyOk: false,
         };
-      }));
-      updatesAllPosts = posts.filter(function (p) { return p !== null; }).sort(function (a, b) { return new Date(b.date) - new Date(a.date); });
+      });
+
+      // Index ancien ou incomplet : une fiche sans date doit être lue pour
+      // garder le bon ordre (6 fiches aujourd'hui).
+      const undated = posts.filter(function (p) { return !p.date; });
+      if (undated.length) {
+        await Promise.all(undated.map(loadUpdatePostBody));
+        if (token !== updatesLoadToken) return;
+      }
+
+      updatesAllPosts = posts
+        .filter(function (p) { return !p.bodyLoaded || p.bodyOk; })
+        .sort(function (a, b) { return new Date(b.date) - new Date(a.date); });
       updatesDisplayed = 0;
       removeUpdatesSentinel();
       updatesContainer.innerHTML = '';
@@ -1526,29 +1714,59 @@
       } else {
         bindLightbox();
         bindUpdatesShare();
-        renderUpdatesBatch();
+        await renderUpdatesBatch();
+        if (token !== updatesLoadToken) return;
       }
       updatesLoaded = true;
       focusUpdatePost(requestedUpdateFolder());
     } catch (err) {
       console.error(err);
+      if (token !== updatesLoadToken) return;
       updatesContainer.innerHTML = '<div class="error-state"><p>' + window.i18n.t('updates.error') + '</p></div>';
     }
   }
 
-  function renderUpdatesBatch() {
-    if (!updatesContainer || updatesDisplayed >= updatesAllPosts.length) return;
+  async function renderUpdatesBatch() {
+    if (!updatesContainer || updatesRendering) return;
+    if (updatesDisplayed >= updatesAllPosts.length) return;
+    const token = updatesLoadToken;
+    updatesRendering = true;
     removeUpdatesSentinel();
-    const next = updatesAllPosts.slice(updatesDisplayed, updatesDisplayed + UPDATES_PER_BATCH);
-    const fragment = document.createDocumentFragment();
-    next.forEach(function (post) {
-      const tmp = document.createElement('div');
-      tmp.innerHTML = renderUpdatePost(post);
-      while (tmp.firstElementChild) fragment.appendChild(tmp.firstElementChild);
-    });
-    updatesContainer.appendChild(fragment);
-    updatesDisplayed += next.length;
-    if (updatesDisplayed < updatesAllPosts.length) ensureUpdatesSentinel();
+    try {
+      const slice = updatesAllPosts.slice(updatesDisplayed, updatesDisplayed + UPDATES_PER_BATCH);
+      const loaded = await Promise.all(slice.map(loadUpdatePostBody));
+      if (token !== updatesLoadToken) return;
+
+      // Fiche introuvable (dossier supprimé, fichier absent) : on la retire de la
+      // liste, comme avant où ces fiches n'étaient jamais affichées.
+      const failed = slice.filter(function (post, i) { return !loaded[i]; });
+      if (failed.length) {
+        const failedSet = new Set(failed);
+        updatesAllPosts = updatesAllPosts.filter(function (post) { return !failedSet.has(post); });
+      }
+      const next = slice.filter(function (post, i) { return loaded[i]; });
+      if (!next.length) {
+        if (updatesDisplayed >= updatesAllPosts.length && !updatesContainer.querySelector('.update-post')) {
+          updatesContainer.innerHTML = '<div class="empty-state"><p>' + window.i18n.t('updates.empty') + '</p></div>';
+        }
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      next.forEach(function (post) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = renderUpdatePost(post);
+        while (tmp.firstElementChild) fragment.appendChild(tmp.firstElementChild);
+      });
+      updatesContainer.appendChild(fragment);
+      updatesDisplayed += next.length;
+      if (updatesDisplayed < updatesAllPosts.length) ensureUpdatesSentinel();
+      else removeUpdatesSentinel();
+    } catch (err) {
+      console.error('Erreur de rendu des mises à jour', err);
+    } finally {
+      if (token === updatesLoadToken) updatesRendering = false;
+    }
   }
 
   function ensureUpdatesSentinel() {
@@ -1627,17 +1845,23 @@
     else root.style.removeProperty('scroll-behavior');
   }
 
-  function focusUpdatePost(folder) {
+  async function focusUpdatePost(folder) {
     if (!folder || !updatesContainer || updatesAllPosts.length === 0) return;
+    const loadToken = updatesLoadToken;
     const page = pages['mises-a-jour'];
     // Page masquée : aucune position à mesurer, on attend qu'elle soit affichée.
     if (page && !page.classList.contains('active')) return;
-    const index = updatesAllPosts.findIndex(function (post) { return post.folder === folder; });
-    if (index === -1) return;
-    // Liste paginée : on rend les lots suivants jusqu'à atteindre la fiche.
+    // La position de la fiche change quand un article introuvable est retiré de
+    // la liste : on la recherche à chaque tour au lieu de garder son index.
     let guard = 0;
-    while (updatesDisplayed <= index && guard < updatesAllPosts.length + 2) {
-      renderUpdatesBatch();
+    while (guard < updatesAllPosts.length + 2) {
+      const target = updatesAllPosts.findIndex(function (post) { return post.folder === folder; });
+      if (target === -1) return;
+      if (updatesDisplayed > target) break;
+      const before = updatesDisplayed;
+      await renderUpdatesBatch();
+      if (loadToken !== updatesLoadToken) return;
+      if (updatesDisplayed === before) break;
       guard++;
     }
     let post = null;
@@ -1705,11 +1929,14 @@
     if (!post) return '';
     let imagesHtml = '';
     if (post.images && post.images.length > 0) {
+      const imageCount = post.images.length;
       imagesHtml = '<div class="update-images">' + post.images.map(function (img) {
         if (isVideoFile(img)) {
-          return '<video src="/updates/' + post.folder + '/images/' + img + '" controls preload="metadata" playsinline></video>';
+          const entry = updateMediaEntry(post.folder, img);
+          const dims = entry ? ' width="' + entry.w + '" height="' + entry.h + '"' : '';
+          return '<video src="/updates/' + post.folder + '/images/' + img + '" controls preload="metadata" playsinline' + dims + '></video>';
         }
-        return '<img src="/updates/' + post.folder + '/images/' + img + '" alt="" loading="lazy">';
+        return updateImageHtml(post.folder, img, imageCount);
       }).join('') + '</div>';
     }
     return '<article class="update-post" data-folder="' + escapeHtml(post.folder) +
@@ -1731,7 +1958,8 @@
       if (!img) return;
       const lb = document.createElement('div');
       lb.className = 'lightbox';
-      lb.innerHTML = '<img src="' + img.src + '" alt="' + (img.alt || '') + '">';
+      // Le zoom prend la plus grande variante WebP, pas le fichier d'origine.
+      lb.innerHTML = '<img src="' + (img.dataset.full || img.src) + '" alt="' + (img.alt || '') + '">';
       lb.addEventListener('click', function () { lb.remove(); });
       document.body.appendChild(lb);
     });

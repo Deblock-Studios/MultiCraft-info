@@ -1,0 +1,43 @@
+# En-têtes de cache (Netlify).
+#
+# Sans ce fichier, Netlify envoie « max-age=0, must-revalidate » : le navigateur
+# redemande chaque fichier à chaque visite, même ceux déjà reçus. Les règles
+# ci-dessous gardent les mises à jour dans le cache du navigateur pour une
+# visite suivante plus rapide.
+#
+# Règles non chevauchantes : deux règles qui posent Cache-Control sur le même
+# chemin sont concaténées par Netlify, ce qui donne un en-tête incohérent.
+# index.json et manifest.json ne sont volontairement pas listés (ils changent à
+# chaque nouvelle fiche, ils doivent rester revalidés).
+
+# Texte des fiches : 1 jour, puis 7 jours de service en attendant la mise à jour.
+/updates/*/post.md
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/updates/*/post-en.md
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/updates/*/post.*.md
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# Images et vidéos des fiches : 7 jours. Ce sont les fichiers les plus lourds.
+/updates/*/*.png
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/updates/*/*.jpg
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/updates/*/*.jpeg
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/updates/*/*.gif
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/updates/*/*.webp
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/updates/*/*.mp4
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/updates/*/*.webm
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400

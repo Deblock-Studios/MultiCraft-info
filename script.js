@@ -1620,6 +1620,29 @@
       '" alt="" loading="lazy" decoding="async" data-full="' + full + '">';
   }
 
+  /* Balise d'une vidéo de fiche. Les versions allégées sont écrites par
+     scripts/optimize-updates-videos.py : 1.mp4.light.mp4 et une image d'arrêt.
+     Une vidéo ordinaire attend le clic (preload="none") ; un GIF converti
+     tourne tout seul, en silence et en boucle, comme avant la conversion. */
+  function updateVideoHtml(folder, file) {
+    const base = '/updates/' + folder + '/images/' + file;
+    const entry = updateMediaEntry(folder, file);
+    const dims = entry ? ' width="' + entry.w + '" height="' + entry.h + '"' : '';
+    if (!entry || typeof entry.light !== 'string') {
+      return '<video src="' + base + '" controls preload="metadata" playsinline' + dims + '></video>';
+    }
+    const prefix = '/updates/' + folder + '/images/';
+    const poster = typeof entry.poster === 'string' ? ' poster="' + prefix + entry.poster + '"' : '';
+    if (entry.loop) {
+      // Un GIF doit bouger tout seul : avec preload="none" le navigateur
+      // affiche l'image d'arrêt et ne démarre pas la lecture.
+      return '<video src="' + prefix + entry.light + '"' + poster +
+        ' autoplay muted loop playsinline preload="auto" data-autoplay="1"' + dims + '></video>';
+    }
+    return '<video src="' + prefix + entry.light + '"' + poster +
+      ' controls playsinline preload="none"' + dims + '></video>';
+  }
+
   /* Fichiers d'un article, dans l'ordre de préférence : langue courante, puis
      anglais, puis français. Le fichier anglais s'appelle « post-en.md » (les
      autres sont « post.<langue>.md »). availableLangs vient de l'index : il évite
@@ -1759,6 +1782,7 @@
         while (tmp.firstElementChild) fragment.appendChild(tmp.firstElementChild);
       });
       updatesContainer.appendChild(fragment);
+      bindGifAutoplay(updatesContainer);
       updatesDisplayed += next.length;
       if (updatesDisplayed < updatesAllPosts.length) ensureUpdatesSentinel();
       else removeUpdatesSentinel();
@@ -1767,6 +1791,34 @@
     } finally {
       if (token === updatesLoadToken) updatesRendering = false;
     }
+  }
+
+  /* Un GIF converti doit tourner dès qu'il entre à l'écran. L'attribut autoplay
+     suffit presque toujours ; cet observateur force la lecture quand le
+     navigateur l'a différée, et ne télécharge rien avant que la fiche
+     approche de la zone visible. */
+  let updatesGifObserver = null;
+  function bindGifAutoplay(root) {
+    if (!root || !root.querySelectorAll) return;
+    const videos = root.querySelectorAll('video[data-autoplay]');
+    if (!videos.length) return;
+    if (!('IntersectionObserver' in window)) {
+      videos.forEach(function (v) { if (v.play) v.play().catch(function () {}); });
+      return;
+    }
+    if (!updatesGifObserver) {
+      updatesGifObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          const video = entry.target;
+          if (video.play) video.play().catch(function () {});
+          updatesGifObserver.unobserve(video);
+        });
+      }, { rootMargin: '200px 0px' });
+    }
+    videos.forEach(function (video) {
+      if (video.paused) updatesGifObserver.observe(video);
+    });
   }
 
   function ensureUpdatesSentinel() {
@@ -1931,10 +1983,10 @@
     if (post.images && post.images.length > 0) {
       const imageCount = post.images.length;
       imagesHtml = '<div class="update-images">' + post.images.map(function (img) {
-        if (isVideoFile(img)) {
-          const entry = updateMediaEntry(post.folder, img);
-          const dims = entry ? ' width="' + entry.w + '" height="' + entry.h + '"' : '';
-          return '<video src="/updates/' + post.folder + '/images/' + img + '" controls preload="metadata" playsinline' + dims + '></video>';
+        const entry = updateMediaEntry(post.folder, img);
+        // Un GIF converti a une version vidéo : il s'affiche comme une vidéo.
+        if (isVideoFile(img) || (entry && typeof entry.light === 'string')) {
+          return updateVideoHtml(post.folder, img);
         }
         return updateImageHtml(post.folder, img, imageCount);
       }).join('') + '</div>';

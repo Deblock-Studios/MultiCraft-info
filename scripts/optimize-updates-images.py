@@ -106,6 +106,10 @@ def main():
                 if size:
                     media[key] = {'w': size[0], 'h': size[1], 'v': []}
                 continue
+            # Les fichiers produits par optimize-updates-videos.py ne sont pas
+            # des images d'article : ni l'image d'arrêt, ni la vidéo allégée.
+            if name.endswith('.poster.webp') or name.endswith('.light.mp4'):
+                continue
             if ext not in IMAGE_EXT or is_variant(name):
                 continue
             files.append((key, name, path))
@@ -151,12 +155,30 @@ def main():
         except Exception as exc:  # noqa: BLE001
             print('ERREUR', key, exc)
 
-    with open(os.path.join(UPDATES, 'media.json'), 'w', encoding='utf-8') as fh:
+    # Les deux scripts remplissent le même fichier : on garde les champs écrits
+    # par optimize-updates-videos.py (light, poster, loop), quel que soit l'ordre
+    # des deux passages.
+    media_path = os.path.join(UPDATES, 'media.json')
+    previous = {}
+    try:
+        with open(media_path, encoding='utf-8') as fh:
+            previous = json.load(fh)
+    except (OSError, ValueError):
+        previous = {}
+    for key, old in previous.items():
+        entry = media.get(key)
+        if not entry:
+            continue
+        for field in ('light', 'poster', 'loop'):
+            if field in old and field not in entry:
+                entry[field] = old[field]
+
+    with open(media_path, 'w', encoding='utf-8') as fh:
         json.dump(media, fh, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
         fh.write('\n')
 
     print('media.json : %d entrées, %d avec variantes'
-          % (len(media), sum(1 for entry in media.values() if entry['v'])))
+          % (len(media), sum(1 for entry in media.values() if entry.get('v'))))
     print('cette exécution : %d variantes, %.1f Mo d\'origine -> %.1f Mo de WebP'
           % (made, origin_bytes / 1048576, variant_bytes / 1048576))
 

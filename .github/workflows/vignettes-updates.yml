@@ -1,8 +1,10 @@
-# Génère les vignettes WebP des images des mises à jour.
+# Allège les médias des mises à jour : vignettes WebP des images, vidéos
+# compressées et images d'arrêt.
 #
-# Le script scripts/optimize-updates-images.py écrit des copies WebP à côté de
-# chaque image et met à jour updates/media.json. Ce workflow le lance, puis
-# commite le résultat : plus besoin de Python sur son ordinateur.
+# Les scripts scripts/optimize-updates-images.py et
+# scripts/optimize-updates-videos.py écrivent des copies légères à côté de chaque
+# fichier et mettent à jour updates/media.json. Ce workflow les lance, puis
+# commite le résultat : plus besoin de Python ni de ffmpeg sur son ordinateur.
 #
 # Deux déclencheurs :
 #   - à la main, onglet Actions → « Vignettes WebP des mises à jour » → Run
@@ -14,7 +16,7 @@
 # dans le message, car Netlify lit aussi cette balise et ne déploierait pas les
 # nouvelles vignettes.
 
-name: Vignettes WebP des mises à jour
+name: Médias des mises à jour
 
 on:
   workflow_dispatch:
@@ -36,7 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      !startsWith(github.event.head_commit.message, 'chore(updates): vignettes WebP')
+      !startsWith(github.event.head_commit.message, 'chore(updates): médias allégés')
     steps:
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
@@ -49,8 +51,18 @@ jobs:
       - name: Installer Pillow
         run: pip install 'pillow==13.0.0'
 
+      - name: Installer ffmpeg
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+
       - name: Générer les vignettes
         run: python scripts/optimize-updates-images.py
+
+      - name: Alléger les vidéos et les GIF
+        run: python scripts/optimize-updates-videos.py
 
       - name: Commiter le résultat
         run: |
@@ -61,5 +73,5 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add updates
-          git commit -m 'chore(updates): vignettes WebP'
+          git commit -m 'chore(updates): médias allégés'
           git push

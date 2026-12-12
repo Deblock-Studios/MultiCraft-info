@@ -5,7 +5,7 @@
       "endpoint": "https://nexrouter.creatif-france.workers.dev/v1",
       "model": "groq/qwen/qwen3.8-27b",
       "ok": false,
-      "reason": "authentification refusée HTTP 401 — {\"error\":{\"message\":\"Clé API manquante, invalide, expirée ou révoquée.\",\"type\":\"invalid_request_error\",\"code\":\"invalid_api_key\",\"param\":null}}"
+      "reason": "requête témoin refusée HTTP 410 — {\"error\":{\"message\":\"NexRouter a déménagé : l'API n'est plus servie depuis Cloudflare Workers. Utilisez le nouveau domaine https://nexrouter.ecloudserv.fr/nexrouter/v1 — même format OpenAI, mêmes clés API.\",\"type\":\"moved_permanently\",\"code\":\"moved\",\"param\":null,\"moved_to\":\"https://nexrouter.ecloudse"
     }
   ],
   "usableProviders": 0,

@@ -1392,6 +1392,17 @@
     "images": "[1.png, 2.png]"
   },
   {
+    "slug": "steam-core-craft",
+    "date": "2026-12-12",
+    "title": "Une nouvelle avancé dans la disparition du shop",
+    "author": "",
+    "sourceLang": "fr",
+    "availableLangs": [
+      "fr"
+    ],
+    "images": "[1.png]"
+  },
+  {
     "slug": "summer",
     "date": "2026-06-30",
     "title": "MAJ de l'été & disparition du Play Store",

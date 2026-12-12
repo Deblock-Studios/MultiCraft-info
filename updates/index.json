@@ -1315,6 +1315,17 @@
     "images": "[1.png, 2.png, 3.png, 4.png, 5.png]"
   },
   {
+    "slug": "save-public",
+    "date": "2026-12-12",
+    "title": "save partagé en public",
+    "author": "",
+    "sourceLang": "fr",
+    "availableLangs": [
+      "fr"
+    ],
+    "images": "[1.png, 2.png, 3.jpg, 4.png, 5.png]"
+  },
+  {
     "slug": "scythe",
     "date": "2026-07-18",
     "title": "Nouvelle outil, la faux !",

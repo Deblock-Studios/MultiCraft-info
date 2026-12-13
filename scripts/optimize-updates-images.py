@@ -168,6 +168,10 @@ def main():
     for key, old in previous.items():
         entry = media.get(key)
         if not entry:
+            # Les vidéos du dossier videos/ ne passent pas par ce script : on
+            # garde leur entrée tant que le fichier existe encore.
+            if os.path.exists(os.path.join(UPDATES, key)):
+                media[key] = old
             continue
         for field in ('light', 'poster', 'loop'):
             if field in old and field not in entry:

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Allège les vidéos et les GIF animés des mises à jour.
 
-Pour chaque fichier de `updates/<dossier>/images/` :
+Pour chaque fichier de `updates/<dossier>/images/` et de
+`updates/<dossier>/videos/` :
 
     1.mp4  ->  1.mp4.light.mp4    H.264, largeur max 1 280 px
                1.mp4.poster.webp  image d'arrêt (première seconde)
@@ -88,22 +89,23 @@ def main():
 
     sources = []
     for folder in sorted(os.listdir(UPDATES)):
-        images_dir = os.path.join(UPDATES, folder, 'images')
-        if not os.path.isdir(images_dir):
-            continue
-        for name in sorted(os.listdir(images_dir)):
-            # Ne pas reprendre les fichiers écrits par ce script.
-            if name.endswith('.light.mp4') or name.endswith('.poster.webp'):
+        for sub in ('images', 'videos'):
+            media_dir = os.path.join(UPDATES, folder, sub)
+            if not os.path.isdir(media_dir):
                 continue
-            ext = os.path.splitext(name)[1].lower()
-            if ext in VIDEO_EXT or ext in GIF_EXT:
-                sources.append((folder, name, os.path.join(images_dir, name)))
+            for name in sorted(os.listdir(media_dir)):
+                # Ne pas reprendre les fichiers écrits par ce script.
+                if name.endswith('.light.mp4') or name.endswith('.poster.webp'):
+                    continue
+                ext = os.path.splitext(name)[1].lower()
+                if ext in VIDEO_EXT or ext in GIF_EXT:
+                    sources.append((folder, sub, name, os.path.join(media_dir, name)))
 
     made = 0
     before = 0
     after = 0
-    for folder, name, path in sources:
-        key = folder + '/images/' + name
+    for folder, sub, name, path in sources:
+        key = folder + '/' + sub + '/' + name
         light = path + '.light.mp4'
         poster = path + '.poster.webp'
         is_gif = os.path.splitext(name)[1].lower() in GIF_EXT

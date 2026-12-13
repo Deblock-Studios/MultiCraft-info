@@ -1588,9 +1588,9 @@
     } catch (e) { return null; }
   }
 
-  function updateMediaEntry(folder, file) {
+  function updateMediaEntry(folder, file, dir) {
     if (!updatesMedia) return null;
-    const entry = updatesMedia[folder + '/images/' + file];
+    const entry = updatesMedia[folder + '/' + (dir || 'images') + '/' + file];
     return entry && typeof entry === 'object' ? entry : null;
   }
 
@@ -1628,14 +1628,17 @@
      scripts/optimize-updates-videos.py : 1.mp4.light.mp4 et une image d'arrêt.
      Une vidéo ordinaire attend le clic (preload="none") ; un GIF converti
      tourne tout seul, en silence et en boucle, comme avant la conversion. */
-  function updateVideoHtml(folder, file) {
-    const base = '/updates/' + folder + '/images/' + file;
-    const entry = updateMediaEntry(folder, file);
+  function updateVideoHtml(folder, file, dir) {
+    // Les vidéos d'une fiche vivent dans « videos/ » (champ videos du
+    // frontmatter) ; une vidéo listée dans « images/ » reste acceptée.
+    const kind = dir === 'videos' ? 'videos' : 'images';
+    const prefix = '/updates/' + folder + '/' + kind + '/';
+    const base = prefix + file;
+    const entry = updateMediaEntry(folder, file, kind);
     const dims = entry ? ' width="' + entry.w + '" height="' + entry.h + '"' : '';
     if (!entry || typeof entry.light !== 'string') {
       return '<video src="' + base + '" controls preload="metadata" playsinline' + dims + '></video>';
     }
-    const prefix = '/updates/' + folder + '/images/';
     const poster = typeof entry.poster === 'string' ? ' poster="' + prefix + entry.poster + '"' : '';
     if (entry.loop) {
       // Un GIF doit bouger tout seul : avec preload="none" le navigateur
@@ -1692,6 +1695,7 @@
       post.title = parsed.meta.title || post.title;
       post.date = parsed.meta.date || post.date || post.folder.split('-').slice(0, 3).join('-');
       post.images = Array.isArray(parsed.meta.images) ? parsed.meta.images : parsed.meta.images ? [parsed.meta.images] : [];
+      post.videos = Array.isArray(parsed.meta.videos) ? parsed.meta.videos : parsed.meta.videos ? [parsed.meta.videos] : [];
       post.bodyOk = true;
       return 'ok';
     }
@@ -2036,15 +2040,19 @@
   function renderUpdatePost(post) {
     if (!post) return '';
     let imagesHtml = '';
-    if (post.images && post.images.length > 0) {
-      const imageCount = post.images.length;
-      imagesHtml = '<div class="update-images">' + post.images.map(function (img) {
+    const images = Array.isArray(post.images) ? post.images : [];
+    const videos = Array.isArray(post.videos) ? post.videos : [];
+    if (images.length || videos.length) {
+      const imageCount = images.length;
+      imagesHtml = '<div class="update-images">' + images.map(function (img) {
         const entry = updateMediaEntry(post.folder, img);
         // Un GIF converti a une version vidéo : il s'affiche comme une vidéo.
         if (isVideoFile(img) || (entry && typeof entry.light === 'string')) {
-          return updateVideoHtml(post.folder, img);
+          return updateVideoHtml(post.folder, img, 'images');
         }
         return updateImageHtml(post.folder, img, imageCount);
+      }).join('') + videos.map(function (video) {
+        return updateVideoHtml(post.folder, video, 'videos');
       }).join('') + '</div>';
     }
     return '<article class="update-post" data-folder="' + escapeHtml(post.folder) +

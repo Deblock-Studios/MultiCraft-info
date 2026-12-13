@@ -1530,21 +1530,25 @@
     updatesCacheWrite(cache);
   }
 
+  /* Renvoie { text } quand le fichier est lisible, { text: null, retry: true }
+     quand le réseau a échoué (coupure, 5xx) et { text: null } quand le fichier
+     n'existe pas. La différence compte sur un téléphone : une coupure ne doit
+     pas faire disparaître la fiche de la liste. */
   async function fetchUpdatePost(folder, fileName) {
     const path = '/updates/' + folder + '/' + fileName;
     const cached = updatesCacheGet(path);
-    if (cached && isMarkdownPost(cached)) return cached;
+    if (cached && isMarkdownPost(cached)) return { text: cached };
     try {
       const res = await fetch(path);
-      if (!res.ok) return null;
+      if (!res.ok) return { text: null, retry: res.status >= 500 || res.status === 429 };
       const text = await res.text();
       if (!isMarkdownPost(text)) {
         console.warn('[updates] ' + folder + '/' + fileName + ' : contenu HTML ignoré');
-        return null;
+        return { text: null };
       }
       updatesCacheSet(path, text);
-      return text;
-    } catch (e) { return null; }
+      return { text: text };
+    } catch (e) { return { text: null, retry: true }; }
   }
 
   /* ── Index des mises à jour ──
@@ -1669,31 +1673,49 @@
     return files.filter(function (file, i) { return files.indexOf(file) === i; });
   }
 
-  /* Télécharge et analyse le texte d'un article, une seule fois. Renvoie false
-     quand aucun fichier lisible n'existe : la fiche est alors retirée de la
-     liste, comme avant où elle n'était jamais affichée. */
+  /* Télécharge et analyse le texte d'un article, une seule fois.
+     « ok »    : fiche prête à afficher ;
+     « missing » : aucun fichier lisible, la fiche est retirée de la liste ;
+     « retry »   : coupure réseau, la fiche reste dans la liste et sera
+                   retentée (deux essais, puis abandon). */
   async function loadUpdatePostBody(post) {
-    if (post.bodyLoaded) return post.bodyOk;
+    if (post.bodyLoaded) return post.bodyOk ? 'ok' : 'missing';
     post.bodyLoaded = true;
     const candidates = updateCandidateFiles(post);
+    let networkError = false;
     for (let i = 0; i < candidates.length; i++) {
-      const text = await fetchUpdatePost(post.folder, candidates[i]);
-      if (!text) continue;
-      const parsed = parseFrontmatter(text);
+      const result = await fetchUpdatePost(post.folder, candidates[i]);
+      if (result.retry) networkError = true;
+      if (!result.text) continue;
+      const parsed = parseFrontmatter(result.text);
       post.body = parsed.body;
       post.title = parsed.meta.title || post.title;
       post.date = parsed.meta.date || post.date || post.folder.split('-').slice(0, 3).join('-');
       post.images = Array.isArray(parsed.meta.images) ? parsed.meta.images : parsed.meta.images ? [parsed.meta.images] : [];
       post.bodyOk = true;
-      return true;
+      return 'ok';
+    }
+    if (networkError) {
+      post.loadAttempts = (post.loadAttempts || 0) + 1;
+      if (post.loadAttempts <= 2) {
+        post.bodyLoaded = false;
+        return 'retry';
+      }
     }
     post.bodyOk = false;
-    return false;
+    post.bodyLoaded = true;
+    return 'missing';
   }
 
   async function loadUpdates() {
     const token = ++updatesLoadToken;
     updatesRendering = false;
+    // Sur un téléphone lent, le manifeste et l'index mettent plusieurs secondes :
+    // la zone des mises à jour ne doit pas rester vide pendant ce temps.
+    if (updatesContainer && !updatesContainer.querySelector('.update-post')) {
+      updatesContainer.innerHTML = '';
+      ensureUpdatesSentinel();
+    }
     try {
       const manifestRes = await fetch('/updates/manifest.json');
       if (!manifestRes.ok) throw new Error('Manifest introuvable');
@@ -1728,7 +1750,13 @@
 
       updatesAllPosts = posts
         .filter(function (p) { return !p.bodyLoaded || p.bodyOk; })
-        .sort(function (a, b) { return new Date(b.date) - new Date(a.date); });
+        .sort(function (a, b) {
+          // Une fiche sans date (coupure réseau au chargement) va en fin de liste
+          // au lieu de fausser le tri.
+          const dateA = a.date ? new Date(a.date).getTime() : 0;
+          const dateB = b.date ? new Date(b.date).getTime() : 0;
+          return dateB - dateA;
+        });
       updatesDisplayed = 0;
       removeUpdatesSentinel();
       updatesContainer.innerHTML = '';
@@ -1737,6 +1765,7 @@
       } else {
         bindLightbox();
         bindUpdatesShare();
+        ensureUpdatesSentinel();
         await renderUpdatesBatch();
         if (token !== updatesLoadToken) return;
       }
@@ -1754,23 +1783,36 @@
     if (updatesDisplayed >= updatesAllPosts.length) return;
     const token = updatesLoadToken;
     updatesRendering = true;
-    removeUpdatesSentinel();
+    // Le sentinel reste affiché pendant le chargement : la liste ne doit pas
+    // s'arrêter sur le pied de page le temps des requêtes.
     try {
       const slice = updatesAllPosts.slice(updatesDisplayed, updatesDisplayed + UPDATES_PER_BATCH);
-      const loaded = await Promise.all(slice.map(loadUpdatePostBody));
+      let results = await Promise.all(slice.map(loadUpdatePostBody));
       if (token !== updatesLoadToken) return;
 
-      // Fiche introuvable (dossier supprimé, fichier absent) : on la retire de la
-      // liste, comme avant où ces fiches n'étaient jamais affichées.
-      const failed = slice.filter(function (post, i) { return !loaded[i]; });
-      if (failed.length) {
-        const failedSet = new Set(failed);
-        updatesAllPosts = updatesAllPosts.filter(function (post) { return !failedSet.has(post); });
+      // Coupure réseau passagère (fréquent sur un téléphone) : un second essai
+      // tout de suite, au lieu d'abandonner la fiche.
+      if (results.indexOf('retry') !== -1) {
+        await new Promise(function (resolve) { setTimeout(resolve, 700); });
+        if (token !== updatesLoadToken) return;
+        results = await Promise.all(slice.map(loadUpdatePostBody));
+        if (token !== updatesLoadToken) return;
       }
-      const next = slice.filter(function (post, i) { return loaded[i]; });
+
+      // Fiche introuvable (dossier supprimé, fichier absent) : on la retire de la
+      // liste, comme avant où ces fiches n'étaient jamais affichées. Une fiche
+      // encore en attente de réseau, elle, reste dans la liste.
+      const missing = slice.filter(function (post, i) { return results[i] === 'missing'; });
+      if (missing.length) {
+        const missingSet = new Set(missing);
+        updatesAllPosts = updatesAllPosts.filter(function (post) { return !missingSet.has(post); });
+      }
+      const next = slice.filter(function (post, i) { return results[i] === 'ok'; });
       if (!next.length) {
         if (updatesDisplayed >= updatesAllPosts.length && !updatesContainer.querySelector('.update-post')) {
           updatesContainer.innerHTML = '<div class="empty-state"><p>' + window.i18n.t('updates.empty') + '</p></div>';
+        } else if (missing.length) {
+          rearmUpdatesSentinel();
         }
         return;
       }
@@ -1781,16 +1823,30 @@
         tmp.innerHTML = renderUpdatePost(post);
         while (tmp.firstElementChild) fragment.appendChild(tmp.firstElementChild);
       });
-      updatesContainer.appendChild(fragment);
+      // Insertion avant le sentinel : il garde sa place sous les nouvelles fiches.
+      updatesContainer.insertBefore(fragment, updatesSentinel);
       bindGifAutoplay(updatesContainer);
       updatesDisplayed += next.length;
-      if (updatesDisplayed < updatesAllPosts.length) ensureUpdatesSentinel();
+      if (updatesDisplayed < updatesAllPosts.length) rearmUpdatesSentinel();
       else removeUpdatesSentinel();
     } catch (err) {
       console.error('Erreur de rendu des mises à jour', err);
+      // Sans ce réarmement, une erreur laisserait la liste arrêtée pour de bon.
+      rearmUpdatesSentinel();
     } finally {
-      if (token === updatesLoadToken) updatesRendering = false;
+      updatesRendering = false;
     }
+  }
+
+  /* Le sentinel ne bouge pas, donc IntersectionObserver ne le rappelle pas
+     quand du contenu s'ajoute au-dessus de lui. On le réobserve : il signale
+     aussitôt s'il est encore dans la zone visible, ce qui enchaîne le lot
+     suivant sans faire disparaître l'indicateur. */
+  function rearmUpdatesSentinel() {
+    ensureUpdatesSentinel();
+    if (!updatesSentinel || !updatesObserver) return;
+    updatesObserver.unobserve(updatesSentinel);
+    updatesObserver.observe(updatesSentinel);
   }
 
   /* Un GIF converti doit tourner dès qu'il entre à l'écran. L'attribut autoplay

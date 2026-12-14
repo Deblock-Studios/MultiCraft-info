@@ -244,6 +244,8 @@
   "settings.sounds": "Sound",
   "settings.clickSounds": "Click sounds",
   "settings.clickSoundsDesc": "Sound played on every click",
+  "settings.music": "সাইটের সংগীত",
+  "settings.musicDesc": "ব্রাউজ করার সময় ব্যাকগ্রাউন্ডে বাজে। এখান থেকে বন্ধ করুন।",
 
   "nav.stats": "পরিসংখ্যান",
   "stats.subtitle": "সার্ভার ডেটাবেসের পরিবর্তন, প্রতি রেকর্ডে।",

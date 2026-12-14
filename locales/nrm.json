@@ -244,6 +244,8 @@
   "settings.sounds": "Sound",
   "settings.clickSounds": "Click sounds",
   "settings.clickSoundsDesc": "Sound played on every click",
+  "settings.music": "Musique du site",
+  "settings.musicDesc": "Joue en arrière-plaun pendaunt la navidgaison. À couper ichin.",
 
   "nav.stats": "Statistiques",
   "stats.subtitle": "Évolution d'la base dé serveurs, relevé par relevé.",

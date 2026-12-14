@@ -244,6 +244,8 @@
   "settings.sounds": "Sound",
   "settings.clickSounds": "Click sounds",
   "settings.clickSoundsDesc": "Sound played on every click",
+  "settings.music": "Site müziği",
+  "settings.musicDesc": "Gezinirken arka planda çalar. Buradan kapatın.",
 
   "nav.stats": "İstatistikler",
   "stats.subtitle": "Sunucu veritabanının gelişimi, ölçüm ölçüm.",

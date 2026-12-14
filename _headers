@@ -20,6 +20,10 @@
 /updates/*/post.*.md
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
+# Musique du site : 7 jours. Les cinq extraits changent rarement.
+/music/*.m4a
+  Cache-Control: public, max-age=604800
+
 # Images et vidéos des fiches : 7 jours. Ce sont les fichiers les plus lourds.
 /updates/*/*.png
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400

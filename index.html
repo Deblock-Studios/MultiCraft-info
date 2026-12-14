@@ -646,6 +646,16 @@
               </span>
               <span class="settings-check" aria-hidden="true">✓</span>
             </button>
+            <!-- Musique de fond : lue par js/music.js, coupable ici.
+                 Le choix vit dans localStorage (mc_music = 'off'). -->
+            <button type="button" class="settings-item" id="settings-music-toggle" role="switch" aria-checked="true">
+              <span class="settings-item-icon" aria-hidden="true">🎵</span>
+              <span class="settings-item-copy">
+                <strong data-i18n="settings.music">Musique du site</strong>
+                <small data-i18n="settings.musicDesc">Se lit en fond pendant la navigation. Se désactive ici.</small>
+              </span>
+              <span class="settings-check" aria-hidden="true">✓</span>
+            </button>
           </div>
 
           <!-- Les deux sections suivantes n'ont de sens qu'en thème Material. -->
@@ -1377,6 +1387,7 @@
 <script defer src="/i18n.js"></script>
 <script defer src="/js/user-prefs.js"></script>
 <script defer src="/js/theme.js"></script>
+<script defer src="/js/music.js"></script>
   <script defer src="/js/deblock-auth.js"></script>
   <script defer src="/js/mfa.js"></script>
   <script defer src="/js/advent.js"></script>

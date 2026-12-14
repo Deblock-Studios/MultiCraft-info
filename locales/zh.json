@@ -244,6 +244,8 @@
   "settings.sounds": "Sound",
   "settings.clickSounds": "Click sounds",
   "settings.clickSoundsDesc": "Sound played on every click",
+  "settings.music": "网站音乐",
+  "settings.musicDesc": "浏览时在后台播放。可在此关闭。",
 
   "nav.stats": "统计",
   "stats.subtitle": "服务器数据库的演变，逐次统计。",

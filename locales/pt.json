@@ -244,6 +244,8 @@
   "settings.sounds": "Sound",
   "settings.clickSounds": "Click sounds",
   "settings.clickSoundsDesc": "Sound played on every click",
+  "settings.music": "Música do site",
+  "settings.musicDesc": "Toca em segundo plano enquanto navega. Desative aqui.",
 
   "nav.stats": "Estatísticas",
   "stats.subtitle": "Evolução da base de dados de servidores, registo a registo.",

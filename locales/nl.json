@@ -244,6 +244,8 @@
   "settings.sounds": "Sound",
   "settings.clickSounds": "Click sounds",
   "settings.clickSoundsDesc": "Sound played on every click",
+  "settings.music": "Muziek van de site",
+  "settings.musicDesc": "Speelt op de achtergrond tijdens het surfen. Hier uitschakelen.",
 
   "nav.stats": "Statistieken",
   "stats.subtitle": "Evolutie van de serverdatabase, meting per meting.",

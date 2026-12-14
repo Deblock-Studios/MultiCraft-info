@@ -244,6 +244,8 @@
   "settings.sounds": "Sound",
   "settings.clickSounds": "Click sounds",
   "settings.clickSoundsDesc": "Sound played on every click",
+  "settings.music": "साइट संगीत",
+  "settings.musicDesc": "ब्राउज़ करते समय पृष्ठभूमि में बजता है। यहाँ बंद करें।",
 
   "nav.stats": "आँकड़े",
   "stats.subtitle": "सर्वर डेटाबेस का विकास, प्रत्येक रिकॉर्ड के साथ।",

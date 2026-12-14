@@ -244,6 +244,8 @@
   "settings.sounds": "Sound",
   "settings.clickSounds": "Click sounds",
   "settings.clickSoundsDesc": "Sound played on every click",
+  "settings.music": "Website-Musik",
+  "settings.musicDesc": "Läuft im Hintergrund, während du surfst. Hier ausschalten.",
 
   "nav.stats": "Statistiken",
   "stats.subtitle": "Entwicklung der Serverdatenbank, Momentaufnahme für Momentaufnahme.",

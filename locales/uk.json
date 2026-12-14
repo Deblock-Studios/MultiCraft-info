@@ -244,6 +244,8 @@
   "settings.sounds": "Sound",
   "settings.clickSounds": "Click sounds",
   "settings.clickSoundsDesc": "Sound played on every click",
+  "settings.music": "Музика сайту",
+  "settings.musicDesc": "Грає фоново під час перегляду. Вимкніть тут.",
 
   "nav.stats": "Статистика",
   "stats.subtitle": "Динаміка бази даних серверів, замір за заміром.",

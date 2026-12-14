@@ -244,6 +244,8 @@
   "settings.sounds": "Sound",
   "settings.clickSounds": "Click sounds",
   "settings.clickSoundsDesc": "Sound played on every click",
+  "settings.music": "サイトの音楽",
+  "settings.musicDesc": "閲覧中にバックグラウンドで再生します。ここでオフにできます。",
 
   "nav.stats": "統計",
   "stats.subtitle": "サーバーデータベースの推移を計測ごとに表示します。",

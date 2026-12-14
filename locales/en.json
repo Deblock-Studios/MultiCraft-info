@@ -270,6 +270,8 @@
   "settings.sounds": "Sound",
   "settings.clickSounds": "Click sounds",
   "settings.clickSoundsDesc": "Sound played on every click",
+  "settings.music": "Site music",
+  "settings.musicDesc": "Plays in the background while you browse. Turn it off here.",
 
   "nav.stats": "Stats",
   "stats.subtitle": "Evolution of the server database, snapshot by snapshot.",

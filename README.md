@@ -75,6 +75,36 @@ From the console: `Theme.set('material')`, `Theme.setScheme('amoled')`,
 
 [mcu]: https://github.com/material-foundation/material-color-utilities
 
+## Background music
+
+The site plays one track in a loop: *Pixel Christmas March*. It is cut into five
+short files so the first notes arrive quickly and the rest download while the
+first part plays. A second hidden player preloads the next file, so the
+changes are seamless.
+
+```text
+music/pixel-christmas-march-1.m4a … -5.m4a   the five parts
+music/manifest.json                          written by the script below
+scripts/download-music.sh                    yt-dlp download + 5-way split
+js/music.js                                  the player
+```
+
+The **Musique du site** switch in the settings menu pauses it. The choice is
+stored in `localStorage` (`mc_music = on | off`) and follows the account through
+`js/user-prefs.js`. Browsers block sound before the first interaction, so the
+player also starts on the first click or key press.
+
+YouTube refuses datacenter IPs, so run the download on your own computer
+(yt-dlp and ffmpeg are needed):
+
+```bash
+./scripts/download-music.sh "https://youtu.be/XH3ueF02l2A"
+```
+
+The script keeps the best audio stream, cuts it into five equal parts without
+re-encoding, and writes `music/manifest.json`. Without that manifest the player
+stays silent and downloads nothing.
+
 ## Internationalisation (i18n)
 
 The site is translated with plain JSON files — no framework, no dependency. Two places only:

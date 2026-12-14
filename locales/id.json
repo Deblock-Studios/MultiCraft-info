@@ -244,6 +244,8 @@
   "settings.sounds": "Sound",
   "settings.clickSounds": "Click sounds",
   "settings.clickSoundsDesc": "Sound played on every click",
+  "settings.music": "Musik situs",
+  "settings.musicDesc": "Diputar di latar belakang saat menjelajah. Matikan di sini.",
 
   "nav.stats": "Statistik",
   "stats.subtitle": "Perkembangan basis data server, catatan demi catatan.",

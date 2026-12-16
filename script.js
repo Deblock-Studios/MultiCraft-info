@@ -2490,9 +2490,13 @@
     const sortType = sortBySelect ? sortBySelect.value : 'rating-desc';
     const modeFilter = filterModeSelect ? filterModeSelect.value : 'all';
     const adultFilter = filterAdultSelect ? filterAdultSelect.value : 'all';
-    // Recherche active : les serveurs viennent de /db/<lang>/search (le filtrage
-    // est fait côté API). Sinon on part de la liste paginée déjà chargée.
+    // Recherche active : les serveurs viennent de /db/<lang>/search ou
+    // /db/<lang>/ai-search (le filtrage est fait côté API). Sinon on part de la
+    // liste paginée déjà chargée.
     let filtered = (serversSearchResults !== null ? serversSearchResults : allServers).slice();
+    // Recherche IA : l'API renvoie déjà les serveurs par pertinence ; on garde
+    // cet ordre quels que soient les filtres et le tri sélectionné.
+    const preserveSearchOrder = serversSearchResults !== null && serversSearchMode === 'ai';
     if (modeFilter !== 'all') {
       filtered = filtered.filter(function (server) { return getServerMode(server) === modeFilter; });
     }
@@ -2509,7 +2513,7 @@
       });
     }
     if (sortType === 'rating-desc' || sortType === 'rating-asc') {
-      if (serversSortFromApi && serversSearchResults === null) {
+      if (preserveSearchOrder || (serversSortFromApi && serversSearchResults === null)) {
         // L'ordre est déjà fourni par l'API (?sort=rating_desc / rating_inv) :
         // on préserve l'ordre reçu (les serveurs sans avis sont déjà en fin).
       } else {
@@ -2526,7 +2530,7 @@
     } else if (sortType === 'name-asc' || sortType === 'name-desc') {
       // Tri alphabétique : appliqué par l'API en mode liste (sort=abc|desc),
       // et localement sur les résultats de recherche (l'endpoint /search n'a pas de tri).
-      if (!serversApiSort || serversSearchResults !== null) {
+      if (!preserveSearchOrder && (!serversApiSort || serversSearchResults !== null)) {
         filtered.sort(function (a, b) {
           const aName = (a.server_name || '').toLowerCase();
           const bName = (b.server_name || '').toLowerCase();

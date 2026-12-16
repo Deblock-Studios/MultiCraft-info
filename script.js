@@ -2204,6 +2204,7 @@
   let serversApiSort = 'rating_desc';   // tri API en cours : 'asc'/'desc' (alphabétique), 'rating_desc'/'rating_inv' (notes) ; null = ordre par défaut de l'API
   let serversApiCountry = null;      // filtre pays appliqué par l'API (&country=) : code ISO (ex. 'FR'), null = tous les pays
   let serversSearchResults = null;   // résultats de /db/<lang>/search?q= ; null = liste complète
+  let serversSearchMode = 'normal';  // 'normal' ou 'ai' (dernière recherche lancée)
   let serversById = new Map();       // server_id → serveur, pour la délégation d'événements des cartes
   let serverCardsBound = false;      // délégation activée une seule fois sur le conteneur
   let serversSearchQuery = '';       // terme de la recherche serveur en cours
@@ -2995,6 +2996,13 @@
     return getServersApiUrl(lang) + '/search?q=' + encodeURIComponent(query) + countryQueryParam();
   }
 
+  // Recherche IA : /db/<lang>/ai-search?q=<texte>&limit=10 (même base que /search).
+  const SERVERS_AI_SEARCH_LIMIT = 10;
+  function getServersAiSearchUrl(lang, query) {
+    return getServersApiUrl(lang) + '/ai-search?q=' + encodeURIComponent(query) +
+      '&limit=' + SERVERS_AI_SEARCH_LIMIT + countryQueryParam();
+  }
+
   // Infos d'un serveur dans une langue donnée :
   // /db/<langue>/<code d'invitation du serveur> → objet du serveur (description incluse).
   function getServerInfoUrl(lang, inviteCode) {
@@ -3157,14 +3165,25 @@
   }
 
   const searchBtn = document.getElementById('search-btn');
+  const aiSearchBtn = document.getElementById('ai-search-btn');
 
-  // Recherche serveur : le terme est envoyé à /db/<lang>/search?q= et seuls les
+  function setAiSearchActive(active) {
+    if (!aiSearchBtn) return;
+    aiSearchBtn.classList.toggle('active', !!active);
+    aiSearchBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  }
+
+  // Recherche serveur (normale ou IA) : le terme est envoyé à
+  // /db/<lang>/search?q= ou /db/<lang>/ai-search?q=&limit=10, et seuls les
   // serveurs renvoyés par l'API sont affichés. Une recherche vide réaffiche la
   // liste paginée classique.
-  function applyServerSearch() {
+  function applyServerSearch(mode) {
+    const searchMode = mode === 'ai' ? 'ai' : 'normal';
     const query = serverSearchInput ? serverSearchInput.value.trim() : '';
     const requestId = ++serversSearchRequestId;
     serversSearchQuery = query;
+    serversSearchMode = query ? searchMode : 'normal';
+    setAiSearchActive(serversSearchMode === 'ai');
     if (!query) {
       serversSearchResults = null;
       // Liste éventuellement dans l'ordre d'un tri API précédent, ou obsolète
@@ -3177,9 +3196,13 @@
     // La liste paginée laisse la place aux résultats de recherche : son sentinel
     // de chargement (spinner sous la liste) doit disparaître avec elle.
     removeServersSentinel();
-    if (serversContainer) serversContainer.innerHTML = '<div class="loading-state"><md-circular-progress indeterminate aria-hidden="true"></md-circular-progress><p>' + window.i18n.t('servers.loading') + '</p></div>';
+    const loadingKey = serversSearchMode === 'ai' ? 'servers.aiSearchLoading' : 'servers.loading';
+    if (serversContainer) serversContainer.innerHTML = '<div class="loading-state"><md-circular-progress indeterminate aria-hidden="true"></md-circular-progress><p>' + window.i18n.t(loadingKey) + '</p></div>';
     if (serversCountEl) serversCountEl.textContent = '';
-    apiFetch(getServersSearchUrl(null, query), {}, 12000)
+    const searchUrl = serversSearchMode === 'ai'
+      ? getServersAiSearchUrl(null, query)
+      : getServersSearchUrl(null, query);
+    apiFetch(searchUrl, {}, serversSearchMode === 'ai' ? 25000 : 12000)
       .then(function (res) { if (!res.ok) throw new Error('Réponse API invalide (' + res.status + ')'); return res.json(); })
       .then(function (data) {
         if (requestId !== serversSearchRequestId) return;
@@ -3194,26 +3217,42 @@
         console.error('Erreur de recherche serveur', err);
         serversSearchResults = [];
         filteredServers = [];
-        if (serversContainer) serversContainer.innerHTML = '<div class="error-state"><p>' + window.i18n.t('servers.errorLoad') + '</p><p style="margin-top:0.75rem"><a class="btn btn-primary" href="https://stats.uptimerobot.com/LxQkdgr4jJ" target="_blank" rel="noopener">' + window.i18n.t('servers.errorBtn') + '</a></p></div>';
+        if (serversContainer) {
+          if (serversSearchMode === 'ai') {
+            serversContainer.innerHTML = '<div class="error-state"><p>' + window.i18n.t('servers.aiSearchError') + '</p></div>';
+          } else {
+            serversContainer.innerHTML = '<div class="error-state"><p>' + window.i18n.t('servers.errorLoad') + '</p><p style="margin-top:0.75rem"><a class="btn btn-primary" href="https://stats.uptimerobot.com/LxQkdgr4jJ" target="_blank" rel="noopener">' + window.i18n.t('servers.errorBtn') + '</a></p></div>';
+          }
+        }
         if (serversCountEl) serversCountEl.textContent = '';
       });
   }
 
-  function triggerServerSearch() { applyServerSearch(); }
+  function applyServerAiSearch() {
+    if (!serverSearchInput || !serverSearchInput.value.trim()) {
+      if (serverSearchInput) serverSearchInput.focus();
+      applyServerSearch('normal');
+      return;
+    }
+    applyServerSearch('ai');
+  }
+
+  function triggerServerSearch() { applyServerSearch('normal'); }
 
   if (serverSearchInput) {
     serverSearchInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); triggerServerSearch(); } });
     serverSearchInput.addEventListener('search', triggerServerSearch);
     // Effacement du champ (croix native du <input type="search">) : retour à la liste.
-    serverSearchInput.addEventListener('input', function () { if (!serverSearchInput.value && serversSearchResults !== null) applyServerSearch(); });
+    serverSearchInput.addEventListener('input', function () { if (!serverSearchInput.value && serversSearchResults !== null) applyServerSearch('normal'); });
   }
   if (searchBtn) searchBtn.addEventListener('click', triggerServerSearch);
+  if (aiSearchBtn) aiSearchBtn.addEventListener('click', applyServerAiSearch);
   const clearSearchBtn = document.getElementById('clear-search-btn');
   if (clearSearchBtn) clearSearchBtn.addEventListener('click', function () {
     if (!serverSearchInput) return;
     serverSearchInput.value = '';
     serverSearchInput.focus();
-    applyServerSearch();
+    applyServerSearch('normal');
   });
   if (sortBySelect) sortBySelect.addEventListener('change', function () {
     if (!serversLoaded) return;
@@ -3250,13 +3289,13 @@
     const next = (value && value !== 'all') ? value : null;
     if (next === serversApiCountry) return;
     serversApiCountry = next;
-    if (serversSearchQuery) { applyServerSearch(); return; }
+    if (serversSearchQuery) { applyServerSearch(serversSearchMode === 'ai' ? 'ai' : 'normal'); return; }
     reloadServersFromApi();
   });
   if (descLangSelect) descLangSelect.addEventListener('change', function () {
     if (!document.getElementById('page-serveurs').classList.contains('active')) return;
     // Recherche en cours : on la relance dans la nouvelle langue.
-    if (serversSearchQuery) { applyServerSearch(); return; }
+    if (serversSearchQuery) { applyServerSearch(serversSearchMode === 'ai' ? 'ai' : 'normal'); return; }
     serversLoaded = false;
     if (serversContainer) serversContainer.innerHTML = '<div class="loading-state"><md-circular-progress indeterminate aria-hidden="true"></md-circular-progress><p>' + window.i18n.t('servers.loading') + '</p></div>';
     if (serversCountEl) serversCountEl.textContent = '';

@@ -1041,6 +1041,28 @@ html.theme-material .search-submit-btn:hover {
   transform: none;
 }
 
+html.theme-material .ai-search-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  gap: 0.45rem;
+  background: var(--m3-secondary-container);
+  color: var(--m3-on-secondary-container);
+  border: none;
+  border-radius: 22px;
+  font-size: 0.9rem;
+  transition: border-radius 0.35s var(--m3-spring), background-color 0.2s var(--m3-ease), color 0.2s var(--m3-ease);
+}
+
+html.theme-material .ai-search-btn:hover {
+  background: var(--m3-secondary-container);
+  border-radius: 14px;
+}
+
+html.theme-material .ai-search-btn.active {
+  background: var(--m3-primary);
+  color: var(--m3-on-primary);
+}
+
 html.theme-material .btn-clear {
   width: 36px;
   height: 36px;

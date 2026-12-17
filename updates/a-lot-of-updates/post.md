@@ -1,6 +1,6 @@
 ---
-date: 2026-09-10
-title: Nouveaux véhicules !
+date: 2026-12-17
+title: 5 mises à jour en une journée !
 images: [1.jpg, 2.jpg, 3.jpg]
 ---
 

@@ -104,6 +104,17 @@
     "images": "[1.png, 2.png, 3.png, 4.png]"
   },
   {
+    "slug": "a-lot-of-updates",
+    "date": "2026-09-10",
+    "title": "Nouveaux véhicules !",
+    "author": "",
+    "sourceLang": "fr",
+    "availableLangs": [
+      "fr"
+    ],
+    "images": "[1.jpg, 2.jpg, 3.jpg]"
+  },
+  {
     "slug": "armor",
     "date": "2026-10-03",
     "title": "Paramètre d'API graphique et texture de armures",

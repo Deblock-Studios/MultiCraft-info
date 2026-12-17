@@ -110,7 +110,22 @@
     "author": "",
     "sourceLang": "fr",
     "availableLangs": [
-      "fr"
+      "ar",
+      "bn",
+      "de",
+      "en",
+      "es",
+      "fr",
+      "hi",
+      "id",
+      "ja",
+      "ko",
+      "nl",
+      "pt",
+      "ru",
+      "tr",
+      "uk",
+      "zh"
     ],
     "images": "[1.jpg, 2.jpg, 3.jpg]"
   },
@@ -712,7 +727,22 @@
     "author": "",
     "sourceLang": "fr",
     "availableLangs": [
-      "fr"
+      "ar",
+      "bn",
+      "de",
+      "en",
+      "es",
+      "fr",
+      "hi",
+      "id",
+      "ja",
+      "ko",
+      "nl",
+      "pt",
+      "ru",
+      "tr",
+      "uk",
+      "zh"
     ],
     "images": "[]",
     "videos": "[1.mov]"
@@ -1344,7 +1374,22 @@
     "author": "",
     "sourceLang": "fr",
     "availableLangs": [
-      "fr"
+      "ar",
+      "bn",
+      "de",
+      "en",
+      "es",
+      "fr",
+      "hi",
+      "id",
+      "ja",
+      "ko",
+      "nl",
+      "pt",
+      "ru",
+      "tr",
+      "uk",
+      "zh"
     ],
     "images": "[1.png, 2.png, 3.jpg, 4.png, 5.png]"
   },
@@ -1432,7 +1477,22 @@
     "author": "",
     "sourceLang": "fr",
     "availableLangs": [
-      "fr"
+      "ar",
+      "bn",
+      "de",
+      "en",
+      "es",
+      "fr",
+      "hi",
+      "id",
+      "ja",
+      "ko",
+      "nl",
+      "pt",
+      "ru",
+      "tr",
+      "uk",
+      "zh"
     ],
     "images": "[1.png]"
   },

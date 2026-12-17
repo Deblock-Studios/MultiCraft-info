@@ -1,5 +1,5 @@
 ---
-date: 2026-09-23
+date: 2026-09-22
 title: Nueva función para los coches
 images: [1.png, 2.png, 3.png, 4.png]
 ---

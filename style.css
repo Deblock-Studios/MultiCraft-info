@@ -1646,6 +1646,23 @@ body.modal-open {
   margin: 0.25rem 0 0;
 }
 
+.footer-music {
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  margin: 0;
+  text-align: center;
+}
+
+.footer-music a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.footer-music a:hover {
+  color: var(--green);
+  text-decoration: underline;
+}
+
 .footer-telegram {
   display: inline-flex;
   align-items: center;

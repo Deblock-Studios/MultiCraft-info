@@ -28,9 +28,9 @@ jobs:
     env:
       TRANSLATE_PROVIDER: nexrouter
       TRANSLATE_API_KEY: ${{ secrets.TRANSLATE_API_KEY }}
-      TRANSLATE_ENDPOINT: https://nexrouter.creatif-france.workers.dev/v1
+      TRANSLATE_ENDPOINT: http://141.11.5.156:25635/nexrouter/v1/
       # Modèle
-      TRANSLATE_MODEL: groq/qwen/qwen3.8-27b
+      TRANSLATE_MODEL: auto
     steps:
       - uses: actions/checkout@v4
         with:

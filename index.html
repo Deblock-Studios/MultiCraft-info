@@ -420,6 +420,34 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
+      padding: 10px 46px;
+      overflow: hidden;
+    }
+    /* Mini feux d'artifice décoratifs sur chaque côté de la bannière. Ils
+       restent dans le cadre (overflow: hidden) et ne gênent pas le texte. */
+    .alert-banner-fw {
+      position: absolute;
+      top: 50%;
+      font-size: 1.05rem;
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+      transform: translateY(-50%);
+      animation: bannerFirework 1.8s ease-in-out infinite;
+    }
+    .alert-banner-fw-left {
+      left: 14px;
+    }
+    .alert-banner-fw-right {
+      right: 14px;
+      animation-delay: 0.6s;
+    }
+    @keyframes bannerFirework {
+      0%, 100% { transform: translateY(-50%) scale(0.85) rotate(-8deg); opacity: 0.75; }
+      50% { transform: translateY(-50%) scale(1.12) rotate(8deg); opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .alert-banner-fw { animation: none; }
     }
     #alert-banner a {
       color: #fde68a;
@@ -554,6 +582,18 @@
         font-size: 0.80rem;
         padding: 8px 12px;
       }
+      #alert-banner.visible {
+        padding: 8px 36px;
+      }
+      .alert-banner-fw {
+        font-size: 0.85rem;
+      }
+      .alert-banner-fw-left {
+        left: 8px;
+      }
+      .alert-banner-fw-right {
+        right: 8px;
+      }
     }
     /* ── Menus déroulants sur petit écran ──
        Les deux panneaux sont ancrés à leur bouton dans la barre : le menu
@@ -629,6 +669,19 @@
               <span class="settings-item-copy">
                 <strong data-i18n="settings.themeMaterial">Material</strong>
                 <small data-i18n="settings.themeMaterialDesc">Material Design 3</small>
+              </span>
+              <span class="settings-check" aria-hidden="true">✓</span>
+            </button>
+          </div>
+
+          <!-- Hublots : réglage local de style, déplacé depuis la page Profil.
+               L'interrupteur bascule localStorage mc_show_portholes. -->
+          <div class="settings-row">
+            <button type="button" class="settings-item" id="settings-portholes-toggle" role="switch" aria-checked="false">
+              <span class="settings-item-icon" aria-hidden="true">🪟</span>
+              <span class="settings-item-copy">
+                <strong data-i18n="profile.showPortholes">Afficher des hublots</strong>
+                <small data-i18n="profile.showPortholesHint">Affiche l’image des hublots à côté des titres du site. Ce réglage est enregistré uniquement sur cet appareil.</small>
               </span>
               <span class="settings-check" aria-hidden="true">✓</span>
             </button>
@@ -745,6 +798,9 @@
     <!-- Accueil / Home -->
     <section id="page-accueil" class="page active">
       <div class="hero">
+        <!-- Message de Nouvel An : affiché seulement du 1er au 6 janvier 2027
+             (heure de l'ordinateur) par js/newyear.js. -->
+        <p class="new-year-greeting" id="new-year-greeting" data-i18n="home.newYear" hidden>Bonne année !</p>
         <h1 class="porthole-title" data-i18n-html="home.title">Tout sur <span class="gradient-text">MultiCraft</span></h1>
         <p class="hero-subtitle" data-i18n="home.subtitle">
           Suivez les mises à jour, explorez les serveurs et rejoignez la communauté. </p>
@@ -753,7 +809,7 @@
             <span class="home-card-icon" aria-hidden="true">🎮</span>
             <span class="home-card-text">
               <span class="home-card-title" data-i18n="home.cardServersTitle">Liste des serveurs</span>
-              <span class="home-card-desc" data-i18n="home.cardServersDesc">Découvrez de nouveaux serveurs dans notre gigantesque base de +5600 serveurs.</span>
+              <span class="home-card-desc" data-i18n="home.cardServersDesc">Découvrez de nouveaux serveurs dans notre gigantesque base de +7800 serveurs.</span>
             </span>
             <span class="home-card-arrow" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -793,6 +849,9 @@
       <div class="page-header">
         <h1 class="porthole-title" data-i18n="nav.updates">Mises à jour</h1>
         <p data-i18n="updates.subtitle">Les dernières nouveautés du jeu, classées de la plus récente à la plus ancienne. </p>
+        <!-- Bandeau discret : traductions des mises à jour faites par IA.
+             Masqué en français, en breton et en normand (voir style.css). -->
+        <p class="updates-ai-notice" data-i18n="updates.aiNotice">Traduction automatique par IA : les textes des mises à jour peuvent contenir des imprécisions.</p>
         <!-- Visible seulement en breton et en normand (voir style.css) : ces deux
              langues n'ont pas de traduction, les articles restent en français. -->
         <p class="updates-lang-notice">Les mises à jour ne sont pas disponibles dans cette langue.</p>
@@ -1063,19 +1122,6 @@
         <p class="page-subtitle" data-i18n="profile.subtitle">Gérez vos informations personnelles</p>
       </div>
       <div id="profile-status-msg" class="review-error-msg" style="margin-bottom:1rem;" hidden></div>
-      <!-- Paramètres locaux / Local settings -->
-      <div class="profile-section profile-settings-section">
-        <h3 data-i18n="profile.settings">Paramètres</h3>
-        <label class="profile-setting-toggle" for="profile-show-portholes">
-          <!-- Interrupteur Material Web officiel (<md-switch>) : si le module ne
-               se charge pas, l'élément reste inerte et le réglage est ignoré. -->
-          <md-switch id="profile-show-portholes"></md-switch>
-          <span class="profile-setting-copy">
-            <strong data-i18n="profile.showPortholes">Afficher des hublots</strong>
-            <small data-i18n="profile.showPortholesHint">Affiche l’image des hublots à côté des titres du site. Ce réglage est enregistré uniquement sur cet appareil.</small>
-          </span>
-        </label>
-      </div>
       <!-- Pseudo / Username -->
       <!-- ── Photo de profil ── -->
       <div class="profile-section profile-avatar-section">
@@ -1199,8 +1245,11 @@
     </div>
     <p class="footer-disclaimer" data-i18n="footer.notAffiliated">Nous ne sommes pas affiliés à MultiCraft.</p>
     <div class="footer-bottom">
-      <img class="footer-studio-avatar" src="https://avatars.githubusercontent.com/u/299074398?s=200&v=4" alt="Deblock Studios" width="48" height="48" loading="lazy">
-      <p class="footer-studio"><span data-i18n="footer.madeBy">MultiCraft Info est une création de</span> <a href="https://deblock-studios.vercel.app/" target="_blank" rel="noopener noreferrer">Deblock Studios</a></p>
+      <!-- Logo et texte cliquables : même lien vers le site Deblock Studios. -->
+      <a class="footer-studio-link" href="https://deblock-studios.vercel.app/" target="_blank" rel="noopener noreferrer">
+        <img class="footer-studio-avatar" src="https://avatars.githubusercontent.com/u/299074398?s=200&v=4" alt="Deblock Studios" width="48" height="48" loading="lazy">
+        <span class="footer-studio-text" data-i18n="footer.studioPart">MultiCraft Info fait partie de Deblock Studios. Découvrez tous nos projets !</span>
+      </a>
       <p class="footer-rights" data-i18n="footer.rights">© Deblock Studios 2026 — Tous droits réservés</p>
       <!-- Crédit de la musique de fond (js/music.js) : auteur et vidéo source. -->
       <p class="footer-music" data-i18n-html="footer.musicCredit">Musique : <a href="https://youtu.be/XH3ueF02l2A" target="_blank" rel="noopener noreferrer">Pixel Christmas March</a> par <a href="https://www.youtube.com/@muzofob" target="_blank" rel="noopener noreferrer">muzofob</a>.</p>
@@ -1391,6 +1440,7 @@
 <script defer src="/js/user-prefs.js"></script>
 <script defer src="/js/theme.js"></script>
 <script defer src="/js/music.js"></script>
+<script defer src="/js/newyear.js"></script>
   <script defer src="/js/deblock-auth.js"></script>
   <script defer src="/js/mfa.js"></script>
   <script defer src="/js/advent.js"></script>

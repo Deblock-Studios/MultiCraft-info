@@ -258,7 +258,7 @@ html.theme-material :focus-visible {
 html.theme-material .site-header {
   top: 12px;
   width: calc(100% - clamp(24px, 6vw, 64px));
-  max-width: 1200px;
+  max-width: 1300px;
   margin: 12px auto 0;
   background: color-mix(in srgb, var(--m3-surface-container) 88%, transparent);
   border: none;
@@ -275,8 +275,9 @@ html.theme-material .site-header.scrolled {
 
 html.theme-material .site-header.compact {
   --header-h: 56px;
-  max-width: 1200px;
+  max-width: 1300px;
 }
+
 
 html.theme-material .header-inner {
   max-width: none;
@@ -894,6 +895,14 @@ html.theme-material .updates-lang-notice {
   border: none;
   border-radius: 16px;
   padding: 0.9rem 1rem;
+}
+
+html.theme-material .updates-ai-notice {
+  background: var(--m3-surface-container-low);
+  color: var(--m3-on-surface-variant);
+  border: none;
+  border-radius: 12px;
+  padding: 0.55rem 0.9rem;
 }
 
 /* ── Serveurs ───────────────────────────────────────────────────────────── */
@@ -1802,7 +1811,7 @@ html.theme-material .footer-bottom {
   padding: 24px clamp(24px, 5vw, 56px) 48px;
 }
 
-html.theme-material .footer-studio a {
+html.theme-material .footer-studio-link:hover .footer-studio-text {
   color: var(--m3-primary);
 }
 
@@ -2147,5 +2156,26 @@ html.theme-material .m3-ripple-wave {
   html.theme-material .deblock-user-info {
     gap: 0.25rem;
     padding: 0.2rem 0.35rem;
+  }
+}
+
+/* En français et pendant les fêtes (lien « Calendrier de l'avent »), la barre
+   Material a besoin de plus de place : on resserre les liens juste au-dessus
+   du passage en menu déroulant pour que les bords ne soient pas coupés.
+   Placé en fin de fichier pour passer après les règles de base ci-dessus. */
+@media (min-width: 1101px) and (max-width: 1310px) {
+  html.theme-material .header-inner {
+    padding: 0 4px 0 12px;
+    gap: 4px;
+  }
+
+  html.theme-material .logo {
+    gap: 6px;
+    font-size: 0.95rem;
+  }
+
+  html.theme-material .nav-link {
+    padding: 0 7px;
+    font-size: 0.82rem;
   }
 }

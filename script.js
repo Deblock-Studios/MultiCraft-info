@@ -50,10 +50,8 @@
     // s'affichent jamais, même si la préférence locale est activée.
     const loggedIn = !!(window.Deblock && Deblock.getUser());
     document.body.classList.toggle('show-portholes', enabled && loggedIn);
-    const toggle = document.getElementById('profile-show-portholes');
-    if (!toggle) return;
-    if (typeof toggle.selected === 'boolean') toggle.selected = enabled && loggedIn;
-    else toggle.checked = enabled && loggedIn;
+    const toggle = document.getElementById('settings-portholes-toggle');
+    if (toggle) toggle.setAttribute('aria-checked', enabled ? 'true' : 'false');
   }
 
   function setPortholesEnabled(enabled) {
@@ -64,6 +62,17 @@
     }
     applyPortholePreference();
   }
+
+  /* Réglage « Afficher des hublots » : bouton du menu Paramètres (style). */
+  (function initPortholeSetting() {
+    const toggle = document.getElementById('settings-portholes-toggle');
+    if (!toggle) return;
+    toggle.addEventListener('click', function () {
+      setPortholesEnabled(!arePortholesEnabled());
+    });
+    applyPortholePreference();
+    document.addEventListener('prefschange', applyPortholePreference);
+  })();
 
   /* ── Redirection inter-sites (vers MultiDB) ── */
   let pendingRedirect = null;
@@ -749,33 +758,6 @@
     if (!profilePage) return;
 
     const msgEl = document.getElementById('profile-status-msg');
-
-    /* ── Préférences locales ── */
-    const portholeToggle = document.getElementById('profile-show-portholes');
-    if (portholeToggle) {
-      portholeToggle.addEventListener('change', function () {
-        setPortholesEnabled(isToggleOn(portholeToggle));
-      });
-      applyPortholePreference();
-      // Un <md-switch> n'est pas un élément associable à <label> : le clic sur
-      // le texte du réglage ne le déclencherait pas. On le fait à la main.
-      const settingLabel = portholeToggle.closest('.profile-setting-toggle');
-      if (settingLabel) {
-        settingLabel.addEventListener('click', function (event) {
-          if (portholeToggle.tagName !== 'MD-SWITCH') return; // <input> : le <label> suffit
-          if (portholeToggle.contains(event.target)) return;
-          event.preventDefault();
-          setPortholesEnabled(!isToggleOn(portholeToggle));
-        });
-      }
-      // Le <md-switch> n'existe qu'une fois le module importé : on réaligne
-      // son état quand le navigateur l'enregistre.
-      if (window.customElements && customElements.whenDefined) {
-        customElements.whenDefined('md-switch').then(function () {
-          applyPortholePreference();
-        }).catch(function () { /* md-switch indisponible */ });
-      }
-    }
 
     /* ── Avatar upload ── */
     (function initAvatarSection() {

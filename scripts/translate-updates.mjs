@@ -542,6 +542,27 @@ async function rebuildIndex() {
     JSON.stringify(index, null, 2) + '\n'
   );
   console.log(`✓ updates/index.json régénéré (${index.length} entrées)`);
+
+  // Manifeste : source de vérité de la liste affichée par le site. On garde
+  // l'ordre existant pour les fiches déjà présentes et on ajoute à la fin les
+  // nouvelles fiches (triées par date), pour qu'une mise à jour ajoutée sur
+  // GitHub apparaisse sans édition manuelle du manifeste.
+  const manifestPath = path.join(UPDATES, 'manifest.json');
+  const known = await fs.readFile(manifestPath, 'utf8')
+    .then(raw => JSON.parse(raw))
+    .then(list => (Array.isArray(list) ? list : []))
+    .catch(() => []);
+  const validSlugs = index.map(e => e.slug);
+  const dateBySlug = new Map(index.map(e => [e.slug, e.date || '']));
+  const manifest = known.filter((slug, i) =>
+    validSlugs.includes(slug) && known.indexOf(slug) === i
+  );
+  const missing = validSlugs
+    .filter(slug => !manifest.includes(slug))
+    .sort((a, b) => String(dateBySlug.get(a)).localeCompare(String(dateBySlug.get(b))));
+  manifest.push(...missing);
+  await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+  console.log(`✓ updates/manifest.json régénéré (${manifest.length} entrées, ${missing.length} ajout(s))`);
 }
 
 // Diagnostic (`--check` ou TRANSLATE_CHECK=1)

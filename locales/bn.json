@@ -16,11 +16,13 @@
   "home.cardTelegramTitle": "Telegram",
   "home.cardTelegramDesc": "সাইট ও MultiCraft-এর খবর সবার আগে পেতে আমাদের Telegram-এ যোগ দিন!",
   "home.statServers": "নিবন্ধিত সার্ভার",
+  "home.newYear": "শুভ নববর্ষ!",
 
   "footer.tagline": "MultiCraft খেলোয়াড়দের জন্য সেরা সাইট।",
   "footer.source": "সোর্স কোড",
   "footer.notAffiliated": "আমরা MultiCraft-এর সঙ্গে সম্পর্কিত নই।",
   "footer.madeBy": "MultiCraft Info তৈরি করেছে",
+  "footer.studioPart": "MultiCraft Info হলো Deblock Studios-এর অংশ। আমাদের সব প্রকল্প দেখুন!",
   "footer.rights": "© Deblock Studios 2026 — সর্বস্বত্ব সংরক্ষিত",
   "footer.musicCredit": "সংগীত: <a href=\"https://youtu.be/XH3ueF02l2A\" target=\"_blank\" rel=\"noopener noreferrer\">Pixel Christmas March</a> — <a href=\"https://www.youtube.com/@muzofob\" target=\"_blank\" rel=\"noopener noreferrer\">muzofob</a>",
   "footer.legal": "আইনি নোটিশ ও গোপনীয়তা নীতি",
@@ -28,6 +30,7 @@
   "meta.description": "MultiCraft Info — MultiCraft সার্ভার সম্পর্কে খবর, আপডেট ও তথ্য।",
 
   "updates.subtitle": "গেমের সর্বশেষ খবর, নতুন থেকে পুরোনো ক্রমে সাজানো।",
+  "updates.aiNotice": "AI অনুবাদ: আপডেটের লেখায় ভুল থাকতে পারে।",
   "updates.loading": "আপডেট লোড হচ্ছে…",
   "updates.empty": "এখনও কোনো আপডেট নেই।",
   "updates.share": "🔗 শেয়ার",

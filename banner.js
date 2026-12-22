@@ -99,6 +99,15 @@
     var closeLabel = lang === 'en' ? 'Close announcement' : 'Fermer l\'annonce';
 
     banner.innerHTML = '';
+    // Mini feux d'artifice décoratifs sur chaque côté de la bannière.
+    var fwLeft = document.createElement('span');
+    fwLeft.className = 'alert-banner-fw alert-banner-fw-left';
+    fwLeft.setAttribute('aria-hidden', 'true');
+    fwLeft.textContent = '\uD83C\uDF86'; // 🎆
+    var fwRight = document.createElement('span');
+    fwRight.className = 'alert-banner-fw alert-banner-fw-right';
+    fwRight.setAttribute('aria-hidden', 'true');
+    fwRight.textContent = '\uD83C\uDF87'; // 🎇
     var msgEl = document.createElement('span');
     msgEl.className = 'alert-banner-msg';
     msgEl.textContent = msg;
@@ -111,7 +120,9 @@
       banner.classList.remove('visible');
       dismissBanner(data);
     });
+    banner.appendChild(fwLeft);
     banner.appendChild(msgEl);
+    banner.appendChild(fwRight);
     banner.appendChild(closeBtn);
 
     // Apply color from frontmatter, fallback to default red

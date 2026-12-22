@@ -3,9 +3,11 @@ name: Translate update posts
 on:
   push:
     branches: [main]
+    # Tout changement dans updates/ : un nouvel article (même sans post.md au
+    # premier commit) déclenche la traduction et la reconstruction de
+    # index.json + manifest.json. Le script ne commite que s'il y a du change.
     paths:
-      - 'updates/**/post.md'
-      - 'updates/**/post-en.md'
+      - 'updates/**'
       - 'scripts/translate-updates.mjs'
       - '.github/workflows/translate-updates.yml'
   workflow_dispatch:

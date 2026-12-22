@@ -111,7 +111,10 @@ body {
   position: sticky;
   top: 12px;
   z-index: 100;
-  max-width: 1100px;
+  /* Assez large pour garder tous les liens à côté du logo en français
+     (y compris « Calendrier de l'avent »), sans jamais dépasser l'écran. */
+  max-width: 1220px;
+  width: calc(100% - 24px);
   margin: 0 auto;
   background: rgba(6, 8, 10, 0.82);
   backdrop-filter: blur(20px);
@@ -235,6 +238,35 @@ body {
 .nav-link.active {
   color: var(--green);
   background: rgba(34, 197, 94, 0.08);
+}
+
+/* ── Nouvel An (1er → 6 janvier 2027, heure de l'ordinateur) ── */
+.new-year-greeting {
+  margin: 0 0 0.75rem;
+  text-align: center;
+  font-size: clamp(1.4rem, 4vw, 2.2rem);
+  font-weight: 700;
+  color: #fbbf24;
+  text-shadow: 0 0 18px rgba(251, 191, 36, 0.45);
+  animation: newYearPop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.new-year-greeting[hidden] {
+  display: none;
+}
+
+@keyframes newYearPop {
+  from { opacity: 0; transform: scale(0.8) translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+#new-year-fireworks {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9999;
+  pointer-events: none;
 }
 
 /* ── Main Layout ── */
@@ -560,6 +592,26 @@ html[lang='nrm'] .updates-lang-notice {
   border: 1px solid var(--border);
   border-left: 3px solid var(--green);
   border-radius: 8px;
+}
+
+/* Bandeau discret « traduction par IA » des mises à jour : visible dès que la
+   langue n'est pas le français. Le breton et le normand gardent seulement
+   l'avis ci-dessus (leurs articles restent en français, pas traduits par IA). */
+.updates-ai-notice {
+  display: none;
+}
+
+html:not([lang='fr']):not([lang='br']):not([lang='nrm']) .updates-ai-notice {
+  display: block;
+  margin-top: 0.85rem;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  opacity: 0.9;
 }
 
 .page-header-secondary {
@@ -1623,20 +1675,31 @@ body.modal-open {
   margin-bottom: 0.25rem;
 }
 
-.footer-studio {
+.footer-studio-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 640px;
   color: var(--text-muted);
-  margin: 0;
-}
-
-.footer-studio a {
-  color: var(--green);
   text-decoration: none;
-  font-weight: 600;
-  transition: opacity 0.15s;
+  text-align: left;
 }
 
-.footer-studio a:hover {
-  opacity: 0.8;
+.footer-studio-link .footer-studio-avatar {
+  margin-bottom: 0;
+  flex-shrink: 0;
+}
+
+.footer-studio-text {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.45;
+  transition: color 0.15s;
+}
+
+.footer-studio-link:hover .footer-studio-text,
+.footer-studio-link:focus-visible .footer-studio-text {
+  color: var(--green);
   text-decoration: underline;
 }
 
@@ -3670,6 +3733,25 @@ body.modal-open {
 
 /* La navigation passe en menu déroulant dès que la barre n'a plus la place
    d'afficher tous ses liens à côté du logo et des contrôles. */
+/* Juste au-dessus de ce seuil, la barre est plus étroite que son contenu en
+   français : on resserre les espacements pour éviter que les bords soient
+   coupés. */
+@media (min-width: 1101px) and (max-width: 1230px) {
+  .site-header .header-inner {
+    padding: 0 0.75rem;
+    gap: 6px;
+  }
+
+  .main-nav {
+    gap: 0;
+  }
+
+  .nav-link {
+    padding: 0.35rem 0.45rem;
+    font-size: 0.78rem;
+  }
+}
+
 @media (max-width: 1100px) {
   .site-header,
   .header-inner {

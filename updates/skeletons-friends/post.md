@@ -1,7 +1,7 @@
 ---
 date: 2026-12-22
 title: Les squelettes et la liste d'amis
-images: [1.jpg]
+images: [1.png]
 ---
 
 Il y aura bientôt une version glacée des squelettes en jeu qui ajoutera des effets supplémentaires comme un effet de glace sur l'écran du joueur.

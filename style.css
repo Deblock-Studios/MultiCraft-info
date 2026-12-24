@@ -5415,3 +5415,64 @@ html.theme-material[data-accent] button.btn-danger {
     display: none;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Œuf de Pâques du père Noël (js/santa.js)
+   Le 24 et le 25 décembre, taper « Noël » dans la barre de recherche des
+   serveurs (toutes langues) affiche un père Noël géant avec un « Ho ho ho ! ».
+   Couche fixe au-dessus de tout (z-index 150), dans les deux thèmes.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.santa-egg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: radial-gradient(circle at 50% 45%, rgba(179, 18, 43, 0.3), rgba(8, 5, 7, 0.62) 72%);
+  cursor: pointer;
+  animation: santaEggFadeIn 0.25s ease both;
+}
+
+.santa-egg-layer--out {
+  animation: santaEggFadeOut 0.35s ease forwards;
+}
+
+.santa-egg__art {
+  display: block;
+  width: min(92vmin, 720px);
+  max-height: 88vh;
+  height: auto;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.45));
+  animation: santaEggPop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both, santaEggBob 1.6s ease-in-out 0.55s infinite alternate;
+}
+
+@keyframes santaEggFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes santaEggFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes santaEggPop {
+  0% { opacity: 0; transform: scale(0.25) rotate(-10deg); }
+  65% { opacity: 1; transform: scale(1.07) rotate(3deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes santaEggBob {
+  from { transform: translateY(-6px) rotate(-1.5deg); }
+  to { transform: translateY(6px) rotate(1.5deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .santa-egg-layer,
+  .santa-egg-layer--out,
+  .santa-egg__art {
+    animation: none;
+  }
+}

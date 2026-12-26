@@ -4,10 +4,10 @@
       "provider": "nexrouter",
       "endpoint": "http://141.11.5.156:25635/nexrouter/v1",
       "model": "auto",
-      "ok": true,
-      "reason": null
+      "ok": false,
+      "reason": "requête témoin impossible : fetch failed"
     }
   ],
-  "usableProviders": 1,
+  "usableProviders": 0,
   "totalProviders": 1
 }

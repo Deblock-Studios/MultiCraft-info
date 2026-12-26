@@ -955,6 +955,31 @@
     "images": "[1.jpg, 2.jpg, 3.jpg]"
   },
   {
+    "slug": "mise-au-point",
+    "date": "",
+    "title": "mise-au-point",
+    "author": "",
+    "sourceLang": "fr",
+    "availableLangs": [
+      "ar",
+      "bn",
+      "de",
+      "en",
+      "es",
+      "fr",
+      "hi",
+      "id",
+      "ja",
+      "ko",
+      "nl",
+      "pt",
+      "ru",
+      "tr",
+      "uk",
+      "zh"
+    ]
+  },
+  {
     "slug": "moremesecon-mods",
     "date": "2026-07-27",
     "title": "Nouveau mods gratuit",

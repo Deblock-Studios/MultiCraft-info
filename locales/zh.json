@@ -221,6 +221,8 @@
   "lagTest.testingTitle": "测试进行中",
   "lagTest.usingServer": "使用的服务器：",
   "lagTest.fastest": "最快的服务器：",
+  "servers.discord": "Discord",
+  "modal.joinDiscord": "加入 Discord",
   "lagTest.colUrl": "URL",
   "lagTest.colLatency": "延迟",
 

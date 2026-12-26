@@ -221,6 +221,8 @@
   "lagTest.testingTitle": "Test sürüyor",
   "lagTest.usingServer": "Kullanılan sunucu:",
   "lagTest.fastest": "En hızlı sunucu:",
+  "servers.discord": "Discord",
+  "modal.joinDiscord": "Discord'a Katıl",
   "lagTest.colUrl": "URL",
   "lagTest.colLatency": "Gecikme",
 

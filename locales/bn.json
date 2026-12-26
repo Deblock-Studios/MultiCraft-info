@@ -221,6 +221,8 @@
   "lagTest.testingTitle": "পরীক্ষা চলছে",
   "lagTest.usingServer": "ব্যবহৃত সার্ভার:",
   "lagTest.fastest": "দ্রুততম সার্ভার:",
+  "servers.discord": "Discord",
+  "modal.joinDiscord": "Discord-এ যোগ দিন",
   "lagTest.colUrl": "URL",
   "lagTest.colLatency": "লেটেন্সি",
 

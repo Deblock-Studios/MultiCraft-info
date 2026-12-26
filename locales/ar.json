@@ -221,6 +221,8 @@
   "lagTest.testingTitle": "الاختبار جارٍ",
   "lagTest.usingServer": "الخادم المستخدم:",
   "lagTest.fastest": "أسرع خادم:",
+  "servers.discord": "Discord",
+  "modal.joinDiscord": "انضم إلى Discord",
   "lagTest.colUrl": "الرابط",
   "lagTest.colLatency": "زمن الاستجابة",
 

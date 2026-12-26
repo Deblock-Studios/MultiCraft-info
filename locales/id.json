@@ -221,6 +221,8 @@
   "lagTest.testingTitle": "Pengujian berlangsung",
   "lagTest.usingServer": "Server yang digunakan:",
   "lagTest.fastest": "Server tercepat:",
+  "servers.discord": "Discord",
+  "modal.joinDiscord": "Gabung ke Discord",
   "lagTest.colUrl": "URL",
   "lagTest.colLatency": "Latensi",
 

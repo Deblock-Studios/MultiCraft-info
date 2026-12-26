@@ -221,6 +221,8 @@
   "lagTest.testingTitle": "Arnod o vont en-dro",
   "lagTest.usingServer": "Servijer implijet :",
   "lagTest.fastest": "Servijer ar buanañ :",
+  "servers.discord": "Discord",
+  "modal.joinDiscord": "Mont e-barzh Discord",
   "lagTest.colUrl": "URL",
   "lagTest.colLatency": "Laten",
 

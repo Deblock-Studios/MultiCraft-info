@@ -221,6 +221,8 @@
   "lagTest.testingTitle": "Test bezig",
   "lagTest.usingServer": "Gebruikte server:",
   "lagTest.fastest": "Snelste server:",
+  "servers.discord": "Discord",
+  "modal.joinDiscord": "Discord joinen",
   "lagTest.colUrl": "URL",
   "lagTest.colLatency": "Latentie",
 

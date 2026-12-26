@@ -221,6 +221,8 @@
   "lagTest.testingTitle": "Тест виконується",
   "lagTest.usingServer": "Використаний сервер:",
   "lagTest.fastest": "Найшвидший сервер:",
+  "servers.discord": "Discord",
+  "modal.joinDiscord": "Приєднатися до Discord",
   "lagTest.colUrl": "URL",
   "lagTest.colLatency": "Затримка",
 

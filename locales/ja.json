@@ -221,6 +221,8 @@
   "lagTest.testingTitle": "テスト実行中",
   "lagTest.usingServer": "使用したサーバー:",
   "lagTest.fastest": "最速のサーバー:",
+  "servers.discord": "Discord",
+  "modal.joinDiscord": "Discord に参加",
   "lagTest.colUrl": "URL",
   "lagTest.colLatency": "遅延",
 

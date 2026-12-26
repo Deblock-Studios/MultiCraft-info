@@ -221,6 +221,8 @@
   "lagTest.testingTitle": "परीक्षण जारी",
   "lagTest.usingServer": "उपयोग किया गया सर्वर:",
   "lagTest.fastest": "सबसे तेज़ सर्वर:",
+  "servers.discord": "Discord",
+  "modal.joinDiscord": "Discord से जुड़ें",
   "lagTest.colUrl": "URL",
   "lagTest.colLatency": "लेटेंसी",
 

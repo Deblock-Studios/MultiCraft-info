@@ -1427,10 +1427,16 @@ md-circular-progress:not(:defined) {
 .btn-discord {
   background: #5865f2;
   color: #fff;
+  box-shadow: 0 2px 10px rgba(88, 101, 242, 0.22);
 }
 
 .btn-discord:hover {
   background: #4752c4;
+  box-shadow: 0 4px 18px rgba(88, 101, 242, 0.32);
+}
+
+.btn-discord-icon {
+  flex-shrink: 0;
 }
 
 /* Server card stagger */
@@ -2014,7 +2020,8 @@ body.modal-open {
   margin-top: 0.4rem;
 }
 
-.modal-deblock-link .btn-deblock {
+.modal-deblock-link .btn-deblock,
+.modal-deblock-link .btn-discord {
   width: 100%;
   justify-content: center;
 }

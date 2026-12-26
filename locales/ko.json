@@ -221,6 +221,8 @@
   "lagTest.testingTitle": "테스트 진행 중",
   "lagTest.usingServer": "사용한 서버:",
   "lagTest.fastest": "가장 빠른 서버:",
+  "servers.discord": "Discord",
+  "modal.joinDiscord": "Discord 참여하기",
   "lagTest.colUrl": "URL",
   "lagTest.colLatency": "지연 시간",
 

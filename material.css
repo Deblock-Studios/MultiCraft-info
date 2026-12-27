@@ -905,6 +905,113 @@ html.theme-material .updates-ai-notice {
   padding: 0.55rem 0.9rem;
 }
 
+/* Chat des avis au bas de chaque fiche */
+html.theme-material .update-chat {
+  border-top: none;
+}
+
+html.theme-material .update-chat-toggle {
+  padding: 16px 28px;
+  color: var(--m3-on-surface-variant);
+  font-family: var(--font);
+  font-weight: 650;
+  font-size: 0.9rem;
+}
+
+html.theme-material .update-chat-toggle:hover,
+html.theme-material .update-chat-toggle:focus-visible,
+html.theme-material .update-chat.is-open .update-chat-toggle {
+  background: var(--m3-state-hover);
+  color: var(--m3-primary);
+}
+
+html.theme-material .update-post:first-child .update-chat-toggle {
+  color: var(--m3-on-primary-container);
+}
+
+html.theme-material .update-post:first-child .update-chat-toggle:hover,
+html.theme-material .update-post:first-child .update-chat-toggle:focus-visible,
+html.theme-material .update-post:first-child .update-chat.is-open .update-chat-toggle {
+  background: color-mix(in srgb, var(--m3-on-primary-container) 8%, transparent);
+  color: var(--m3-on-primary-container);
+}
+
+html.theme-material .update-chat-count {
+  border: none;
+  background: var(--m3-secondary-container);
+  color: var(--m3-on-secondary-container);
+  font-family: var(--font);
+}
+
+html.theme-material .update-post:first-child .update-chat-count {
+  background: color-mix(in srgb, var(--m3-on-primary-container) 14%, transparent);
+  color: var(--m3-on-primary-container);
+}
+
+html.theme-material .update-chat-chevron {
+  color: inherit;
+}
+
+html.theme-material .update-chat-panel {
+  border-top: 1px solid var(--m3-outline-variant);
+  background: var(--m3-surface-container-low);
+  padding: 16px 28px 22px;
+}
+
+html.theme-material .update-post:first-child .update-chat-panel {
+  border-top-color: color-mix(in srgb, var(--m3-on-primary-container) 18%, transparent);
+  background: color-mix(in srgb, var(--m3-on-primary-container) 8%, transparent);
+}
+
+html.theme-material .update-chat-msg .chat-msg-bubble {
+  background: var(--m3-surface-container-highest);
+  color: var(--m3-on-surface);
+}
+
+html.theme-material .update-chat-msg.self .chat-msg-bubble {
+  background: var(--m3-primary-container);
+  color: var(--m3-on-primary-container);
+}
+
+html.theme-material .update-chat-login-btn {
+  border: none;
+  border-radius: 20px;
+  background: var(--m3-secondary-container);
+  color: var(--m3-on-secondary-container);
+  padding: 10px 18px;
+  font-family: var(--font);
+  font-weight: 650;
+}
+
+html.theme-material .update-chat-login-btn:hover,
+html.theme-material .update-chat-login-btn:focus-visible {
+  background: var(--m3-secondary-container);
+  color: var(--m3-on-secondary-container);
+  filter: brightness(1.06);
+}
+
+html.theme-material .update-chat-input {
+  border: none;
+  border-radius: 20px;
+  background: var(--m3-surface-container-highest);
+  padding: 12px 16px;
+  font-family: var(--font);
+}
+
+html.theme-material .update-chat-send {
+  border-radius: 20px;
+  background: var(--m3-primary);
+  color: var(--m3-on-primary);
+  font-family: var(--font);
+  font-weight: 650;
+  padding: 10px 20px;
+}
+
+html.theme-material .update-chat-send:hover {
+  filter: none;
+  background: color-mix(in srgb, var(--m3-primary) 88%, var(--m3-on-primary));
+}
+
 /* ── Serveurs ───────────────────────────────────────────────────────────── */
 
 html.theme-material .servers-toolbar {

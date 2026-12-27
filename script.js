@@ -1696,6 +1696,7 @@
   async function loadUpdates() {
     const token = ++updatesLoadToken;
     updatesRendering = false;
+    resetUpdateChats();
     // Sur un téléphone lent, le manifeste et l'index mettent plusieurs secondes :
     // la zone des mises à jour ne doit pas rester vide pendant ce temps.
     if (updatesContainer && !updatesContainer.querySelector('.update-post')) {
@@ -1711,6 +1712,7 @@
       if (token !== updatesLoadToken) return;
       const indexById = extra[0];
       updatesMedia = extra[1];
+      refreshUpdateChatCounts(token);
 
       const posts = folders.map(function (folder) {
         const entry = indexById && indexById[folder];
@@ -1751,6 +1753,7 @@
       } else {
         bindLightbox();
         bindUpdatesShare();
+        bindUpdateChat();
         ensureUpdatesSentinel();
         await renderUpdatesBatch();
         if (token !== updatesLoadToken) return;
@@ -1813,6 +1816,7 @@
       updatesContainer.insertBefore(fragment, updatesSentinel);
       bindGifAutoplay(updatesContainer);
       updatesDisplayed += next.length;
+      paintUpdateChatCounts();
       if (updatesDisplayed < updatesAllPosts.length) rearmUpdatesSentinel();
       else removeUpdatesSentinel();
     } catch (err) {
@@ -2013,6 +2017,427 @@
     });
   }
 
+  /* ── Chat des mises à jour ──
+     Chaque fiche a son propre fil de discussion, rangé dans la table
+     global_chat sous un canal « update:<dossier> » : il reste ainsi isolé du
+     chat global (onglets global, french, english). Le bandeau en bas de la
+     fiche ouvre ce fil ; les messages ne sont demandés qu'à ce moment-là. */
+  const UPDATE_CHAT_PREFIX = 'update:';
+  const UPDATE_CHAT_POLL_MS = 10000;
+  let updateChatState = {};
+  let updateChatCounts = {};
+  let updateChatBound = false;
+
+  function updateChatChannel(folder) {
+    return UPDATE_CHAT_PREFIX + folder;
+  }
+
+  function getUpdateChatState(folder) {
+    if (!updateChatState[folder]) {
+      updateChatState[folder] = {
+        messages: [],
+        loaded: false,
+        loading: false,
+        error: false,
+        open: false,
+        sending: false,
+        pollTimer: null,
+      };
+    }
+    return updateChatState[folder];
+  }
+
+  /* Oublie tous les fils et arrête leur rafraîchissement (liste rechargée ou
+     langue changée : les fiches sont reconstruites). */
+  function resetUpdateChats() {
+    Object.keys(updateChatState).forEach(function (folder) {
+      const state = updateChatState[folder];
+      if (state.pollTimer) clearInterval(state.pollTimer);
+    });
+    updateChatState = {};
+    updateChatCounts = {};
+  }
+
+  function updateChatCountLabel(count) {
+    return count > 99 ? '99+' : String(count);
+  }
+
+  function updateChatBarHtml(folder) {
+    const count = updateChatCounts[folder] || 0;
+    return '<section class="update-chat" data-folder="' + escapeHtml(folder) + '">' +
+      '<button type="button" class="update-chat-toggle" aria-expanded="false">' +
+        '<span class="update-chat-toggle-label">' + escapeHtml(window.i18n.t('updates.chatTitle')) + '</span>' +
+        '<span class="update-chat-count"' + (count > 0 ? '' : ' hidden') + '>' + updateChatCountLabel(count) + '</span>' +
+        '<span class="update-chat-chevron" aria-hidden="true">▾</span>' +
+      '</button>' +
+      '<div class="update-chat-panel" hidden>' +
+        '<div class="update-chat-messages" aria-live="polite"></div>' +
+        '<div class="update-chat-composer"></div>' +
+      '</div>' +
+    '</section>';
+  }
+
+  function updateChatComposerHtml() {
+    const user = window.Deblock && Deblock.getUser ? Deblock.getUser() : null;
+    if (!user) {
+      return '<div class="update-chat-login">' +
+        '<span class="update-chat-login-text">' + escapeHtml(window.i18n.t('updates.chatLoginPrompt')) + '</span>' +
+        '<button type="button" class="update-chat-login-btn">' + escapeHtml(window.i18n.t('reviews.loginBtn')) + '</button>' +
+      '</div>';
+    }
+    const placeholder = escapeHtml(window.i18n.t('updates.chatPlaceholder'));
+    return '<form class="update-chat-form">' +
+      '<textarea class="update-chat-input" rows="1" maxlength="500" placeholder="' + placeholder + '" aria-label="' + placeholder + '"></textarea>' +
+      '<button type="submit" class="update-chat-send">' + escapeHtml(window.i18n.t('updates.chatSend')) + '</button>' +
+      '<p class="update-chat-feedback" role="status" hidden></p>' +
+    '</form>';
+  }
+
+  /* Le formulaire dépend de la connexion : il est (re)construit à l'ouverture
+     du fil et à chaque changement de compte. */
+  function refreshUpdateChatComposer(section, force) {
+    const composer = section.querySelector('.update-chat-composer');
+    if (!composer) return;
+    const user = window.Deblock && Deblock.getUser ? Deblock.getUser() : null;
+    const authKey = user ? String(user.id) : '';
+    if (!force && composer.dataset.auth === authKey && composer.firstElementChild) return;
+    composer.dataset.auth = authKey;
+    composer.innerHTML = updateChatComposerHtml();
+  }
+
+  function buildUpdateChatMessageHtml(msg) {
+    const currentUser = window.Deblock && Deblock.getUser ? Deblock.getUser() : null;
+    const isSelf = !!(currentUser && msg.user_id === currentUser.id);
+    const senderName = msg.username || 'Anonyme';
+    let avatarHtml = msg.avatar_url
+      ? '<img class="chat-msg-avatar" src="' + escapeHtmlChat(msg.avatar_url) + '" alt="' + escapeHtmlChat(senderName) + '" loading="lazy">'
+      : '<div class="chat-msg-avatar" style="background:var(--bg-card);display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--text-muted);border-radius:50%;">' + escapeHtmlChat(senderName.charAt(0).toUpperCase()) + '</div>';
+    avatarHtml = chatAvatarHtml(avatarHtml, msg, isSelf);
+
+    const time = msg.created_at ? formatTime(msg.created_at) : '';
+    const adminBadge = isAdminUser(msg.user_id) ? ' <span class="update-chat-admin">🛡️ Admin</span>' : '';
+    const canDelete = !!(currentUser && (isSelf || isAdminUser(currentUser.id) || canModerate(currentUser.id)));
+    const deleteTitle = escapeHtml(window.i18n.t('updates.chatDelete'));
+    const deleteBtn = canDelete
+      ? '<button type="button" class="update-chat-delete" data-update-msg-id="' + escapeHtmlChat(msg.id) + '" title="' + deleteTitle + '" aria-label="' + deleteTitle + '">🗑️</button>'
+      : '';
+
+    return '<div class="chat-msg update-chat-msg' + (isSelf ? ' self' : '') + '" data-update-msg-id="' + escapeHtmlChat(msg.id) + '">' +
+      avatarHtml +
+      '<div class="chat-msg-content">' +
+        '<span class="chat-msg-user">' + escapeHtmlChat(senderName) + adminBadge + '</span>' +
+        '<div class="chat-msg-bubble">' + escapeHtmlChat(msg.message) + '</div>' +
+        '<span class="chat-msg-time">' + time + (msg.is_edited ? ' (modifié)' : '') + deleteBtn + '</span>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderUpdateChat(section, folder, opts) {
+    const state = getUpdateChatState(folder);
+    const list = section.querySelector('.update-chat-messages');
+    if (!list) return;
+    const keepScroll = !!(opts && opts.keepScroll);
+    const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 48;
+    if (!state.loaded) {
+      list.innerHTML = state.error
+        ? '<p class="update-chat-status update-chat-status-error">' + escapeHtml(window.i18n.t('updates.chatError')) + '</p>'
+        : '<p class="update-chat-status">' + escapeHtml(window.i18n.t('updates.chatLoading')) + '</p>';
+      return;
+    }
+    if (!state.messages.length) {
+      list.innerHTML = '<p class="update-chat-status">' + escapeHtml(window.i18n.t('updates.chatEmpty')) + '</p>';
+      return;
+    }
+    list.innerHTML = state.messages.map(buildUpdateChatMessageHtml).join('');
+    if (!keepScroll || nearBottom) list.scrollTop = list.scrollHeight;
+  }
+
+  async function loadUpdateChat(section, folder, silent) {
+    const state = getUpdateChatState(folder);
+    if (state.loading) return;
+    state.loading = true;
+    if (!state.loaded) {
+      state.error = false;
+      renderUpdateChat(section, folder);
+    }
+    try {
+      const url = SUPABASE_URL + '/rest/v1/global_chat?select=*&channel=eq.' +
+        encodeURIComponent(updateChatChannel(folder)) + '&order=created_at.asc&limit=200';
+      const res = await fetchWithTimeout(url, { headers: getApiHeaders() }, 15000);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const rows = await res.json();
+      const messages = Array.isArray(rows) ? rows : [];
+      const signature = function (list) {
+        return list.map(function (m) { return m.id + ':' + (m.is_edited ? '1' : '0') + ':' + m.message; }).join('|');
+      };
+      const changed = signature(messages) !== signature(state.messages);
+      state.messages = messages;
+      state.loaded = true;
+      state.error = false;
+      updateChatCounts[folder] = messages.length;
+      paintUpdateChatCounts();
+      if (changed || !silent) renderUpdateChat(section, folder, { keepScroll: !!silent });
+    } catch (err) {
+      console.error('Chat des mises à jour : chargement impossible', err);
+      if (!state.loaded) {
+        state.error = true;
+        renderUpdateChat(section, folder);
+      }
+    } finally {
+      state.loading = false;
+    }
+  }
+
+  function stopUpdateChatPolling(state) {
+    if (state.pollTimer) {
+      clearInterval(state.pollTimer);
+      state.pollTimer = null;
+    }
+  }
+
+  function toggleUpdateChat(section) {
+    const folder = section.dataset.folder;
+    if (!folder) return;
+    const state = getUpdateChatState(folder);
+    const panel = section.querySelector('.update-chat-panel');
+    const toggle = section.querySelector('.update-chat-toggle');
+    if (!panel || !toggle) return;
+    state.open = !state.open;
+    section.classList.toggle('is-open', state.open);
+    toggle.setAttribute('aria-expanded', state.open ? 'true' : 'false');
+    if (!state.open) {
+      panel.hidden = true;
+      stopUpdateChatPolling(state);
+      return;
+    }
+    panel.hidden = false;
+    refreshUpdateChatComposer(section);
+    renderUpdateChat(section, folder);
+    loadUpdateChat(section, folder, false);
+    if (!state.pollTimer) {
+      state.pollTimer = setInterval(function () {
+        // Page masquée ou fiche recouverte par une autre page : rien à faire.
+        if (document.hidden || !section.isConnected || !section.offsetParent) return;
+        loadUpdateChat(section, folder, true);
+      }, UPDATE_CHAT_POLL_MS);
+    }
+  }
+
+  function showUpdateChatFeedback(section, text, isError) {
+    const el = section.querySelector('.update-chat-feedback');
+    if (!el) return;
+    el.textContent = text;
+    el.hidden = false;
+    el.classList.toggle('is-error', !!isError);
+    if (el._feedbackTimer) clearTimeout(el._feedbackTimer);
+    el._feedbackTimer = setTimeout(function () { el.hidden = true; }, 4000);
+  }
+
+  async function sendUpdateChatMessage(section, folder, form) {
+    const input = form.querySelector('.update-chat-input');
+    const sendBtn = form.querySelector('.update-chat-send');
+    if (!input) return;
+    const currentUser = window.Deblock && Deblock.getUser ? Deblock.getUser() : null;
+    if (!currentUser) { refreshUpdateChatComposer(section, true); return; }
+    const state = getUpdateChatState(folder);
+    if (state.sending) return;
+    const text = input.value.trim();
+    if (!text) return;
+    state.sending = true;
+    if (sendBtn) sendBtn.disabled = true;
+    try {
+      if (await isUserBanned(currentUser.id)) {
+        showUpdateChatFeedback(section, '❌ Votre compte est banni', true);
+        return;
+      }
+      const badWordCheck = hasBadWords(text);
+      if (badWordCheck.found && (badWordCheck.category === 'raciste' || badWordCheck.category === 'homophobe')) {
+        showUpdateChatFeedback(section, window.i18n.t('updates.chatBlocked'), true);
+        return;
+      }
+      let finalText = text;
+      let warning = '';
+      if (badWordCheck.found) {
+        finalText = censorMessage(text);
+        warning = window.i18n.t('updates.chatCensored');
+      }
+      const payload = {
+        user_id: currentUser.id,
+        username: Deblock.getDisplayName().slice(0, 32),
+        avatar_url: Deblock.getAvatarUrl(),
+        message: finalText,
+        channel: updateChatChannel(folder),
+      };
+      // Même précaution que le chat global : tant que la colonne « cosmetic »
+      // n'existe pas en base, on renvoie le message sans elle.
+      const cosmeticId = wornCosmeticId();
+      const sendCosmetic = cosmeticId && !chatCosmeticColumnMissing;
+      let res = await postChatMessage(payload, sendCosmetic ? cosmeticId : '');
+      if (res.status === 400 && sendCosmetic) {
+        let errorBody = '';
+        try { errorBody = await res.clone().text(); } catch (e) { errorBody = ''; }
+        if (/cosmetic/i.test(errorBody)) {
+          chatCosmeticColumnMissing = true;
+          res = await postChatMessage(payload, '');
+        }
+      }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const created = await res.json();
+      if (created && created.length > 0) {
+        const msg = created[0];
+        const exists = state.messages.some(function (m) { return String(m.id) === String(msg.id); });
+        if (!exists) state.messages.push(msg);
+        state.loaded = true;
+        state.error = false;
+        updateChatCounts[folder] = state.messages.length;
+        paintUpdateChatCounts();
+        renderUpdateChat(section, folder);
+        input.value = '';
+        input.style.height = 'auto';
+        if (warning) showUpdateChatFeedback(section, warning, false);
+      }
+    } catch (err) {
+      console.error('Chat des mises à jour : envoi impossible', err);
+      showUpdateChatFeedback(section, window.i18n.t('updates.chatSendError'), true);
+    } finally {
+      state.sending = false;
+      if (sendBtn) sendBtn.disabled = false;
+      if (input.isConnected) input.focus();
+    }
+  }
+
+  async function deleteUpdateChatMessage(section, folder, msgId) {
+    const state = getUpdateChatState(folder);
+    const msg = state.messages.find(function (m) { return String(m.id) === String(msgId); });
+    const currentUser = window.Deblock && Deblock.getUser ? Deblock.getUser() : null;
+    if (!msg || !currentUser) return;
+    const allowed = msg.user_id === currentUser.id || isAdminUser(currentUser.id) || canModerate(currentUser.id);
+    if (!allowed) return;
+    if (!confirm(window.i18n.t('updates.chatDelete') + ' ?')) return;
+    try {
+      const res = await fetchWithTimeout(SUPABASE_URL + '/rest/v1/global_chat?id=eq.' + encodeURIComponent(msgId), {
+        method: 'DELETE',
+        headers: getApiHeaders(),
+      }, 15000);
+      if (!res.ok && res.status !== 404) throw new Error('HTTP ' + res.status);
+      state.messages = state.messages.filter(function (m) { return String(m.id) !== String(msgId); });
+      updateChatCounts[folder] = state.messages.length;
+      paintUpdateChatCounts();
+      renderUpdateChat(section, folder, { keepScroll: true });
+    } catch (err) {
+      console.error('Chat des mises à jour : suppression impossible', err);
+      showUpdateChatFeedback(section, window.i18n.t('updates.chatDeleteError'), true);
+    }
+  }
+
+  /* Nombre de messages par fiche, en une seule requête, pour la pastille du
+     bandeau. Purement décoratif : en cas d'échec, le bandeau reste affiché
+     sans nombre. */
+  async function refreshUpdateChatCounts(token) {
+    try {
+      const url = SUPABASE_URL + '/rest/v1/global_chat?select=channel&channel=like.' +
+        UPDATE_CHAT_PREFIX + '*&limit=2000';
+      const res = await fetchWithTimeout(url, { headers: getApiHeaders() }, 15000);
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (token !== updatesLoadToken || !Array.isArray(rows)) return;
+      const counts = {};
+      rows.forEach(function (row) {
+        const channel = row && typeof row.channel === 'string' ? row.channel : '';
+        if (channel.indexOf(UPDATE_CHAT_PREFIX) !== 0) return;
+        const folder = channel.slice(UPDATE_CHAT_PREFIX.length);
+        counts[folder] = (counts[folder] || 0) + 1;
+      });
+      Object.keys(counts).forEach(function (folder) {
+        const state = updateChatState[folder];
+        // Un fil déjà ouvert a son compteur exact (limite de 200 messages).
+        if (state && state.loaded) return;
+        updateChatCounts[folder] = counts[folder];
+      });
+      paintUpdateChatCounts();
+    } catch (err) { /* compteur facultatif */ }
+  }
+
+  function paintUpdateChatCounts() {
+    if (!updatesContainer) return;
+    updatesContainer.querySelectorAll('.update-chat').forEach(function (section) {
+      const badge = section.querySelector('.update-chat-count');
+      if (!badge) return;
+      const count = updateChatCounts[section.dataset.folder] || 0;
+      badge.textContent = updateChatCountLabel(count);
+      badge.hidden = count <= 0;
+    });
+  }
+
+  let updateChatAuthBound = false;
+  function bindUpdateChat() {
+    if (!updatesContainer || updateChatBound) return;
+    updateChatBound = true;
+
+    updatesContainer.addEventListener('click', function (e) {
+      const target = e.target;
+      if (!target || !target.closest) return;
+      const toggle = target.closest('.update-chat-toggle');
+      if (toggle) {
+        const section = toggle.closest('.update-chat');
+        if (section) toggleUpdateChat(section);
+        return;
+      }
+      const loginBtn = target.closest('.update-chat-login-btn');
+      if (loginBtn) {
+        e.preventDefault();
+        if (!Deblock.getUser()) openAuthPage();
+        return;
+      }
+      const deleteBtn = target.closest('.update-chat-delete');
+      if (deleteBtn) {
+        const section = deleteBtn.closest('.update-chat');
+        if (section) deleteUpdateChatMessage(section, section.dataset.folder, deleteBtn.getAttribute('data-update-msg-id'));
+      }
+    });
+
+    updatesContainer.addEventListener('submit', function (e) {
+      const form = e.target;
+      if (!form || !form.classList || !form.classList.contains('update-chat-form')) return;
+      e.preventDefault();
+      const section = form.closest('.update-chat');
+      if (section) sendUpdateChatMessage(section, section.dataset.folder, form);
+    });
+
+    updatesContainer.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+      const input = e.target;
+      if (!input || !input.classList || !input.classList.contains('update-chat-input')) return;
+      e.preventDefault();
+      const form = input.closest('.update-chat-form');
+      if (!form) return;
+      if (form.requestSubmit) form.requestSubmit();
+      else form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    });
+
+    updatesContainer.addEventListener('input', function (e) {
+      const input = e.target;
+      if (!input || !input.classList || !input.classList.contains('update-chat-input')) return;
+      input.style.height = 'auto';
+      input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+    });
+
+    // Connexion / déconnexion : le formulaire et le droit de supprimer changent.
+    if (window.Deblock && Deblock.onAuthStateChanged && !updateChatAuthBound) {
+      updateChatAuthBound = true;
+      Deblock.onAuthStateChanged(function () {
+        if (!updatesContainer) return;
+        updatesContainer.querySelectorAll('.update-chat').forEach(function (section) {
+          const folder = section.dataset.folder;
+          if (!folder) return;
+          refreshUpdateChatComposer(section, section.classList.contains('is-open'));
+          const state = updateChatState[folder];
+          if (state && state.loaded) renderUpdateChat(section, folder, { keepScroll: true });
+        });
+      });
+    }
+  }
+
   const VIDEO_EXTENSIONS = ['mp4', 'webm', 'mov', 'm4v', 'ogv'];
   function isVideoFile(name) {
     const ext = String(name || '').split('.').pop().toLowerCase();
@@ -2044,7 +2469,7 @@
       escapeHtml(window.i18n.t('updates.share')) + '">' + escapeHtml(window.i18n.t('updates.share')) +
       '</button></div><h2 class="update-title">' +
       escapeHtml(post.title) + '</h2></div><div class="update-body">' + renderMarkdown(post.body) +
-      '</div>' + imagesHtml + '</article>';
+      '</div>' + imagesHtml + updateChatBarHtml(post.folder) + '</article>';
   }
 
   let lightboxBound = false;

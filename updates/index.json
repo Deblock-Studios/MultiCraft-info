@@ -311,6 +311,32 @@
     "images": "[1.webp]"
   },
   {
+    "slug": "bulle-sur-la-tete",
+    "date": "2026-12-28",
+    "title": "Bulles de textes sur la tête",
+    "author": "",
+    "sourceLang": "fr",
+    "availableLangs": [
+      "ar",
+      "bn",
+      "de",
+      "en",
+      "es",
+      "fr",
+      "hi",
+      "id",
+      "ja",
+      "ko",
+      "nl",
+      "pt",
+      "ru",
+      "tr",
+      "uk",
+      "zh"
+    ],
+    "images": "[1.png]"
+  },
+  {
     "slug": "cars-on-servers",
     "date": "2026-09-26",
     "title": "Les véhicules sont sur les serveurs normaux !",

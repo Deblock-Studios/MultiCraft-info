@@ -158,8 +158,10 @@
       return select.value !== defaults[select.id];
     }
 
+    // La langue des descriptions reste dans le menu des filtres mais ne doit
+    // pas apparaître comme un filtre actif sous la barre de recherche.
     function refreshActiveFilters() {
-      const active = selects.filter(isActiveFilter);
+      const active = selects.filter(function (select) { return select.id !== 'desc-lang' && isActiveFilter(select); });
       if (countEl) {
         countEl.textContent = active.length ? String(active.length) : '';
         countEl.hidden = active.length === 0;

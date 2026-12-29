@@ -125,10 +125,11 @@ html:not(.theme-material) * {
   flex-shrink: 0;
   background: var(--green, #22c55e);
   border: 0;
-  border-radius: 50%;
+  border-radius: 0;
+  clip-path: polygon(50.00% 4.00%, 61.50% 7.08%, 73.00% 10.16%, 81.42% 18.58%, 89.84% 27.00%, 92.92% 38.50%, 96.00% 50.00%, 92.92% 61.50%, 89.84% 73.00%, 81.42% 81.42%, 73.00% 89.84%, 61.50% 92.92%, 50.00% 96.00%, 38.50% 92.92%, 27.00% 89.84%, 18.58% 81.42%, 10.16% 73.00%, 7.08% 61.50%, 4.00% 50.00%, 7.08% 38.50%, 10.16% 27.00%, 18.58% 18.58%, 27.00% 10.16%, 38.50% 7.08%);
   transform-origin: center;
-  animation: mc-loader-morph 2.6s linear infinite;
-  will-change: transform, border-radius;
+  animation: mc-loader-morph 3.4s linear infinite;
+  will-change: transform, clip-path;
 }
 .mc-loader.lag-test-progress {
   width: 48px;
@@ -149,16 +150,23 @@ html.theme-material .reviews-spinner .mc-loader {
   width: 24px;
   height: 24px;
 }
+/* Polygones réguliers de 12, 10, 8, 7, 6, 5, 4 puis 3 côtés, et retour :
+   plus de formes et davantage de côtés que l'ancien carré. */
 @keyframes mc-loader-morph {
-  0%   { border-radius: 50%; transform: rotate(0deg) scale(1); }
-  12.5% { border-radius: 50% 50% 50% 22%; transform: rotate(45deg) scale(1); }
-  25%  { border-radius: 50% 18% 50% 18%; transform: rotate(90deg) scale(1); }
-  37.5% { border-radius: 18% 50% 18% 50%; transform: rotate(135deg) scale(1); }
-  50%  { border-radius: 16%; transform: rotate(180deg) scale(0.96); }
-  62.5% { border-radius: 50% 16% 50% 50%; transform: rotate(225deg) scale(1); }
-  75%  { border-radius: 50% 50% 16% 50%; transform: rotate(270deg) scale(1); }
-  87.5% { border-radius: 50% 50% 50% 50%; transform: rotate(315deg) scale(1); }
-  100% { border-radius: 50%; transform: rotate(360deg) scale(1); }
+  0% { clip-path: polygon(50.00% 4.00%, 61.50% 7.08%, 73.00% 10.16%, 81.42% 18.58%, 89.84% 27.00%, 92.92% 38.50%, 96.00% 50.00%, 92.92% 61.50%, 89.84% 73.00%, 81.42% 81.42%, 73.00% 89.84%, 61.50% 92.92%, 50.00% 96.00%, 38.50% 92.92%, 27.00% 89.84%, 18.58% 81.42%, 10.16% 73.00%, 7.08% 61.50%, 4.00% 50.00%, 7.08% 38.50%, 10.16% 27.00%, 18.58% 18.58%, 27.00% 10.16%, 38.50% 7.08%); transform: rotate(0deg); }
+  7.692% { clip-path: polygon(50.00% 4.00%, 61.27% 7.66%, 72.53% 11.32%, 81.22% 18.54%, 88.18% 28.12%, 93.75% 38.15%, 93.75% 50.00%, 93.75% 61.85%, 88.18% 71.88%, 81.22% 81.46%, 72.53% 88.68%, 61.27% 92.34%, 50.00% 96.00%, 38.73% 92.34%, 27.47% 88.68%, 18.78% 81.46%, 11.82% 71.88%, 6.25% 61.85%, 6.25% 50.00%, 6.25% 38.15%, 11.82% 28.12%, 18.78% 18.54%, 27.47% 11.32%, 38.73% 7.66%); transform: rotate(28deg); }
+  15.385% { clip-path: polygon(50.00% 4.00%, 60.84% 8.49%, 71.68% 12.98%, 82.53% 17.47%, 87.02% 28.32%, 91.51% 39.16%, 96.00% 50.00%, 91.51% 60.84%, 87.02% 71.68%, 82.53% 82.53%, 71.68% 87.02%, 60.84% 91.51%, 50.00% 96.00%, 39.16% 91.51%, 28.32% 87.02%, 17.47% 82.53%, 12.98% 71.68%, 8.49% 60.84%, 4.00% 50.00%, 8.49% 39.16%, 12.98% 28.32%, 17.47% 17.47%, 28.32% 12.98%, 39.16% 8.49%); transform: rotate(55deg); }
+  23.077% { clip-path: polygon(50.00% 4.00%, 60.49% 9.05%, 70.98% 14.10%, 81.47% 19.15%, 87.44% 27.81%, 90.04% 39.16%, 92.63% 50.51%, 93.81% 61.54%, 86.55% 70.64%, 79.29% 79.74%, 72.03% 88.84%, 61.64% 91.44%, 50.00% 91.44%, 38.36% 91.44%, 27.97% 88.84%, 20.71% 79.74%, 13.45% 70.64%, 6.19% 61.54%, 7.37% 50.51%, 9.96% 39.16%, 12.56% 27.81%, 18.53% 19.15%, 29.02% 14.10%, 39.51% 9.05%); transform: rotate(83deg); }
+  30.769% { clip-path: polygon(50.00% 4.00%, 59.96% 9.75%, 69.92% 15.50%, 79.88% 21.25%, 89.84% 27.00%, 89.84% 38.50%, 89.84% 50.00%, 89.84% 61.50%, 89.84% 73.00%, 79.88% 78.75%, 69.92% 84.50%, 59.96% 90.25%, 50.00% 96.00%, 40.04% 90.25%, 30.08% 84.50%, 20.12% 78.75%, 10.16% 73.00%, 10.16% 61.50%, 10.16% 50.00%, 10.16% 38.50%, 10.16% 27.00%, 20.12% 21.25%, 30.08% 15.50%, 40.04% 9.75%); transform: rotate(111deg); }
+  38.462% { clip-path: polygon(50.00% 4.00%, 59.11% 10.62%, 68.23% 17.24%, 77.34% 23.87%, 86.46% 30.49%, 93.05% 37.93%, 89.57% 48.64%, 86.09% 59.36%, 82.61% 70.07%, 79.13% 80.79%, 72.53% 87.21%, 61.27% 87.21%, 50.00% 87.21%, 38.73% 87.21%, 27.47% 87.21%, 20.87% 80.79%, 17.39% 70.07%, 13.91% 59.36%, 10.43% 48.64%, 6.95% 37.93%, 13.54% 30.49%, 22.66% 23.87%, 31.77% 17.24%, 40.89% 10.62%); transform: rotate(138deg); }
+  46.154% { clip-path: polygon(50.00% 4.00%, 57.67% 11.67%, 65.33% 19.33%, 73.00% 27.00%, 80.67% 34.67%, 88.33% 42.33%, 96.00% 50.00%, 88.33% 57.67%, 80.67% 65.33%, 73.00% 73.00%, 65.33% 80.67%, 57.67% 88.33%, 50.00% 96.00%, 42.33% 88.33%, 34.67% 80.67%, 27.00% 73.00%, 19.33% 65.33%, 11.67% 57.67%, 4.00% 50.00%, 11.67% 42.33%, 19.33% 34.67%, 27.00% 27.00%, 34.67% 19.33%, 42.33% 11.67%); transform: rotate(166deg); }
+  53.846% { clip-path: polygon(50.00% 4.00%, 54.98% 12.63%, 59.96% 21.25%, 64.94% 29.87%, 69.92% 38.50%, 74.90% 47.12%, 79.88% 55.75%, 84.86% 64.38%, 89.84% 73.00%, 79.88% 73.00%, 69.92% 73.00%, 59.96% 73.00%, 50.00% 73.00%, 40.04% 73.00%, 30.08% 73.00%, 20.12% 73.00%, 10.16% 73.00%, 15.14% 64.38%, 20.12% 55.75%, 25.10% 47.13%, 30.08% 38.50%, 35.06% 29.88%, 40.04% 21.25%, 45.02% 12.63%); transform: rotate(194deg); }
+  61.538% { clip-path: polygon(50.00% 4.00%, 57.67% 11.67%, 65.33% 19.33%, 73.00% 27.00%, 80.67% 34.67%, 88.33% 42.33%, 96.00% 50.00%, 88.33% 57.67%, 80.67% 65.33%, 73.00% 73.00%, 65.33% 80.67%, 57.67% 88.33%, 50.00% 96.00%, 42.33% 88.33%, 34.67% 80.67%, 27.00% 73.00%, 19.33% 65.33%, 11.67% 57.67%, 4.00% 50.00%, 11.67% 42.33%, 19.33% 34.67%, 27.00% 27.00%, 34.67% 19.33%, 42.33% 11.67%); transform: rotate(222deg); }
+  69.231% { clip-path: polygon(50.00% 4.00%, 59.11% 10.62%, 68.23% 17.24%, 77.34% 23.87%, 86.46% 30.49%, 93.05% 37.93%, 89.57% 48.64%, 86.09% 59.36%, 82.61% 70.07%, 79.13% 80.79%, 72.53% 87.21%, 61.27% 87.21%, 50.00% 87.21%, 38.73% 87.21%, 27.47% 87.21%, 20.87% 80.79%, 17.39% 70.07%, 13.91% 59.36%, 10.43% 48.64%, 6.95% 37.93%, 13.54% 30.49%, 22.66% 23.87%, 31.77% 17.24%, 40.89% 10.62%); transform: rotate(249deg); }
+  76.923% { clip-path: polygon(50.00% 4.00%, 59.96% 9.75%, 69.92% 15.50%, 79.88% 21.25%, 89.84% 27.00%, 89.84% 38.50%, 89.84% 50.00%, 89.84% 61.50%, 89.84% 73.00%, 79.88% 78.75%, 69.92% 84.50%, 59.96% 90.25%, 50.00% 96.00%, 40.04% 90.25%, 30.08% 84.50%, 20.12% 78.75%, 10.16% 73.00%, 10.16% 61.50%, 10.16% 50.00%, 10.16% 38.50%, 10.16% 27.00%, 20.12% 21.25%, 30.08% 15.50%, 40.04% 9.75%); transform: rotate(277deg); }
+  84.615% { clip-path: polygon(50.00% 4.00%, 60.84% 8.49%, 71.68% 12.98%, 82.53% 17.47%, 87.02% 28.32%, 91.51% 39.16%, 96.00% 50.00%, 91.51% 60.84%, 87.02% 71.68%, 82.53% 82.53%, 71.68% 87.02%, 60.84% 91.51%, 50.00% 96.00%, 39.16% 91.51%, 28.32% 87.02%, 17.47% 82.53%, 12.98% 71.68%, 8.49% 60.84%, 4.00% 50.00%, 8.49% 39.16%, 12.98% 28.32%, 17.47% 17.47%, 28.32% 12.98%, 39.16% 8.49%); transform: rotate(305deg); }
+  92.308% { clip-path: polygon(50.00% 4.00%, 61.27% 7.66%, 72.53% 11.32%, 81.22% 18.54%, 88.18% 28.12%, 93.75% 38.15%, 93.75% 50.00%, 93.75% 61.85%, 88.18% 71.88%, 81.22% 81.46%, 72.53% 88.68%, 61.27% 92.34%, 50.00% 96.00%, 38.73% 92.34%, 27.47% 88.68%, 18.78% 81.46%, 11.82% 71.88%, 6.25% 61.85%, 6.25% 50.00%, 6.25% 38.15%, 11.82% 28.12%, 18.78% 18.54%, 27.47% 11.32%, 38.73% 7.66%); transform: rotate(332deg); }
+  100% { clip-path: polygon(50.00% 4.00%, 61.50% 7.08%, 73.00% 10.16%, 81.42% 18.58%, 89.84% 27.00%, 92.92% 38.50%, 96.00% 50.00%, 92.92% 61.50%, 89.84% 73.00%, 81.42% 81.42%, 73.00% 89.84%, 61.50% 92.92%, 50.00% 96.00%, 38.50% 92.92%, 27.00% 89.84%, 18.58% 81.42%, 10.16% 73.00%, 7.08% 61.50%, 4.00% 50.00%, 7.08% 38.50%, 10.16% 27.00%, 18.58% 18.58%, 27.00% 10.16%, 38.50% 7.08%); transform: rotate(360deg); }
 }
 
 /* ── 2. Boutons et contrôles communs ─────────────────────────────────────── */
@@ -226,28 +234,30 @@ html:not(.theme-material) .site-header .main-nav {
   margin-right: auto;
 }
 
+/* Hamburger intégré dans la barre : pas de cadre ni de fond séparé. */
 .menu-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
   padding: 0;
-  margin-left: auto;
+  margin-left: 0;
   flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--border-strong);
-  border-radius: 11px;
-  color: var(--text);
+  background: transparent;
+  border: none;
+  border-radius: 9px;
+  color: var(--text-muted);
   cursor: pointer;
-  transition: background 0.18s, border-color 0.18s;
+  transition: background 0.18s, color 0.18s;
   position: relative;
   z-index: 1102;
 }
-.menu-toggle:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.25);
+.menu-toggle:hover,
+.menu-toggle[aria-expanded='true'] {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
 }
 .menu-toggle-box {
   display: flex;
@@ -1463,7 +1473,7 @@ html:not(.theme-material) .search-submit-btn:hover { background: var(--primary-b
   font-size: 0.9rem;
 }
 .filters-toggle {
-  display: none;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
@@ -1494,32 +1504,72 @@ html:not(.theme-material) .filters-count { background: var(--primary-bg); color:
   font-size: 0.86rem;
 }
 
+.servers-toolbar { position: relative; }
+
+/* Menu des filtres : panneau flottant sur desktop, feuille montante sur mobile.
+   Tous les filtres (dont la langue des descriptions) restent dans ce menu. */
 .filters-panel {
-  display: flex;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 0.6rem;
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 1250;
+  display: block;
+  width: min(520px, 100%);
+  padding: 1rem;
+  background: var(--bg-card, #11161c);
+  border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.12));
+  border-radius: 16px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
 }
-.filters-panel-head,
-.filters-panel-foot { display: none; }
-.filters-grid {
+.servers-toolbar.filters-open .filters-panel {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
+}
+.filters-panel-head {
   display: flex;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.7rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.filters-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.12));
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text, #eef2f6);
+  cursor: pointer;
+}
+.filters-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
   min-width: 0;
 }
 .filter-field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  flex: 1 1 140px;
+  display: block;
   min-width: 0;
 }
 .filter-label {
-  display: none;
-  font-size: 0.82rem;
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.78rem;
   font-weight: 600;
   color: var(--text-muted, #9aa6b5);
 }
@@ -1528,10 +1578,25 @@ html:not(.theme-material) .filters-count { background: var(--primary-bg); color:
   min-width: 0;
   min-height: 44px;
   padding: 0 0.7rem;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
 }
+.filters-panel-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+.filters-panel-foot .btn { min-height: 42px; padding: 0.5rem 0.9rem; }
 
-.filters-backdrop { display: none; }
+.filters-backdrop {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 1240;
+  padding: 0;
+  border: none;
+  background: rgba(0, 0, 0, 0.3);
+}
 .active-filters {
   display: flex;
   flex-wrap: wrap;
@@ -1587,11 +1652,14 @@ html:not(.theme-material) .filters-count { background: var(--primary-bg); color:
 
   .filters-panel {
     position: fixed;
+    top: auto;
     left: 0;
     right: 0;
     bottom: 0;
     z-index: 1300;
     display: block;
+    width: auto;
+    opacity: 1;
     max-height: 86dvh;
     overflow-y: auto;
     padding: 0.9rem 1rem calc(0.9rem + env(safe-area-inset-bottom));
@@ -1665,6 +1733,10 @@ html:not(.theme-material) .filters-count { background: var(--primary-bg); color:
   .filters-panel-foot .btn { width: 100%; min-height: 48px; padding: 0.5rem 0.7rem; }
   body.filters-sheet-open { overflow: hidden; }
 }
+
+/* Sans animation sur cette page : un transform animé créerait un bloc
+   conteneur et casserait le positionnement fixe de la feuille de filtres. */
+#page-serveurs.active { animation: none; }
 
 /* Cartes serveurs */
 html:not(.theme-material) .server-card {
@@ -2052,113 +2124,126 @@ html:not(.theme-material) .stats-card-head h2 {
 }
 
 /* ── 8. Page « Le jeu » : sections Télécharger / Réseau ─────────────────── */
-.game-section { margin-bottom: 2rem; }
+/* La page est resserrée pour que le début de la section Réseau soit visible
+   sans défiler, notamment sur téléphone. */
+#page-le-jeu > .page-header {
+  margin-bottom: 0.85rem;
+}
+#page-le-jeu > .page-header h1 {
+  margin-bottom: 0.15rem;
+}
+#page-le-jeu > .page-header p {
+  margin-bottom: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.game-section { margin-bottom: 1rem; }
 .game-section + .game-section {
   border-top: 1px solid var(--border, rgba(255, 255, 255, 0.06));
-  padding-top: 1.85rem;
+  padding-top: 0.95rem;
 }
 .game-section-title {
-  margin: 0 0 0.35rem;
-  font-size: 1.35rem;
+  margin: 0 0 0.2rem;
+  font-size: 1.22rem;
   line-height: 1.25;
 }
 .game-section-sub {
-  margin: 0 0 1rem;
+  margin: 0 0 0.65rem;
   color: var(--text-muted, #9aa6b5);
-  font-size: 0.95rem;
-  line-height: 1.55;
+  font-size: 0.9rem;
+  line-height: 1.45;
 }
 .section-eyebrow {
-  margin: 0 0 0.25rem;
+  margin: 0 0 0.15rem;
   color: var(--green, #22c55e);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
 }
-.game-section .page-header-secondary { margin-bottom: 1rem; }
-.game-section .page-header-secondary h2 { font-size: 1.5rem; margin-bottom: 0.3rem; }
-.game-section .page-header-secondary p { font-size: 0.94rem; color: var(--text-muted, #9aa6b5); line-height: 1.55; margin: 0; }
+.game-section .page-header-secondary { margin-bottom: 0.65rem; }
+.game-section .page-header-secondary h2 { font-size: 1.3rem; margin-bottom: 0.15rem; }
+.game-section .page-header-secondary p { font-size: 0.9rem; color: var(--text-muted, #9aa6b5); line-height: 1.45; margin: 0; }
 .game-section .download-grid {
   display: block;
   max-width: 720px;
 }
 html:not(.theme-material) .download-card {
-  padding: 1.25rem;
-  gap: 0.65rem;
+  padding: 0.9rem 1rem;
+  gap: 0.45rem;
   border-radius: 14px;
 }
 .download-card-head {
   display: flex;
-  align-items: flex-start;
-  gap: 0.9rem;
+  align-items: center;
+  gap: 0.75rem;
   width: 100%;
-  margin-bottom: 0.2rem;
+  margin-bottom: 0.1rem;
 }
 .download-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
-  min-width: 48px;
-  border-radius: 12px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 10px;
   background: rgba(34, 197, 94, 0.13);
   color: var(--green, #22c55e);
   font-size: 0;
   flex-shrink: 0;
 }
-.download-icon .icon { width: 24px; height: 24px; }
+.download-icon .icon { width: 21px; height: 21px; }
 .download-card-title {
-  margin: 0 0 0.2rem;
-  font-size: 1.2rem;
+  margin: 0 0 0.1rem;
+  font-size: 1.08rem;
   line-height: 1.25;
 }
 html:not(.theme-material) .download-card p {
   margin: 0;
-  font-size: 0.94rem;
-  line-height: 1.55;
+  font-size: 0.88rem;
+  line-height: 1.45;
   color: var(--text-muted);
 }
 .download-version-label {
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 600;
   color: var(--text-muted, #9aa6b5);
-  margin-top: 0.25rem;
+  margin-top: 0.1rem;
 }
-.download-version-select { width: 100%; min-height: 46px; font-size: 0.95rem; }
-.download-btn { width: 100%; min-height: 48px; margin-top: 0.55rem; font-size: 0.93rem; }
+.download-version-select { width: 100%; min-height: 42px; font-size: 0.92rem; }
+.download-btn { width: 100%; min-height: 44px; margin-top: 0.35rem; font-size: 0.9rem; }
 
 .network-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 1.1rem;
-  margin-bottom: 0.9rem;
+  gap: 0.85rem;
+  padding: 0.8rem 0.9rem;
+  margin-bottom: 0.65rem;
   background: var(--bg-card, #11161c);
   border: 1px solid var(--border, rgba(255, 255, 255, 0.06));
   border-radius: 14px;
 }
 .network-copy { min-width: 0; }
 .network-copy h3 {
-  margin: 0 0 0.15rem;
-  font-size: 1.05rem;
+  margin: 0 0 0.1rem;
+  font-size: 1rem;
   line-height: 1.3;
 }
 .network-copy p {
   margin: 0;
   color: var(--text-muted, #9aa6b5);
-  font-size: 0.9rem;
-  line-height: 1.5;
+  font-size: 0.86rem;
+  line-height: 1.42;
 }
 .lag-test-open-btn {
-  min-height: 48px;
-  padding: 0.6rem 1.1rem;
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
   flex-shrink: 0;
   white-space: nowrap;
   gap: 0.4rem;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
 }
 html:not(.theme-material) .datacenters-grid.datacenters-compact {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2465,12 +2550,17 @@ html:not(.theme-material) .auth-hero-title { letter-spacing: 0.01em; }
 
 /* ── 11. Thème Material : le nouveau squelette suit ses surfaces ─────────── */
 html.theme-material .menu-toggle {
-  width: 48px;
-  height: 48px;
-  min-width: 48px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
   border: none;
-  border-radius: 16px;
-  background: var(--md-sys-color-surface-container-high, var(--bg-card));
+  border-radius: 22px;
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant, var(--text-muted));
+}
+html.theme-material .menu-toggle:hover,
+html.theme-material .menu-toggle[aria-expanded='true'] {
+  background: var(--md-sys-color-surface-container-highest, rgba(255, 255, 255, 0.08));
   color: var(--md-sys-color-on-surface, var(--text));
 }
 html.theme-material .menu-scrim { background: rgba(0, 0, 0, 0.45); }

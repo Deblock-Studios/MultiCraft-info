@@ -2507,10 +2507,6 @@
     if (!post) return false;
     const media = (Array.isArray(post.images) ? post.images.length : 0) + (Array.isArray(post.videos) ? post.videos.length : 0);
     if (updatesFilter === 'media' && media === 0) return false;
-    if (updatesFilter === 'recent') {
-      const time = post.date ? new Date(post.date).getTime() : 0;
-      if (!time || time < Date.now() - 92 * 24 * 60 * 60 * 1000) return false;
-    }
     if (updatesQuery) {
       const hay = (post.title + ' ' + post.folder + ' ' + (post.date || '') + ' ' + updatePostPlainText(post)).toLowerCase();
       if (hay.indexOf(updatesQuery.toLowerCase()) === -1) return false;
@@ -2607,7 +2603,6 @@
       }).join('') + '</div>';
     }
     const open = updatesOpenFolder === post.folder;
-    const mediaCount = images.length + videos.length;
     const plain = updatePostPlainText(post);
     const excerpt = plain.length > 190 ? plain.slice(0, 190).replace(/\s+\S*$/, '') + '…' : plain;
     const icon = window.mcIcon || function () { return ''; };
@@ -2620,10 +2615,10 @@
       '<h2 class="update-title">' + escapeHtml(post.title) + '</h2></div>' +
       (excerpt ? '<p class="update-excerpt">' + escapeHtml(excerpt) + '</p>' : '') +
       '</div>' +
-      '<div class="update-full"' + (open ? '' : ' hidden') + '><div class="update-body">' + renderMarkdown(post.body) + '</div>' + imagesHtml + updateChatBarHtml(post.folder) + '</div>' +
+      imagesHtml +
+      '<div class="update-full"' + (open ? '' : ' hidden') + '><div class="update-body">' + renderMarkdown(post.body) + '</div>' + updateChatBarHtml(post.folder) + '</div>' +
       '<div class="update-summary-foot">' +
       '<button type="button" class="btn btn-primary update-read-more" data-update-toggle="' + escapeHtml(post.folder) + '" aria-expanded="' + (open ? 'true' : 'false') + '"><span class="update-read-more-label">' + escapeHtml(readLabel) + '</span>' + icon('chevron') + '</button>' +
-      (mediaCount ? '<span class="update-media-count">' + escapeHtml(window.i18n.t('updates.mediaCount', { count: mediaCount })) + '</span>' : '') +
       '</div></article>';
   }
 

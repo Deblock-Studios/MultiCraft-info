@@ -910,8 +910,22 @@
     "author": "",
     "sourceLang": "fr",
     "availableLangs": [
+      "ar",
+      "bn",
+      "de",
       "en",
-      "fr"
+      "es",
+      "fr",
+      "hi",
+      "id",
+      "ja",
+      "ko",
+      "nl",
+      "pt",
+      "ru",
+      "tr",
+      "uk",
+      "zh"
     ],
     "images": "[1.jpg]"
   },

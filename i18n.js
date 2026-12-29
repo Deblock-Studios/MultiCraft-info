@@ -337,29 +337,35 @@
     setHeaderOverflow(container, false);
 
     const current = currentLanguage();
+    // Dans le menu latéral, la liste des langues est toujours déployée : pas
+    // de bouton drapeau ni de panneau flottant. Ailleurs (legal.html…), on
+    // garde le bouton + menu déroulant habituel.
+    const inline = container.classList.contains('lang-switcher-inline');
 
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.id = 'lang-toggle';
-    toggle.className = 'lang-toggle';
-    toggle.setAttribute('aria-haspopup', 'listbox');
-    toggle.setAttribute('aria-expanded', 'false');
-    toggle.setAttribute('aria-label', 'Language / Langue');
-    toggle.innerHTML =
-      '<span class="lang-flag"></span>' +
-      '<span class="lang-code"></span>' +
-      '<svg class="lang-caret" width="10" height="7" viewBox="0 0 10 7" aria-hidden="true">' +
-      '<path d="M1 1.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    toggle.querySelector('.lang-flag').appendChild(buildFlag(current));
-    toggle.querySelector('.lang-code').textContent = current.code.toUpperCase();
-    toggle.addEventListener('click', function (event) {
-      event.stopPropagation();
-      setMenuOpen(!container.classList.contains('open'));
-    });
-    container.appendChild(toggle);
+    if (!inline) {
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.id = 'lang-toggle';
+      toggle.className = 'lang-toggle';
+      toggle.setAttribute('aria-haspopup', 'listbox');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', 'Language / Langue');
+      toggle.innerHTML =
+        '<span class="lang-flag"></span>' +
+        '<span class="lang-code"></span>' +
+        '<svg class="lang-caret" width="10" height="7" viewBox="0 0 10 7" aria-hidden="true">' +
+        '<path d="M1 1.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      toggle.querySelector('.lang-flag').appendChild(buildFlag(current));
+      toggle.querySelector('.lang-code').textContent = current.code.toUpperCase();
+      toggle.addEventListener('click', function (event) {
+        event.stopPropagation();
+        setMenuOpen(!container.classList.contains('open'));
+      });
+      container.appendChild(toggle);
+    }
 
     const menu = document.createElement('ul');
-    menu.className = 'lang-menu';
+    menu.className = 'lang-menu' + (inline ? ' lang-menu-inline' : '');
     menu.id = 'lang-menu';
     menu.setAttribute('role', 'listbox');
     LANGUAGES.forEach(function (lang) {

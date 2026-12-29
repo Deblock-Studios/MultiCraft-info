@@ -1232,8 +1232,13 @@
     });
     if (mainNav) mainNav.classList.remove('open');
     if (navToggle) { navToggle.classList.remove('open'); navToggle.setAttribute('aria-expanded', 'false'); }
+    if (window.AppMenu) window.AppMenu.close();
     if (pageId === 'mises-a-jour' && !updatesLoaded) loadUpdates();
-    else if (pageId === 'mises-a-jour') focusUpdatePost(requestedUpdateFolder());
+    else if (pageId === 'mises-a-jour') {
+      const targetFolder = requestedUpdateFolder();
+      if (updatesLoaded) setUpdateOpen(targetFolder, false);
+      focusUpdatePost(targetFolder);
+    }
     if (pageId === 'le-jeu' && !datacentersLoaded) renderDatacenters();
     if (pageId === 'serveurs' && !serversLoaded) loadServers();
     if (pageId === 'stats' && !statsLoaded) loadStats();
@@ -1429,6 +1434,12 @@
   let updatesAllPosts = [];
   let updatesDisplayed = 0;
   let updatesSentinel = null;
+  // Fiche ouverte dans le flux (une seule à la fois) et filtres de recherche.
+  let updatesOpenFolder = '';
+  let updatesQuery = '';
+  let updatesFilter = 'all';
+  let updatesFilterLoading = false;
+  let updatesFilterToken = 0;
   let updatesObserver = null;
   let updatesScrollHandler = null;
   // Chargement des articles à la demande : un lot à la fois. Le jeton invalide
@@ -1697,6 +1708,7 @@
     const token = ++updatesLoadToken;
     updatesRendering = false;
     resetUpdateChats();
+    updatesOpenFolder = requestedUpdateFolder();
     // Sur un téléphone lent, le manifeste et l'index mettent plusieurs secondes :
     // la zone des mises à jour ne doit pas rester vide pendant ce temps.
     if (updatesContainer && !updatesContainer.querySelector('.update-post')) {
@@ -1760,10 +1772,11 @@
       }
       updatesLoaded = true;
       focusUpdatePost(requestedUpdateFolder());
+      if (updatePostHasFilter()) runUpdatesFilter();
     } catch (err) {
       console.error(err);
       if (token !== updatesLoadToken) return;
-      updatesContainer.innerHTML = '<div class="error-state"><p>' + window.i18n.t('updates.error') + '</p></div>';
+      updatesContainer.innerHTML = '<div class="error-state error-state-block"><p>' + window.i18n.t('updates.error') + '</p><p class="error-actions"><button type="button" class="btn btn-primary" data-updates-retry>' + window.i18n.t('updates.retry') + '</button></p></div>';
     }
   }
 
@@ -1772,8 +1785,9 @@
     if (updatesDisplayed >= updatesAllPosts.length) return;
     const token = updatesLoadToken;
     updatesRendering = true;
-    // Le sentinel reste affiché pendant le chargement : la liste ne doit pas
-    // s'arrêter sur le pied de page le temps des requêtes.
+    // Le bouton « Charger plus » reste visible pendant le chargement.
+    const moreBtn = updatesSentinel ? updatesSentinel.querySelector('[data-updates-more]') : null;
+    if (moreBtn) { moreBtn.disabled = true; moreBtn.textContent = window.i18n.t('updates.loadingMore'); }
     try {
       const slice = updatesAllPosts.slice(updatesDisplayed, updatesDisplayed + UPDATES_PER_BATCH);
       let results = await Promise.all(slice.map(loadUpdatePostBody));
@@ -1819,6 +1833,7 @@
       paintUpdateChatCounts();
       if (updatesDisplayed < updatesAllPosts.length) rearmUpdatesSentinel();
       else removeUpdatesSentinel();
+      applyUpdatesFilter(false);
     } catch (err) {
       console.error('Erreur de rendu des mises à jour', err);
       // Sans ce réarmement, une erreur laisserait la liste arrêtée pour de bon.
@@ -1828,15 +1843,11 @@
     }
   }
 
-  /* Le sentinel ne bouge pas, donc IntersectionObserver ne le rappelle pas
-     quand du contenu s'ajoute au-dessus de lui. On le réobserve : il signale
-     aussitôt s'il est encore dans la zone visible, ce qui enchaîne le lot
-     suivant sans faire disparaître l'indicateur. */
+  /* Le chargement se fait désormais par un bouton explicite « Charger plus » :
+     plus de chargement automatique au défilement, la page reste sous contrôle. */
   function rearmUpdatesSentinel() {
+    removeUpdatesSentinel();
     ensureUpdatesSentinel();
-    if (!updatesSentinel || !updatesObserver) return;
-    updatesObserver.unobserve(updatesSentinel);
-    updatesObserver.observe(updatesSentinel);
   }
 
   /* Un GIF converti doit tourner dès qu'il entre à l'écran. L'attribut autoplay
@@ -1869,33 +1880,15 @@
 
   function ensureUpdatesSentinel() {
     if (!updatesContainer || updatesSentinel) return;
+    if (updatesDisplayed >= updatesAllPosts.length) return;
     updatesSentinel = document.createElement('div');
-    updatesSentinel.className = 'updates-sentinel';
-    updatesSentinel.setAttribute('aria-hidden', 'true');
-    updatesSentinel.innerHTML = '<div class="loading-state"><md-circular-progress indeterminate aria-hidden="true"></md-circular-progress><p>' + window.i18n.t('updates.loading') + '</p></div>';
+    updatesSentinel.className = 'updates-sentinel updates-load-more-wrap';
+    updatesSentinel.innerHTML = '<button type="button" class="btn btn-secondary updates-load-more" data-updates-more>' + escapeHtml(window.i18n.t('updates.loadMore')) + '</button>' +
+      '<p class="updates-load-more-count">' + escapeHtml(window.i18n.t('updates.loadedCount', { shown: updatesDisplayed, total: updatesAllPosts.length })) + '</p>';
     updatesContainer.appendChild(updatesSentinel);
-
-    if ('IntersectionObserver' in window) {
-      if (!updatesObserver) {
-        updatesObserver = new IntersectionObserver(function (entries) {
-          for (let i = 0; i < entries.length; i++) {
-            if (entries[i].isIntersecting) { renderUpdatesBatch(); break; }
-          }
-        }, { rootMargin: '800px 0px' });
-      }
-      updatesObserver.observe(updatesSentinel);
-    } else if (!updatesScrollHandler) {
-      updatesScrollHandler = function () {
-        if (!updatesSentinel) return;
-        const rect = updatesSentinel.getBoundingClientRect();
-        if (rect.top < window.innerHeight + 800) renderUpdatesBatch();
-      };
-      window.addEventListener('scroll', updatesScrollHandler, { passive: true });
-    }
   }
 
   function removeUpdatesSentinel() {
-    if (updatesObserver && updatesSentinel) updatesObserver.unobserve(updatesSentinel);
     if (updatesSentinel) { updatesSentinel.remove(); updatesSentinel = null; }
   }
 
@@ -1968,6 +1961,7 @@
       if (articles[i].dataset.folder === folder) { post = articles[i]; break; }
     }
     if (!post) return;
+    setUpdateOpen(folder, false);
     const token = ++updatesFocusToken;
     post.classList.add('update-post--target');
     const stop = function () { updatesFocusToken++; };
@@ -1989,12 +1983,13 @@
     const url = updateShareUrl(folder);
     const done = function () {
       if (!btn) return;
+      const label = btn.querySelector('.update-share-label') || btn;
       const original = window.i18n.t('updates.share');
-      btn.textContent = window.i18n.t('updates.shareCopied');
+      label.textContent = window.i18n.t('updates.shareCopied');
       btn.classList.add('is-copied');
       if (btn._shareTimer) clearTimeout(btn._shareTimer);
       btn._shareTimer = setTimeout(function () {
-        btn.textContent = original;
+        label.textContent = original;
         btn.classList.remove('is-copied');
       }, 2200);
     };
@@ -2011,9 +2006,57 @@
     if (!updatesContainer || updatesShareBound) return;
     updatesShareBound = true;
     updatesContainer.addEventListener('click', function (e) {
-      const btn = e.target.closest ? e.target.closest('.update-share') : null;
-      if (!btn) return;
-      shareUpdate(btn.dataset.folder, btn);
+      if (!e.target.closest) return;
+      const btn = e.target.closest('.update-share');
+      if (btn) { shareUpdate(btn.dataset.folder, btn); return; }
+      const toggle = e.target.closest('[data-update-toggle]');
+      if (toggle) {
+        const folder = toggle.getAttribute('data-update-toggle');
+        setUpdateOpen(updatesOpenFolder === folder ? '' : folder, true);
+        return;
+      }
+      const more = e.target.closest('[data-updates-more]');
+      if (more) { renderUpdatesBatch(); return; }
+      const retry = e.target.closest('[data-updates-retry]');
+      if (retry) {
+        updatesLoaded = false;
+        updatesContainer.innerHTML = '<div class="loading-state"><md-circular-progress indeterminate aria-hidden="true"></md-circular-progress><p>' + escapeHtml(window.i18n.t('updates.loading')) + '</p></div>';
+        loadUpdates();
+      }
+    });
+
+    const searchInput = document.getElementById('updates-search');
+    const clearBtn = document.getElementById('updates-search-clear');
+    const info = document.getElementById('updates-filter-info');
+    let searchTimer = null;
+    if (searchInput) {
+      searchInput.addEventListener('input', function () {
+        updatesQuery = searchInput.value.trim();
+        if (info) info.hidden = true;
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(runUpdatesFilter, 220);
+      });
+    }
+    if (clearBtn) {
+      clearBtn.addEventListener('click', function () {
+        if (!searchInput) return;
+        searchInput.value = '';
+        updatesQuery = '';
+        searchInput.focus();
+        runUpdatesFilter();
+      });
+    }
+    const chips = document.querySelectorAll('[data-updates-filter]');
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        updatesFilter = chip.getAttribute('data-updates-filter') || 'all';
+        chips.forEach(function (other) {
+          const on = other === chip;
+          other.classList.toggle('active', on);
+          other.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        runUpdatesFilter();
+      });
     });
   }
 
@@ -2444,6 +2487,107 @@
     return VIDEO_EXTENSIONS.indexOf(ext) !== -1;
   }
 
+  /* Texte brut d'un billet (sans balisage Markdown) : sert à l'extrait replié
+     et à la recherche plein texte. */
+  function updatePostPlainText(post) {
+    return String(post && post.body || '')
+      .replace(/```[\s\S]*?```/g, ' ')
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+      .replace(/[#>*_`~]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function updatePostHasFilter() {
+    return updatesFilter !== 'all' || updatesQuery.length > 0;
+  }
+
+  function updatePostMatches(post) {
+    if (!post) return false;
+    const media = (Array.isArray(post.images) ? post.images.length : 0) + (Array.isArray(post.videos) ? post.videos.length : 0);
+    if (updatesFilter === 'media' && media === 0) return false;
+    if (updatesFilter === 'recent') {
+      const time = post.date ? new Date(post.date).getTime() : 0;
+      if (!time || time < Date.now() - 92 * 24 * 60 * 60 * 1000) return false;
+    }
+    if (updatesQuery) {
+      const hay = (post.title + ' ' + post.folder + ' ' + (post.date || '') + ' ' + updatePostPlainText(post)).toLowerCase();
+      if (hay.indexOf(updatesQuery.toLowerCase()) === -1) return false;
+    }
+    return true;
+  }
+
+  /* Affiche ou masque les fiches selon la recherche et la puce active. */
+  function applyUpdatesFilter() {
+    if (!updatesContainer) return;
+    const active = updatePostHasFilter();
+    const posts = updatesContainer.querySelectorAll('.update-post');
+    let shown = 0;
+    posts.forEach(function (post) {
+      const data = updatesAllPosts.filter(function (item) { return item.folder === post.dataset.folder; })[0];
+      const ok = !active || updatePostMatches(data);
+      post.hidden = !ok;
+      if (ok) shown++;
+    });
+    const info = document.getElementById('updates-filter-info');
+    if (!info) return;
+    if (!active) { info.hidden = true; info.textContent = ''; return; }
+    info.hidden = false;
+    info.textContent = shown
+      ? window.i18n.t('updates.filterInfo', { shown: shown, total: updatesAllPosts.length })
+      : window.i18n.t('updates.filterEmpty');
+  }
+
+  /* Quand un filtre est actif, on charge les lots restants pour chercher dans
+     tout le manifeste (le clic est explicite, donc ce coût est accepté). */
+  async function loadAllUpdatesForFilter(token) {
+    if (!updatesAllPosts.length || updatesFilterLoading) return;
+    updatesFilterLoading = true;
+    try {
+      while (token === updatesFilterToken && updatesDisplayed < updatesAllPosts.length) {
+        const before = updatesDisplayed;
+        await renderUpdatesBatch();
+        if (updatesDisplayed === before) break;
+      }
+    } finally {
+      updatesFilterLoading = false;
+    }
+    if (token === updatesFilterToken) applyUpdatesFilter();
+  }
+
+  function runUpdatesFilter() {
+    const token = ++updatesFilterToken;
+    if (!updatePostHasFilter()) { applyUpdatesFilter(); return; }
+    if (!updatesAllPosts.length) return;
+    loadAllUpdatesForFilter(token);
+  }
+
+  /* Ouvre une fiche et replie les autres. Le bouton becomes « Replier » et
+     l'URL garde ?update=<dossier> pour partager ou recharger la fiche ouverte. */
+  function setUpdateOpen(folder, push) {
+    folder = folder || '';
+    updatesOpenFolder = folder;
+    if (!updatesContainer) return;
+    updatesContainer.querySelectorAll('.update-post').forEach(function (post) {
+      const open = post.dataset.folder === folder;
+      post.classList.toggle('is-open', open);
+      const full = post.querySelector('.update-full');
+      if (full) full.hidden = !open;
+      const btn = post.querySelector('.update-read-more');
+      if (btn) {
+        btn.setAttribute('aria-expanded', String(open));
+        const label = btn.querySelector('.update-read-more-label');
+        if (label) label.textContent = window.i18n.t(open ? 'updates.showLess' : 'updates.readMore');
+      }
+    });
+    if (push) {
+      const base = pagePath('mises-a-jour');
+      const url = base + (folder ? '?update=' + encodeURIComponent(folder) : '');
+      history.pushState({ page: 'mises-a-jour', update: folder }, '', url);
+    }
+  }
+
   function renderUpdatePost(post) {
     if (!post) return '';
     let imagesHtml = '';
@@ -2462,14 +2606,24 @@
         return updateVideoHtml(post.folder, video, 'videos');
       }).join('') + '</div>';
     }
-    return '<article class="update-post" data-folder="' + escapeHtml(post.folder) +
-      '"><div class="update-header"><div class="update-meta"><time class="update-date" datetime="' +
-      escapeHtml(post.date) + '">' + formatDate(post.date) + '</time><button type="button" class="update-share" data-folder="' +
-      escapeHtml(post.folder) + '" aria-label="' + escapeHtml(window.i18n.t('updates.share')) + '" title="' +
-      escapeHtml(window.i18n.t('updates.share')) + '">' + escapeHtml(window.i18n.t('updates.share')) +
-      '</button></div><h2 class="update-title">' +
-      escapeHtml(post.title) + '</h2></div><div class="update-body">' + renderMarkdown(post.body) +
-      '</div>' + imagesHtml + updateChatBarHtml(post.folder) + '</article>';
+    const open = updatesOpenFolder === post.folder;
+    const mediaCount = images.length + videos.length;
+    const plain = updatePostPlainText(post);
+    const excerpt = plain.length > 190 ? plain.slice(0, 190).replace(/\s+\S*$/, '') + '…' : plain;
+    const icon = window.mcIcon || function () { return ''; };
+    const readLabel = window.i18n.t(open ? 'updates.showLess' : 'updates.readMore');
+    const shareLabel = window.i18n.t('updates.share');
+    return '<article class="update-post' + (open ? ' is-open' : '') + '" data-folder="' + escapeHtml(post.folder) + '">' +
+      '<div class="update-summary">' +
+      '<div class="update-header"><div class="update-meta"><time class="update-date" datetime="' + escapeHtml(post.date) + '">' + formatDate(post.date) + '</time>' +
+      '<button type="button" class="update-share" data-folder="' + escapeHtml(post.folder) + '" aria-label="' + escapeHtml(shareLabel) + '" title="' + escapeHtml(shareLabel) + '">' + icon('share') + '<span class="update-share-label">' + escapeHtml(shareLabel) + '</span></button></div>' +
+      '<h2 class="update-title">' + escapeHtml(post.title) + '</h2></div>' +
+      (excerpt ? '<p class="update-excerpt">' + escapeHtml(excerpt) + '</p>' : '') +
+      '<div class="update-summary-foot">' +
+      (mediaCount ? '<span class="update-media-count">' + escapeHtml(window.i18n.t('updates.mediaCount', { count: mediaCount })) + '</span>' : '') +
+      '<button type="button" class="btn btn-primary update-read-more" data-update-toggle="' + escapeHtml(post.folder) + '" aria-expanded="' + (open ? 'true' : 'false') + '"><span class="update-read-more-label">' + escapeHtml(readLabel) + '</span>' + icon('chevron') + '</button>' +
+      '</div></div>' +
+      '<div class="update-full"' + (open ? '' : ' hidden') + '><div class="update-body">' + renderMarkdown(post.body) + '</div>' + imagesHtml + updateChatBarHtml(post.folder) + '</div></article>';
   }
 
   let lightboxBound = false;
@@ -2538,17 +2692,17 @@
 
   function renderDatacenters() {
     if (!dcContainer) return;
+    const pin = window.mcIcon ? window.mcIcon('pin') : '';
     let html = '';
     for (let i = 0; i < DATACENTERS.length; i++) {
       const dc = DATACENTERS[i];
       const safeHost = escapeHtml(dc.host);
-      html += '<article class="dc-card"><div class="dc-header">' +
-        '<span class="dc-name">' + safeHost + '</span>' +
-        '</div><div class="dc-details">' +
-        '<div class="dc-row"><span class="dc-label">Localisation</span><span class="dc-value">' +
-        escapeHtml(window.i18n.loc(dc.location)) + '</span></div>' +
-        '<div class="dc-row"><span class="dc-label">Hébergeur</span><span class="dc-value">' +
-        escapeHtml(dc.provider) + '</span></div></div></article>';
+      const location = escapeHtml(window.i18n.loc(dc.location));
+      const provider = escapeHtml(dc.provider);
+      html += '<article class="dc-card dc-card-compact">' +
+        '<div class="dc-main"><span class="dc-name">' + safeHost + '</span>' +
+        '<span class="dc-location">' + pin + location + '</span></div>' +
+        '<span class="dc-provider">' + provider + '</span></article>';
     }
     dcContainer.innerHTML = html;
     datacentersLoaded = true;
@@ -3186,8 +3340,9 @@
     const location = extractServerLocation(server) || country;
     const discordUrl = getServerDiscordUrl(server);
     const discordBtn = discordUrl ? '<a href="' + escapeHtml(discordUrl) + '" target="_blank" rel="noopener noreferrer" class="btn btn-discord">' + DISCORD_ICON + '<span>' + escapeHtml(window.i18n.t('servers.discord')) + '</span></a>' : '';
-    const adminHtml = adminName ? '<div class="server-admin">👑 ' + adminName + '</div>' : '';
-    const adultHtml = isServerAdult(server) ? '<span class="server-adult" title="18+">🔞</span>' : '';
+    const icon = window.mcIcon || function () { return ''; };
+    const adminHtml = adminName ? '<div class="server-admin">' + icon('crown') + adminName + '</div>' : '';
+    const adultHtml = isServerAdult(server) ? '<span class="server-adult" title="18+" aria-label="18+">18+</span>' : '';
     const mode = getServerMode(server);
     const modeLabel = getModeLabel(mode);
     const modeHtml = '<span class="server-mode" title="' + modeLabel + '"><img src="/files/logos/server_' + mode + '_icon.png" alt="' + modeLabel + '" width="16" height="16"></span>';
@@ -3197,8 +3352,9 @@
       ? '<button type="button" class="server-official btn-official" aria-haspopup="dialog">' + OFFICIAL_BADGE_ICON + escapeHtml(window.i18n.t('servers.officialBadge')) + '</button>'
       : '';
     const updatedRaw = serverUpdatedAtText(server);
-    const updatedHtml = updatedRaw ? '<span class="server-updated">🕒 ' + escapeHtml(updatedRaw) + '</span>' : '';
-    return '<article class="server-card"><div class="server-card-head"><div class="server-name-wrapper"><h2 class="server-name">' + name + '</h2><span class="server-location">📍 ' + escapeHtml(location) + '</span>' + updatedHtml + '</div>' + officialBadge + '<!-- <span class="server-players' + (online ? '' : ' offline') + '"><span class="dot"></span>' + players + '</span> --></div>' + adminHtml + '<div class="server-meta-row">' + ratingHtml + adultHtml + modeHtml + '</div><p class="server-desc">' + description.substring(0, 100) + (description.length > 100 ? '...' : '') + '</p><div class="server-actions">' + discordBtn + '<!-- <button type="button" class="btn btn-players">' + window.i18n.t('servers.playersList') + '</button> --><button type="button" class="btn btn-primary btn-details" data-server-id="' + serverIdAttr + '">Détails</button></div></article>';
+    const updatedHtml = updatedRaw ? '<span class="server-updated">' + icon('clock') + '<span>' + escapeHtml(updatedRaw) + '</span></span>' : '';
+    const descText = description.substring(0, 150) + (description.length > 150 ? '…' : '');
+    return '<article class="server-card"><div class="server-card-head"><div class="server-name-wrapper"><h2 class="server-name">' + name + '</h2></div></div>' + adminHtml + '<div class="server-location-row"><span class="server-location">' + icon('pin') + '<span>' + escapeHtml(location) + '</span></span>' + updatedHtml + '</div><div class="server-meta-row">' + ratingHtml + adultHtml + modeHtml + officialBadge + '</div><p class="server-desc">' + descText + '</p><div class="server-actions"><button type="button" class="btn btn-primary btn-details" data-server-id="' + serverIdAttr + '">' + window.i18n.t('servers.detailsBtn') + '</button>' + discordBtn + '</div></article>';
   }
 
   // Délégation d'événements : un seul écouteur sur le conteneur, posé une fois,
@@ -3663,7 +3819,7 @@
     } catch (err) {
       serversSortFromApi = false;
       console.error(err);
-      if (serversContainer) serversContainer.innerHTML = '<div class="error-state"><p>' + window.i18n.t('servers.errorLoad') + '</p><p style="margin-top:0.75rem"><a class="btn btn-primary" href="https://stats.uptimerobot.com/LxQkdgr4jJ" target="_blank" rel="noopener">' + window.i18n.t('servers.errorBtn') + '</a></p></div>';
+      if (serversContainer) serversContainer.innerHTML = '<div class="error-state error-state-block"><p>' + window.i18n.t('servers.errorLoad') + '</p><p class="error-actions"><button type="button" class="btn btn-primary" data-servers-retry>' + window.i18n.t('servers.retry') + '</button><a class="btn btn-ghost" href="https://stats.uptimerobot.com/LxQkdgr4jJ" target="_blank" rel="noopener">' + window.i18n.t('servers.errorBtn') + '</a></p></div>';
       if (serversCountEl) serversCountEl.textContent = '';
     }
   }
@@ -3733,9 +3889,9 @@
         filteredServers = [];
         if (serversContainer) {
           if (serversSearchMode === 'ai') {
-            serversContainer.innerHTML = '<div class="error-state"><p>' + window.i18n.t('servers.aiSearchError') + '</p></div>';
+            serversContainer.innerHTML = '<div class="error-state error-state-block"><p>' + window.i18n.t('servers.aiSearchError') + '</p><p class="error-actions"><button type="button" class="btn btn-primary" data-servers-retry>' + window.i18n.t('servers.retry') + '</button></p></div>';
           } else {
-            serversContainer.innerHTML = '<div class="error-state"><p>' + window.i18n.t('servers.errorLoad') + '</p><p style="margin-top:0.75rem"><a class="btn btn-primary" href="https://stats.uptimerobot.com/LxQkdgr4jJ" target="_blank" rel="noopener">' + window.i18n.t('servers.errorBtn') + '</a></p></div>';
+            serversContainer.innerHTML = '<div class="error-state error-state-block"><p>' + window.i18n.t('servers.errorLoad') + '</p><p class="error-actions"><button type="button" class="btn btn-primary" data-servers-retry>' + window.i18n.t('servers.retry') + '</button><a class="btn btn-ghost" href="https://stats.uptimerobot.com/LxQkdgr4jJ" target="_blank" rel="noopener">' + window.i18n.t('servers.errorBtn') + '</a></p></div>';
           }
         }
         if (serversCountEl) serversCountEl.textContent = '';
@@ -3761,6 +3917,18 @@
   }
   if (searchBtn) searchBtn.addEventListener('click', triggerServerSearch);
   if (aiSearchBtn) aiSearchBtn.addEventListener('click', applyServerAiSearch);
+
+  // État d'erreur unifié : « Réessayer » relance la recherche en cours, sinon
+  // recharge la première page de la liste.
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('[data-servers-retry]')) return;
+    if (serverSearchInput && serverSearchInput.value.trim()) {
+      triggerServerSearch();
+    } else {
+      serversLoaded = false;
+      loadServers();
+    }
+  });
   const clearSearchBtn = document.getElementById('clear-search-btn');
   if (clearSearchBtn) clearSearchBtn.addEventListener('click', function () {
     if (!serverSearchInput) return;
@@ -5008,6 +5176,9 @@
     var chatWindow = document.getElementById('chat-window');
     if (!chatWindow) return;
     chatWindow.removeAttribute('hidden');
+    document.body.classList.add('chat-open');
+    var chatBackdrop = document.getElementById('chat-backdrop');
+    if (chatBackdrop) chatBackdrop.hidden = false;
     var chatBadge = document.getElementById('chat-badge');
     if (chatBadge) chatBadge.setAttribute('hidden', '');
     updateChatAuthState();
@@ -5035,6 +5206,9 @@
     var chatWindow = document.getElementById('chat-window');
     if (!chatWindow) return;
     chatWindow.setAttribute('hidden', '');
+    document.body.classList.remove('chat-open');
+    var chatBackdrop = document.getElementById('chat-backdrop');
+    if (chatBackdrop) chatBackdrop.hidden = true;
     if (chatPollingInterval) {
       clearInterval(chatPollingInterval);
       chatPollingInterval = null;
@@ -5075,6 +5249,12 @@
     if (chatCloseBtn) {
       chatCloseBtn.addEventListener('click', closeChat);
     }
+
+    var chatBackdropEl = document.getElementById('chat-backdrop');
+    if (chatBackdropEl) chatBackdropEl.addEventListener('click', closeChat);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && chatOpen) closeChat();
+    });
 
     if (chatRefreshBtn) {
       chatRefreshBtn.addEventListener('click', function () {
@@ -5812,6 +5992,9 @@
     servers: document.getElementById('stats-legend-servers'),
     players: document.getElementById('stats-legend-players'),
   };
+  const statsSection = document.getElementById('page-stats');
+  const statsKpiToggle = document.getElementById('stats-kpi-toggle');
+  const statsTableToggle = document.getElementById('stats-table-toggle');
 
   let statsLoaded = false;
   let statsLoading = false;
@@ -5823,6 +6006,7 @@
   let statsDays = STATS_DEFAULT_DAYS;
   let statsDate = '';
   const statsSeriesVisible = {}; // clé de métrique → false quand masquée par la légende
+  const statsLegendExpanded = { servers: false, players: false }; // « Séries (6) » déplié ?
 
   function statsT(key) {
     return window.i18n ? window.i18n.t(key) : key;
@@ -5997,12 +6181,14 @@
 
   function renderStatsLoading() {
     clearStatsContent();
+    if (statsSection) { statsSection.classList.add('is-loading'); statsSection.classList.remove('is-error'); }
     showStatsStatus('<div class="loading-state"><md-circular-progress indeterminate aria-hidden="true"></md-circular-progress><p>' + escapeHtml(statsT('stats.loading')) + '</p></div>');
   }
 
   function renderStatsError() {
     clearStatsContent();
-    showStatsStatus('<div class="error-state"><p>' + escapeHtml(statsT('stats.error')) + '</p><p style="margin-top:0.75rem"><button type="button" class="btn btn-primary" data-stats-retry>' + escapeHtml(statsT('stats.retry')) + '</button></p></div>');
+    if (statsSection) { statsSection.classList.add('is-error'); statsSection.classList.remove('is-loading'); }
+    showStatsStatus('<div class="error-state error-state-block"><p>' + escapeHtml(statsT('stats.error')) + '</p><p class="error-actions"><button type="button" class="btn btn-primary" data-stats-retry>' + escapeHtml(statsT('stats.retry')) + '</button></p></div>');
   }
 
   function renderStatsKpis() {
@@ -6010,20 +6196,24 @@
     if (!statsRows.length) { statsKpisEl.innerHTML = ''; return; }
     const last = statsRows[statsRows.length - 1];
     const snapshotDate = statsLongDate(last.__date) + ' (UTC)';
+    // Trois indicateurs principaux d'abord ; les deux autres sont repliés sur
+    // mobile derrière « Afficher plus d'indicateurs ».
     const cards = [
-      { label: statsT('stats.totalServers'), value: last.total_servers, sub: snapshotDate },
-      { label: statsT('stats.suspended'), value: last.suspended, sub: snapshotDate },
+      { label: statsT('stats.totalServers'), value: last.total_servers, sub: snapshotDate, secondary: false },
+      { label: statsT('stats.connectedPlayers'), value: last.total_connected_players, sub: snapshotDate, secondary: false },
+      { label: statsT('stats.maxPlayers'), value: last.total_max_players, sub: snapshotDate, secondary: false },
+      { label: statsT('stats.suspended'), value: last.suspended, sub: snapshotDate, secondary: true },
     ];
-    if (statsHasPremium) cards.push({ label: statsT('stats.premium'), value: last.premium, sub: snapshotDate });
-    cards.push({ label: statsT('stats.connectedPlayers'), value: last.total_connected_players, sub: snapshotDate });
-    cards.push({ label: statsT('stats.maxPlayers'), value: last.total_max_players, sub: snapshotDate });
+    if (statsHasPremium) cards.push({ label: statsT('stats.premium'), value: last.premium, sub: snapshotDate, secondary: true });
     statsKpisEl.innerHTML = cards.map(function (card) {
-      return '<div class="stats-kpi">' +
+      return '<div class="stats-kpi ' + (card.secondary ? 'stats-kpi-secondary' : 'stats-kpi-primary') + '">' +
         '<span class="stats-kpi-label">' + escapeHtml(card.label) + '</span>' +
         '<span class="stats-kpi-value">' + escapeHtml(statsNumber(card.value)) + '</span>' +
         '<span class="stats-kpi-sub">' + escapeHtml(card.sub) + '</span>' +
         '</div>';
     }).join('');
+    const hasSecondary = cards.some(function (card) { return card.secondary; });
+    if (statsKpiToggle) statsKpiToggle.hidden = !hasSecondary;
   }
 
   function renderStatsRange() {
@@ -6038,11 +6228,24 @@
   function renderStatsLegend(kind, defs) {
     const el = statsLegendEls[kind];
     if (!el) return;
-    el.innerHTML = defs.map(function (def) {
+    const expanded = !!statsLegendExpanded[kind];
+    // Deux séries principales suffisent par défaut ; les modes (6) sont
+    // accessibles par le bouton « Séries (N) ». Une série activée reste visible
+    // même quand la liste est repliée.
+    const shown = defs.filter(function (def) {
+      return def.shown !== false || expanded || statsSeriesIsVisible(def);
+    });
+    const hiddenCount = defs.length - shown.length;
+    let html = shown.map(function (def) {
       return '<button type="button" class="stats-legend-btn" data-stats-series="' + escapeHtml(def.key) + '" aria-pressed="' + (statsSeriesIsVisible(def) ? 'true' : 'false') + '">' +
         '<span class="stats-legend-dot" style="background:' + def.color + '"></span>' +
         escapeHtml(def.label()) + '</button>';
     }).join('');
+    if (defs.length > 2) {
+      html += '<button type="button" class="stats-legend-more" data-stats-more="' + kind + '" aria-expanded="' + (expanded ? 'true' : 'false') + '">' +
+        escapeHtml(expanded ? statsT('stats.fewerSeries') : statsT('stats.moreSeries', { count: hiddenCount })) + '</button>';
+    }
+    el.innerHTML = html;
   }
 
   function renderStatsChart(kind) {
@@ -6060,9 +6263,12 @@
       return;
     }
 
-    const W = 780;
-    const H = 280;
-    const pad = { top: 16, right: 20, bottom: 32, left: 58 };
+    // Sur mobile, un viewBox plus étroit garde un graphique haut et lisible
+    // (au lieu d'un tracé écrasé à 119 px de haut).
+    const compact = window.innerWidth <= 640;
+    const W = compact ? 420 : 780;
+    const H = compact ? 300 : 280;
+    const pad = compact ? { top: 18, right: 14, bottom: 42, left: 52 } : { top: 16, right: 20, bottom: 32, left: 58 };
     const innerW = W - pad.left - pad.right;
     const innerH = H - pad.top - pad.bottom;
     const n = statsRows.length;
@@ -6176,6 +6382,7 @@
     if (!statsRows.length) {
       statsTableEl.innerHTML = '<p class="empty-state">' + escapeHtml(statsT('stats.empty')) + '</p>';
       if (statsCountEl) statsCountEl.textContent = '';
+      if (statsTableToggle) statsTableToggle.hidden = true;
       return;
     }
     const columns = [
@@ -6195,24 +6402,31 @@
 
     const body = statsRows.slice().reverse().map(function (row) {
       const cells = columns.map(function (column) {
-        if (column.key === '__date') return '<td>' + escapeHtml(statsLongDate(row.__date)) + '</td>';
-        return '<td>' + escapeHtml(statsNumber(row[column.key])) + '</td>';
+        if (column.key === '__date') return '<td data-label="' + escapeHtml(column.label) + '">' + escapeHtml(statsLongDate(row.__date)) + '</td>';
+        return '<td data-label="' + escapeHtml(column.label) + '">' + escapeHtml(statsNumber(row[column.key])) + '</td>';
       }).join('');
       const modes = statsModes.map(function (key) {
         return '<span class="stats-mini-chip">' + escapeHtml(statsModeLabel(key)) + ' <b>' + escapeHtml(statsNumber(row[key])) + '</b></span>';
       }).join('');
       return '<tr>' + cells +
-        '<td class="stats-table-modes">' + (modes ? '<div class="stats-mini-list">' + modes + '</div>' : '—') + '</td>' +
-        '<td class="stats-table-games">' + renderStatsObject(row.games) + '</td>' +
+        '<td class="stats-table-modes" data-label="' + escapeHtml(statsT('stats.modes')) + '">' + (modes ? '<div class="stats-mini-list">' + modes + '</div>' : '—') + '</td>' +
+        '<td class="stats-table-games" data-label="' + escapeHtml(statsT('stats.games')) + '">' + renderStatsObject(row.games) + '</td>' +
         '</tr>';
     }).join('');
 
     statsTableEl.innerHTML = '<table class="stats-table"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table>';
+    statsTableEl.classList.remove('show-all');
+    if (statsTableToggle) {
+      statsTableToggle.hidden = statsRows.length <= 10;
+      statsTableToggle.setAttribute('aria-expanded', 'false');
+      statsTableToggle.textContent = statsT('stats.showAllRows');
+    }
     if (statsCountEl) statsCountEl.textContent = statsRows.length + ' ' + statsT('stats.snapshots');
   }
 
   function renderStats() {
     if (statsStatusEl) { statsStatusEl.hidden = true; statsStatusEl.innerHTML = ''; }
+    if (statsSection) statsSection.classList.remove('is-loading', 'is-error');
     renderStatsKpis();
     renderStatsRange();
     renderStatsChart('servers');
@@ -6305,6 +6519,12 @@
       if (!el) return;
       el.addEventListener('click', function (event) {
         if (!event.target || !event.target.closest) return;
+        const more = event.target.closest('[data-stats-more]');
+        if (more) {
+          statsLegendExpanded[kind] = !statsLegendExpanded[kind];
+          renderStatsChart(kind);
+          return;
+        }
         const button = event.target.closest('[data-stats-series]');
         if (!button) return;
         const key = button.getAttribute('data-stats-series');
@@ -6314,6 +6534,22 @@
         renderStatsChart(kind);
       });
     });
+    if (statsKpiToggle) {
+      statsKpiToggle.addEventListener('click', function () {
+        if (!statsKpisEl) return;
+        const open = statsKpisEl.classList.toggle('show-all');
+        statsKpiToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        statsKpiToggle.textContent = statsT(open ? 'stats.showLess' : 'stats.showMore');
+      });
+    }
+    if (statsTableToggle) {
+      statsTableToggle.addEventListener('click', function () {
+        if (!statsTableEl) return;
+        const open = statsTableEl.classList.toggle('show-all');
+        statsTableToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        statsTableToggle.textContent = statsT(open ? 'stats.showFewerRows' : 'stats.showAllRows');
+      });
+    }
     if (statsStatusEl) {
       statsStatusEl.addEventListener('click', function (event) {
         if (event.target && event.target.closest && event.target.closest('[data-stats-retry]')) loadStats(true);
@@ -6322,6 +6558,18 @@
     document.addEventListener('langchange', function () {
       if (statsLoaded) renderStats();
     });
+    // Réaligner le viewBox des graphiques au passage mobile ↔ desktop.
+    let statsResizeTimer = null;
+    let statsWasCompact = window.innerWidth <= 640;
+    window.addEventListener('resize', function () {
+      const compact = window.innerWidth <= 640;
+      if (compact === statsWasCompact) return;
+      statsWasCompact = compact;
+      clearTimeout(statsResizeTimer);
+      statsResizeTimer = setTimeout(function () {
+        if (statsLoaded) { renderStatsChart('servers'); renderStatsChart('players'); }
+      }, 180);
+    }, { passive: true });
   })();
 
   /* ── Hero Stats ── */
@@ -6360,11 +6608,21 @@
       .then(function (res) { if (!res.ok) throw new Error('Réponse API invalide (' + res.status + ')'); return res.json(); })
       .then(function (data) {
         var total = parseInt(data && data.count, 10);
-        if (!total) return;
+        if (!total) throw new Error('Total indisponible');
         animateValue(serversEl, total);
         try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), total: total })); } catch (e) { /* ignore */ }
       })
-      .catch(function (err) { console.error('Erreur de chargement du nombre de serveurs', err); });
+      .catch(function (err) {
+        console.error('Erreur de chargement du nombre de serveurs', err);
+        // Pas de tiret orphelin : on retire l'indicateur indisponible (la
+        // statistique « langues disponibles » reste affichée).
+        var item = serversEl.closest ? serversEl.closest('.stat-item') : null;
+        if (item) item.hidden = true;
+        var divider = item && item.nextElementSibling;
+        if (divider && divider.classList.contains('stat-divider')) divider.hidden = true;
+      });
+    var langsEl = document.getElementById('stat-langs');
+    if (langsEl && window.i18n && window.i18n.languages) langsEl.textContent = window.i18n.languages.length;
   })();
 
   /* ── Bouton « revenir en haut » (pages serveurs + mises à jour) ── */
@@ -6405,6 +6663,13 @@
     })();
 
     handleRoute();
+
+    // Recherche lancée depuis le formulaire de l'accueil : /serveurs?q=terme
+    const initialQuery = (new URLSearchParams(window.location.search).get('q') || '').trim();
+    if (initialQuery && currentPageFromPath() === 'serveurs' && serverSearchInput) {
+      serverSearchInput.value = initialQuery;
+      triggerServerSearch();
+    }
 
     const urlParams = new URLSearchParams(window.location.search);
     const hashParams = new URLSearchParams((window.location.hash || '').split('?')[1] || '');

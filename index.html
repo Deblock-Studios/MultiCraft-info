@@ -29,6 +29,8 @@
   <!-- Thème Material Design 3 : surcharge de style.css, activée par la classe
        « theme-material » sur <html> (appliquée ci-dessous avant le rendu). -->
   <link rel="stylesheet" href="/material.css">
+  <!-- Couche d'ergonomie (beta) : menu latéral, typographie, cartes, stats, chat. -->
+  <link rel="stylesheet" href="/ux.css">
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
   <script>
     /* Applique le thème mémorisé avant le premier rendu : sans cela, le site
@@ -617,6 +619,46 @@
   <meta name="google-site-verification" content="If98To2pKMns-o4FCo6x8w-t75vmph2r2wvS86j1RGo" />
 </head>
 <body>
+  <a class="skip-link" href="#app">Aller au contenu</a>
+  <!-- Jeu d'icônes SVG (Feather, licence MIT) : remplace les emojis système. -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden">
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/><path d="M5 3v4M3 5h4M19 17v4M17 19h4"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+    <symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="8.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="15.5" cy="10.5" r="1"/><path d="M12 22a4 4 0 0 1 0-8 2 2 0 0 0 0-4"/></symbol>
+    <symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></symbol>
+    <symbol id="i-log-in" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 18h18l-2-9-4.5 4L12 6l-2.5 7L5 9z"/><line x1="5" y1="21" x2="19" y2="21"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  </svg>
   <!-- Alert Banner — content loaded from banner.md -->
   <div id="alert-banner" role="alert" aria-live="polite"></div>
   <div class="ambient-bg" aria-hidden="true">
@@ -657,7 +699,7 @@
           <p class="settings-menu-title" data-i18n="settings.theme">Thème</p>
           <div class="settings-row">
             <button type="button" class="settings-item" role="radio" aria-checked="true" data-theme-choice="normal">
-              <span class="settings-item-icon" aria-hidden="true">🌙</span>
+              <span class="settings-item-icon" aria-hidden="true"><svg class="icon"><use href="#i-moon"></use></svg></span>
               <span class="settings-item-copy">
                 <strong data-i18n="settings.themeNormal">Normal</strong>
                 <small data-i18n="settings.themeNormalDesc">Le thème actuel du site</small>
@@ -665,7 +707,7 @@
               <span class="settings-check" aria-hidden="true">✓</span>
             </button>
             <button type="button" class="settings-item" role="radio" aria-checked="false" data-theme-choice="material">
-              <span class="settings-item-icon" aria-hidden="true">🎨</span>
+              <span class="settings-item-icon" aria-hidden="true"><svg class="icon"><use href="#i-palette"></use></svg></span>
               <span class="settings-item-copy">
                 <strong data-i18n="settings.themeMaterial">Material</strong>
                 <small data-i18n="settings.themeMaterialDesc">Material Design 3</small>
@@ -678,7 +720,7 @@
                L'interrupteur bascule localStorage mc_show_portholes. -->
           <div class="settings-row">
             <button type="button" class="settings-item" id="settings-portholes-toggle" role="switch" aria-checked="false">
-              <span class="settings-item-icon" aria-hidden="true">🪟</span>
+              <span class="settings-item-icon" aria-hidden="true"><svg class="icon"><use href="#i-window"></use></svg></span>
               <span class="settings-item-copy">
                 <strong data-i18n="profile.showPortholes">Afficher des hublots</strong>
                 <small data-i18n="profile.showPortholesHint">Affiche l’image des hublots à côté des titres du site. Ce réglage est enregistré uniquement sur cet appareil.</small>
@@ -692,7 +734,7 @@
           <p class="settings-menu-title" data-i18n="settings.sounds">Sons</p>
           <div class="settings-row">
             <button type="button" class="settings-item" id="settings-click-sound" role="switch" aria-checked="true">
-              <span class="settings-item-icon" aria-hidden="true">🔊</span>
+              <span class="settings-item-icon" aria-hidden="true"><svg class="icon"><use href="#i-volume"></use></svg></span>
               <span class="settings-item-copy">
                 <strong data-i18n="settings.clickSounds">Sons de clic</strong>
                 <small data-i18n="settings.clickSoundsDesc">Bruit joué à chaque clic sur le site</small>
@@ -702,7 +744,7 @@
             <!-- Musique de fond : lue par js/music.js, coupable ici.
                  Le choix vit dans localStorage (mc_music = 'off'). -->
             <button type="button" class="settings-item" id="settings-music-toggle" role="switch" aria-checked="true">
-              <span class="settings-item-icon" aria-hidden="true">🎵</span>
+              <span class="settings-item-icon" aria-hidden="true"><svg class="icon"><use href="#i-music"></use></svg></span>
               <span class="settings-item-copy">
                 <strong data-i18n="settings.music">Musique du site</strong>
                 <small data-i18n="settings.musicDesc">Se lit en fond pendant la navigation. Se désactive ici.</small>
@@ -792,55 +834,127 @@
           </a>
         </div>
       </div>
+      <!-- Bouton unique à droite : ouvre le menu latéral (navigation sur mobile,
+           langue, apparence et compte). Les anciens contrôles sont déplacés
+           dans ce menu par js/ux.js. -->
+      <button type="button" class="menu-toggle" id="app-menu-toggle" aria-controls="app-menu" aria-expanded="false" aria-label="Ouvrir le menu" data-i18n-aria-label="ui.openMenu">
+        <span class="menu-toggle-box" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
     </div>
   </header>
+  <div class="menu-scrim" id="app-menu-scrim" hidden></div>
+  <aside class="app-menu" id="app-menu" aria-hidden="true" aria-labelledby="app-menu-title" tabindex="-1">
+    <div class="app-menu-head">
+      <div>
+        <p class="app-menu-eyebrow" data-i18n="menu.eyebrow">Navigation et réglages</p>
+        <h2 id="app-menu-title" data-i18n="menu.title">Menu</h2>
+      </div>
+      <button type="button" class="app-menu-close" id="app-menu-close" aria-label="Fermer le menu" data-i18n-aria-label="menu.close">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+    <div class="app-menu-scroll">
+      <section class="app-menu-section">
+        <p class="app-menu-section-title" data-i18n="menu.navigation">Navigation</p>
+        <nav class="app-menu-nav" aria-label="Navigation principale">
+          <a href="/" class="nav-link app-menu-link active" data-nav="accueil"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg><span data-i18n="nav.home">Accueil</span></a>
+          <a href="/mises-a-jour" class="nav-link app-menu-link" data-nav="mises-a-jour"><svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg><span data-i18n="nav.updates">Mises à jour</span></a>
+          <a href="/serveurs" class="nav-link app-menu-link" data-nav="serveurs"><svg class="icon" aria-hidden="true"><use href="#i-server"></use></svg><span data-i18n="nav.servers">Serveurs</span></a>
+          <a href="/stats" class="nav-link app-menu-link" data-nav="stats"><svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg><span data-i18n="nav.stats">Stats</span></a>
+          <a href="/le-jeu" class="nav-link app-menu-link" data-nav="le-jeu"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span data-i18n="nav.theGame">Le jeu</span></a>
+          <a href="/avent" class="nav-link app-menu-link advent-nav-link" data-nav="avent" hidden><svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg><span>Calendrier de l’avent</span></a>
+          <a href="https://multicraft-hub.netlify.app/" class="nav-link app-menu-link" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg><span>MultiCraft Hub</span></a>
+        </nav>
+      </section>
+      <details class="app-menu-group" id="app-menu-lang-group">
+        <summary>
+          <span class="app-menu-group-label"><svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg><span data-i18n="menu.language">Langue</span></span>
+          <span class="app-menu-current" id="app-menu-lang-current"></span>
+          <svg class="icon app-menu-chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
+        </summary>
+        <div class="app-menu-group-body" id="app-menu-lang-mount"></div>
+      </details>
+      <details class="app-menu-group" id="app-menu-settings-group">
+        <summary>
+          <span class="app-menu-group-label"><svg class="icon" aria-hidden="true"><use href="#i-palette"></use></svg><span data-i18n="menu.appearance">Apparence</span></span>
+          <svg class="icon app-menu-chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
+        </summary>
+        <div class="app-menu-group-body" id="app-menu-settings-mount"></div>
+      </details>
+      <section class="app-menu-section app-menu-account-section">
+        <p class="app-menu-section-title" data-i18n="menu.account">Compte</p>
+        <p class="app-menu-hint" data-i18n="menu.accountHint">Connectez-vous pour retrouver votre profil, vos avis et le chat.</p>
+        <div id="app-menu-account-mount"></div>
+      </section>
+      <div class="app-menu-footer">
+        <a href="/legal.html" data-i18n="footer.legal">Mentions légales et politique de confidentialité</a>
+        <a href="https://github.com/Deblock-Studios/MultiCraft-Info" target="_blank" rel="noopener noreferrer" data-i18n="footer.source">Code source</a>
+      </div>
+    </div>
+  </aside>
   <main id="app">
     <!-- Accueil / Home -->
     <section id="page-accueil" class="page active">
-      <div class="hero">
+      <div class="hero hero-home">
         <!-- Message de Nouvel An : affiché seulement du 1er au 6 janvier 2027
              (heure de l'ordinateur) par js/newyear.js. -->
         <p class="new-year-greeting" id="new-year-greeting" data-i18n="home.newYear" hidden>Bonne année !</p>
         <h1 class="porthole-title" data-i18n-html="home.title">Tout sur <span class="gradient-text">MultiCraft</span></h1>
         <p class="hero-subtitle" data-i18n="home.subtitle">
           Suivez les mises à jour, explorez les serveurs et rejoignez la communauté. </p>
-        <div class="home-cards">
-          <a href="/serveurs" class="home-card" data-nav="serveurs">
-            <span class="home-card-icon" aria-hidden="true">🎮</span>
+        <form class="home-search" action="/serveurs" method="get" role="search">
+          <label class="sr-only" for="home-search-input" data-i18n="home.searchLabel">Rechercher un serveur</label>
+          <svg class="icon home-search-icon" aria-hidden="true"><use href="#i-search"></use></svg>
+          <input id="home-search-input" name="q" type="search" placeholder="Rechercher un serveur…" data-i18n-placeholder="servers.searchPlaceholder" autocomplete="off">
+          <button type="submit" class="btn btn-primary home-search-btn"><span data-i18n="home.searchBtn">Rechercher</span></button>
+        </form>
+      </div>
+      <div class="home-bento">
+        <div class="home-bento-main">
+          <a href="/serveurs" class="home-card home-card-servers" data-nav="serveurs">
+            <span class="home-card-icon" aria-hidden="true"><svg class="icon"><use href="#i-server"></use></svg></span>
             <span class="home-card-text">
               <span class="home-card-title" data-i18n="home.cardServersTitle">Liste des serveurs</span>
               <span class="home-card-desc" data-i18n="home.cardServersDesc">Découvrez de nouveaux serveurs dans notre gigantesque base de +7800 serveurs.</span>
             </span>
-            <span class="home-card-arrow" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </span>
+            <span class="home-card-arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow-right"></use></svg></span>
           </a>
-          <a href="/mises-a-jour" class="home-card" data-nav="mises-a-jour">
-            <span class="home-card-icon" aria-hidden="true">📋</span>
+          <div class="home-mini-stats" id="hero-stats">
+            <div class="stat-item">
+              <span class="stat-value" id="stat-servers">—</span>
+              <span class="stat-label" data-i18n="home.statServers">serveurs répertoriés</span>
+            </div>
+            <span class="stat-divider" aria-hidden="true"></span>
+            <div class="stat-item">
+              <span class="stat-value" id="stat-langs">—</span>
+              <span class="stat-label" data-i18n="home.statLanguages">langues disponibles</span>
+            </div>
+          </div>
+        </div>
+        <div class="home-bento-side">
+          <a href="/mises-a-jour" class="home-card home-card-updates" data-nav="mises-a-jour">
+            <span class="home-card-icon" aria-hidden="true"><svg class="icon"><use href="#i-file"></use></svg></span>
             <span class="home-card-text">
               <span class="home-card-title" data-i18n="home.cardUpdatesTitle">Mises à jour</span>
               <span class="home-card-desc" data-i18n="home.cardUpdatesDesc">Découvrez les mises à jour du jeu avant tout le monde !</span>
             </span>
-            <span class="home-card-arrow" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </span>
+            <span class="home-card-arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow-right"></use></svg></span>
           </a>
-          <a href="https://t.me/multicraftinfo" class="home-card" target="_blank" rel="noopener noreferrer">
-            <span class="home-card-icon" aria-hidden="true">✈️</span>
+          <a href="https://t.me/multicraftinfo" class="home-card home-card-telegram" target="_blank" rel="noopener noreferrer">
+            <span class="home-card-icon" aria-hidden="true"><svg class="icon"><use href="#i-send"></use></svg></span>
             <span class="home-card-text">
               <span class="home-card-title" data-i18n="home.cardTelegramTitle">Telegram</span>
               <span class="home-card-desc" data-i18n="home.cardTelegramDesc">Rejoignez notre Telegram pour recevoir les actualités du site et de MultiCraft en avant première !</span>
             </span>
-            <span class="home-card-arrow" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </span>
+            <span class="home-card-arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow-right"></use></svg></span>
           </a>
-        </div>
-      </div>
-      <div class="hero-stats" id="hero-stats">
-        <div class="stat-item">
-          <span class="stat-value" id="stat-servers">—</span>
-          <span class="stat-label" data-i18n="home.statServers">serveurs répertoriés</span>
+          <section class="home-latest" id="home-latest" aria-labelledby="home-latest-title" hidden>
+            <div class="home-latest-head">
+              <h2 id="home-latest-title" data-i18n="home.latestTitle">Dernières mises à jour</h2>
+              <a href="/mises-a-jour" data-nav="mises-a-jour" data-i18n="home.latestAll">Tout voir</a>
+            </div>
+            <ul class="home-latest-list" id="home-latest-list"></ul>
+          </section>
         </div>
       </div>
     </section>
@@ -856,6 +970,19 @@
              langues n'ont pas de traduction, les articles restent en français. -->
         <p class="updates-lang-notice">Les mises à jour ne sont pas disponibles dans cette langue.</p>
       </div>
+      <div class="updates-toolbar" role="search">
+        <div class="updates-search">
+          <svg class="icon updates-search-icon" aria-hidden="true"><use href="#i-search"></use></svg>
+          <input id="updates-search" type="search" placeholder="Rechercher une mise à jour…" data-i18n-placeholder="updates.searchPlaceholder" aria-label="Rechercher une mise à jour" data-i18n-aria-label="updates.searchLabel" autocomplete="off">
+          <button type="button" id="updates-search-clear" class="btn-clear updates-search-clear" aria-label="Effacer la recherche" data-i18n-aria-label="ui.clearSearch"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
+        </div>
+        <div class="updates-chips" role="group" aria-label="Filtrer les mises à jour" data-i18n-aria-label="updates.filtersLabel">
+          <button type="button" class="updates-chip active" data-updates-filter="all" aria-pressed="true" data-i18n="updates.filterAll">Toutes</button>
+          <button type="button" class="updates-chip" data-updates-filter="recent" aria-pressed="false" data-i18n="updates.filterRecent">3 derniers mois</button>
+          <button type="button" class="updates-chip" data-updates-filter="media" aria-pressed="false" data-i18n="updates.filterMedia">Avec médias</button>
+        </div>
+      </div>
+      <p id="updates-filter-info" class="updates-filter-info" hidden></p>
       <div id="updates-container" class="updates-list">
         <div class="loading-state">
           <md-circular-progress indeterminate aria-hidden="true"></md-circular-progress>
@@ -869,16 +996,15 @@
         <h1 class="porthole-title" data-i18n="nav.servers">Serveurs</h1>
         <p data-i18n="servers.subtitle">Liste des serveurs. Trouvez un serveur et rejoignez-le en un clic.</p>
       </div>
-      <div class="servers-toolbar">
-        <div class="search-bar" id="search-bar-wrapper">
-          <span class="search-icon" aria-hidden="true">🔍</span>
-          <input type="search" id="server-search" placeholder="Rechercher un serveur…"aria-label="Rechercher un serveur" data-i18n-placeholder="servers.searchPlaceholder">
-          <button type="button" id="clear-search-btn" class="btn-clear" aria-label="Effacer la recherche">✕</button>
-          <button type="button" id="ai-search-btn" class="ai-search-btn" aria-pressed="false" aria-label="AI search" title="AI search" data-i18n-aria-label="servers.aiSearch" data-i18n-title="servers.aiSearch"><span class="ai-search-btn-icon" aria-hidden="true">✨</span><span data-i18n="servers.aiSearch">AI search</span></button>
-          <button type="button" id="search-btn" class="search-submit-btn" aria-label="Rechercher">🔍</button>
+      <div class="servers-toolbar" id="servers-toolbar">
+        <div class="search-bar" id="search-bar-wrapper" role="search">
+          <input type="search" id="server-search" placeholder="Rechercher un serveur…" aria-label="Rechercher un serveur" data-i18n-placeholder="servers.searchPlaceholder" data-i18n-aria-label="servers.searchLabel" autocomplete="off">
+          <button type="button" id="clear-search-btn" class="btn-clear" aria-label="Effacer la recherche" data-i18n-aria-label="ui.clearSearch"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
+          <button type="button" id="ai-search-btn" class="ai-search-btn" aria-pressed="false" aria-label="Recherche IA" title="Recherche IA" data-i18n-aria-label="servers.aiSearch" data-i18n-title="servers.aiSearch"><svg class="icon ai-search-btn-icon" aria-hidden="true"><use href="#i-sparkles"></use></svg><span class="ai-search-label" data-i18n="servers.aiSearch">Recherche IA</span></button>
+          <button type="button" id="search-btn" class="search-submit-btn" aria-label="Rechercher" data-i18n-aria-label="servers.searchBtn"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg></button>
         </div>
-        <div class="filters-group">
-          <select id="sort-by" class="filter-select" aria-label="Trier les serveurs">
+        <div class="servers-toolbar-row">
+          <select id="sort-by" class="filter-select sort-select" aria-label="Trier les serveurs" data-i18n-aria-label="servers.sortLabel">
             <option value="rating-desc" data-i18n="servers.sortRatingDesc">Note (décroissant)</option>
             <option value="rating-asc" data-i18n="servers.sortRatingAsc">Note (croissant)</option>
             <option value="updated-desc" data-i18n="servers.sortUpdatedDesc">Plus récemment mis à jour</option>
@@ -886,30 +1012,59 @@
             <option value="name-asc" data-i18n="servers.sortNameAsc">Nom (A-Z)</option>
             <option value="name-desc" data-i18n="servers.sortNameDesc">Nom (Z-A)</option>
           </select>
-          <select id="filter-mode" class="filter-select" aria-label="Filtrer par mode">
-            <option value="all" data-i18n="servers.filterAll">Tous les serveurs</option>
-            <option value="creative" data-i18n="servers.modeCreative">Créatif</option>
-            <option value="survival" data-i18n="servers.modeSurvival">Survie</option>
-            <option value="pvp" data-i18n="servers.modePvp">PvP</option>
-          </select>
-          <select id="filter-adult" class="filter-select" aria-label="Filtrer par âge">
-            <option value="all" data-i18n="servers.filterAllAges">Tous les âges</option>
-            <option value="adult" data-i18n="servers.filterAdult">18+</option>
-            <option value="minor" data-i18n="servers.filterMinor">-18</option>
-          </select>
-          <select id="filter-country" class="filter-select" aria-label="Filtrer par pays">
-            <option value="all" data-i18n="servers.allCountries">🌍 Tous les pays</option>
-          </select>
-          <select id="desc-lang" class="filter-select" aria-label="Langue des descriptions">
-            <option value="original" data-i18n="servers.descLangOriginal">Original</option>
-            <option value="english" data-i18n="servers.descLangEnglish">Anglais</option>
-            <option value="french" data-i18n="servers.descLangFrench">Français</option>
-            <option value="turkish" data-i18n="servers.descLangTurkish">Turc</option>
-            <option value="ukrainian" data-i18n="servers.descLangUkrainian">Ukrainien</option>
-            <option value="russian" data-i18n="servers.descLangRussian">Russe</option>
-          </select>
+          <button type="button" id="server-filters-toggle" class="btn btn-secondary filters-toggle" aria-expanded="false" aria-controls="filters-panel">
+            <svg class="icon" aria-hidden="true"><use href="#i-filter"></use></svg><span data-i18n="servers.filters">Filtres</span><span id="active-filters-count" class="filters-count" hidden></span>
+          </button>
+          <span id="servers-count" class="servers-count"></span>
         </div>
-        <span id="servers-count" class="servers-count"></span>
+        <div class="filters-backdrop" id="filters-backdrop" hidden></div>
+        <div class="filters-panel" id="filters-panel" role="group" aria-label="Filtres des serveurs" data-i18n-aria-label="servers.filtersLabel">
+          <div class="filters-panel-head">
+            <span data-i18n="servers.filters">Filtres</span>
+            <button type="button" class="filters-close" id="server-filters-close" aria-label="Fermer les filtres" data-i18n-aria-label="servers.closeFilters"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
+          </div>
+          <div class="filters-grid">
+            <label class="filter-field">
+              <span class="filter-label" data-i18n="servers.filterModeLabel">Mode de jeu</span>
+              <select id="filter-mode" class="filter-select" aria-label="Filtrer par mode" data-i18n-aria-label="servers.filterModeLabel">
+                <option value="all" data-i18n="servers.filterAll">Tous les serveurs</option>
+                <option value="creative" data-i18n="servers.modeCreative">Créatif</option>
+                <option value="survival" data-i18n="servers.modeSurvival">Survie</option>
+                <option value="pvp" data-i18n="servers.modePvp">PvP</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span class="filter-label" data-i18n="servers.filterAgeLabel">Âge</span>
+              <select id="filter-adult" class="filter-select" aria-label="Filtrer par âge" data-i18n-aria-label="servers.filterAgeLabel">
+                <option value="all" data-i18n="servers.filterAllAges">Tous les âges</option>
+                <option value="adult" data-i18n="servers.filterAdult">18+</option>
+                <option value="minor" data-i18n="servers.filterMinor">-18</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span class="filter-label" data-i18n="servers.filterCountryLabel">Pays</span>
+              <select id="filter-country" class="filter-select" aria-label="Filtrer par pays" data-i18n-aria-label="servers.filterCountryLabel">
+                <option value="all" data-i18n="servers.allCountries">Tous les pays</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span class="filter-label" data-i18n="servers.filterDescLangLabel">Langue des descriptions</span>
+              <select id="desc-lang" class="filter-select" aria-label="Langue des descriptions" data-i18n-aria-label="servers.filterDescLangLabel">
+                <option value="original" data-i18n="servers.descLangOriginal">Original</option>
+                <option value="english" data-i18n="servers.descLangEnglish">Anglais</option>
+                <option value="french" data-i18n="servers.descLangFrench">Français</option>
+                <option value="turkish" data-i18n="servers.descLangTurkish">Turc</option>
+                <option value="ukrainian" data-i18n="servers.descLangUkrainian">Ukrainien</option>
+                <option value="russian" data-i18n="servers.descLangRussian">Russe</option>
+              </select>
+            </label>
+          </div>
+          <div class="filters-panel-foot">
+            <button type="button" id="server-filters-reset" class="btn btn-ghost" data-i18n="servers.resetFilters">Réinitialiser</button>
+            <button type="button" id="server-filters-apply" class="btn btn-primary" data-i18n="servers.applyFilters">Voir les résultats</button>
+          </div>
+        </div>
+        <div id="active-filters" class="active-filters" hidden></div>
       </div>
    <!--   <p class="servers-data-date" data-i18n="servers.dataDate">Date des données : 30/07/2026</p> -->
       <div id="servers-container" class="servers-grid">
@@ -940,6 +1095,7 @@
       </div>
       <div id="stats-status" class="stats-status" hidden></div>
       <div id="stats-kpis" class="stats-kpis"></div>
+      <button type="button" id="stats-kpi-toggle" class="btn btn-secondary stats-kpi-toggle" aria-expanded="false" data-i18n="stats.showMore">Afficher plus d’indicateurs</button>
       <div class="stats-card">
         <div class="stats-card-head">
           <h2 data-i18n="stats.chartServers">Serveurs</h2>
@@ -960,42 +1116,50 @@
           <span id="stats-count" class="stats-count"></span>
         </div>
         <div id="stats-table" class="stats-table-wrap"></div>
+        <button type="button" id="stats-table-toggle" class="btn btn-secondary stats-table-toggle" aria-expanded="false" hidden>Voir tous les relevés</button>
       </div>
     </section>
-    <!-- Le jeu / The Game (Télécharger + Info du jeu) -->
+    <!-- Le jeu / The Game : deux sections distinctes, Télécharger et Réseau. -->
     <section id="page-le-jeu" class="page">
       <div class="page-header">
         <h1 class="porthole-title" data-i18n="nav.theGame">Le jeu</h1>
-        <p data-i18n="download.subtitle">Téléchargez MultiCraft pour Android ou Windows et choisissez la version de votre choix.</p>
+        <p data-i18n="download.subtitle">Téléchargez MultiCraft pour Android et choisissez la version de votre choix.</p>
       </div>
-      <div class="download-grid">
-        <article class="download-card">
-          <div class="download-icon" aria-hidden="true">🤖</div>
-          <h2 data-i18n="download.androidTitle">Android</h2>
-          <p data-i18n="download.androidDesc">Fichier APK à installer sur votre appareil Android.</p>
-          <label class="download-version-label" for="android-version-select" data-i18n="download.chooseVersion">Choisir la version</label>
-          <select id="android-version-select" class="filter-select download-version-select"></select>
-          <a id="android-download-btn" href="#" class="btn btn-primary download-btn"data-i18n="download.btnAndroid">Télécharger pour Android</a>
-        </article>
-<!-- In comment because MultiCraft removed their Windows version... -->
-     <!--   <article class="download-card">
-          <div class="download-icon" aria-hidden="true">🪟</div>
-          <h2 data-i18n="download.windowsTitle">Windows</h2>
-          <p data-i18n="download.windowsDesc">Installateur à exécuter sur votre PC Windows.</p>
-          <label class="download-version-label" for="windows-version-select" data-i18n="download.chooseVersion">Choisir la version</label>
-          <select id="windows-version-select" class="filter-select download-version-select"></select>
-          <a id="windows-download-btn" href="#" class="btn btn-primary download-btn"data-i18n="download.btnWindows">Télécharger pour Windows</a>
-        </article> -->
-      </div>
-      <div class="page-header page-header-secondary">
-        <h2 class="porthole-title" data-i18n="nav.gameInfo">Serveurs physiques</h2>
-        <p data-i18n="gameInfo.subtitle">Liste des serveurs physiques de MultiCraft.</p>
-      </div>
-      <div class="lag-test-toolbar">
-        <button id="open-lag-test-btn" class="btn btn-primary lag-test-open-btn" data-i18n="lagTest.btnOpen">
-          <span class="lag-test-icon">📡</span> Tester la latence </button>
-      </div>
-      <div id="datacenters-container" class="datacenters-grid"></div>
+      <section class="game-section" id="telecharger" aria-labelledby="game-download-title">
+        <h2 class="game-section-title" id="game-download-title" data-i18n="download.sectionTitle">Télécharger</h2>
+        <p class="game-section-sub" data-i18n="download.sectionSub">Choisissez la version Android qui vous convient, puis lancez l’installation.</p>
+        <div class="download-grid">
+          <article class="download-card">
+            <div class="download-card-head">
+              <div class="download-icon" aria-hidden="true"><svg class="icon"><use href="#i-smartphone"></use></svg></div>
+              <div>
+                <h3 class="download-card-title" data-i18n="download.androidTitle">Android</h3>
+                <p data-i18n="download.androidDesc">Fichier APK à installer sur votre appareil Android.</p>
+              </div>
+            </div>
+            <label class="download-version-label" for="android-version-select" data-i18n="download.chooseVersion">Choisir la version</label>
+            <select id="android-version-select" class="filter-select download-version-select"></select>
+            <a id="android-download-btn" href="#" class="btn btn-primary download-btn"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span data-i18n="download.btnAndroid">Télécharger pour Android</span></a>
+          </article>
+        </div>
+      </section>
+      <section class="game-section game-network" id="reseau" aria-labelledby="game-network-title">
+        <div class="page-header page-header-secondary">
+          <p class="section-eyebrow" data-i18n="gameInfo.eyebrow">Réseau</p>
+          <h2 class="porthole-title" id="game-network-title" data-i18n="gameInfo.networkTitle">Latence et serveurs physiques</h2>
+          <p data-i18n="gameInfo.subtitle">Liste des serveurs physiques de MultiCraft.</p>
+        </div>
+        <div class="network-toolbar">
+          <div class="network-copy">
+            <h3 data-i18n="lagTest.cardTitle">Tester votre latence</h3>
+            <p data-i18n="lagTest.cardDesc">Mesurez le temps de réponse entre votre connexion et les serveurs de test MultiCraft.</p>
+          </div>
+          <button id="open-lag-test-btn" class="btn btn-primary lag-test-open-btn">
+            <svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg><span data-i18n="lagTest.btnOpen">Tester la latence</span>
+          </button>
+        </div>
+        <div id="datacenters-container" class="datacenters-grid datacenters-compact"></div>
+      </section>
     </section>
     <!-- Page Compte Deblock / Deblock Account page -->
     <!-- Calendrier de l'avent — section retirée du DOM hors décembre par js/advent.js -->
@@ -1042,13 +1206,13 @@
               <label for="deblock-password" data-i18n="deblock.password">Mot de passe</label>
               <div class="deblock-password-row">
                 <input type="password" id="deblock-password" class="review-input" placeholder="••••••••" autocomplete="current-password">
-                <button type="button" id="deblock-password-toggle" class="deblock-password-toggle" aria-label="Afficher le mot de passe">👁</button>
+                <button type="button" id="deblock-password-toggle" class="deblock-password-toggle" aria-label="Afficher le mot de passe"><svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg></button>
               </div>
             </div>
             <button id="deblock-login-submit" class="btn btn-primary" style="width:100%;margin-top:0.75rem;" data-i18n="deblock.loginBtn">Se connecter</button>
             <p class="deblock-auth-switch" style="margin-top:0.75rem;font-size:0.82rem;color:var(--text-muted);text-align:center;">
               <span data-i18n="deblock.noAccount">Pas encore de compte ?</span>
-              <a href="#" id="deblock-show-signup" style="color:var(--green);" data-i18n="deblock.createAccount">Créer un compte</a>
+              <a href="#" id="deblock-show-signup" class="auth-link" data-i18n="deblock.createAccount">Créer un compte</a>
             </p>
             <p style="margin-top:0.4rem;font-size:0.75rem;text-align:center;">
               <a href="#" id="deblock-show-forgot" style="color:var(--text-dim);" data-i18n="deblock.forgotPassword">Mot de passe oublié ?</a>
@@ -1280,7 +1444,7 @@
           <button type="button" id="modal-copy-btn" class="btn btn-primary btn-copy"data-i18n="modal.copy">Copier</button>
         </div>
         <div class="modal-actions">
-          <button type="button" id="modal-share-btn" class="btn btn-ghost" data-i18n="modal.share">🔗 Partager</button>
+          <button type="button" id="modal-share-btn" class="btn btn-ghost"><svg class="icon" aria-hidden="true"><use href="#i-share"></use></svg><span data-i18n="modal.share">Partager</span></button>
           <button type="button" id="modal-close-btn-2" class="btn btn-ghost modal-close-bottom"data-i18n="modal.close">Fermer</button>
         </div>
         <div id="modal-reviews-section" class="modal-reviews-section"></div>
@@ -1334,8 +1498,9 @@
       </svg>
       <span id="chat-badge" class="chat-badge" hidden></span>
     </button>
-    <!-- Fenêtre de chat -->
-    <div id="chat-window" class="chat-window" hidden>
+    <div class="chat-backdrop" id="chat-backdrop" hidden></div>
+    <!-- Fenêtre de chat : panneau inférieur sur mobile, fenêtre flottante sur desktop -->
+    <div id="chat-window" class="chat-window" role="dialog" aria-label="Chat global" hidden>
       <!-- Header -->
       <div class="chat-header">
         <div class="chat-header-left">
@@ -1347,15 +1512,15 @@
               <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
             </svg>
           </button>
-          <button id="chat-close-btn" class="chat-close-btn" aria-label="Fermer le chat">✕</button>
+          <button id="chat-close-btn" class="chat-close-btn" aria-label="Fermer le chat"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
         </div>
       </div>
       <!-- Tab bar -->
       <div class="chat-tabs" id="chat-tabs">
-        <button class="chat-tab active" data-tab="global" onclick="switchChatTab('global')">🌍 GLOBAL</button>
-        <button class="chat-tab" data-tab="french" onclick="switchChatTab('french')">🇫🇷 FR</button>
-        <button class="chat-tab" data-tab="english" onclick="switchChatTab('english')">🇬🇧 EN</button>
-        <button class="chat-tab" data-tab="private" onclick="switchChatTab('private')" id="private-tab" hidden>💬 PRIVÉ</button>
+        <button class="chat-tab active" data-tab="global" onclick="switchChatTab('global')"><span>Global</span></button>
+        <button class="chat-tab" data-tab="french" onclick="switchChatTab('french')"><span>Français</span></button>
+        <button class="chat-tab" data-tab="english" onclick="switchChatTab('english')"><span>English</span></button>
+        <button class="chat-tab" data-tab="private" onclick="switchChatTab('private')" id="private-tab" hidden><span>Privé</span></button>
       </div>
       <!-- Messages -->
       <div id="chat-messages" class="chat-messages">
@@ -1392,7 +1557,7 @@
     <div class="modal-box lag-test-modal-box" role="dialog" aria-modal="true" aria-labelledby="lag-test-modal-title">
       <button type="button" class="modal-close" id="lag-test-modal-close" data-i18n-aria-label="modal.close" aria-label="Fermer">✕</button>
       <p class="modal-eyebrow" data-i18n="lagTest.eyebrow">Test de latence</p>
-      <h2 id="lag-test-modal-title" data-i18n="lagTest.title">📡 Tester la latence</h2>
+      <h2 id="lag-test-modal-title" data-i18n="lagTest.title">Tester la latence</h2>
       <p class="lag-test-subtitle" data-i18n="lagTest.subtitle">Veuillez choisir un lieu pour faire le test.</p>
       <div class="lag-test-select-row">
         <label class="lag-test-label" data-i18n="lagTest.selectLabel">Serveur de test</label>
@@ -1452,6 +1617,7 @@
   <script defer src="/js/advent.js"></script>
   <script defer src="/js/sleigh.js"></script>
   <script defer src="/js/santa.js"></script>
+<script defer src="/js/ux.js"></script>
 <script defer src="/script.js"></script>
 <script defer src="/banner.js"></script>
   <!-- 100% privacy-first analytics -->

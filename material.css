@@ -2108,8 +2108,7 @@ html.theme-material md-circular-progress {
 }
 
 html.theme-material .lag-test-progress {
-  width: 48px;
-  height: 48px;
+  --mc-loader-size: 52px;
 }
 
 html.theme-material .error-state,

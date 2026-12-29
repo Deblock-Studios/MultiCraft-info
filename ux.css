@@ -151,57 +151,130 @@ html:not(.theme-material) * {
   scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
 }
 
-/* ── Indicateur de chargement expressif (formes qui tournent et changent) ── */
+/* ── Indicateur de chargement « portail MultiCraft » ──────────────────────
+   Médaillon central « MC » (police MultiCraft) entouré de trois cubes voxel
+   en orbite sur une piste discrète. Couleurs et surfaces viennent des
+   variables du thème actif (--green, --bg-card) : thème Normal, Material
+   clair, sombre et AMOLED restent harmonisés. Animations limitées à
+   transform (orbite, respiration) : fluide, légère, sans image ni script. */
 .mc-loader {
-  display: block;
-  width: 42px;
-  height: 42px;
+  --mc-l-accent: var(--green, #22c55e);
+  --mc-l-surface: var(--bg-card, #11161c);
+  --mc-l-rim: color-mix(in srgb, var(--mc-l-accent) 26%, transparent);
+  --mc-l-glow: color-mix(in srgb, var(--mc-l-accent) 16%, transparent);
+  --mc-l-shadow: color-mix(in srgb, #000 22%, transparent);
+  --mc-loader-size: 56px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--mc-loader-size);
+  height: var(--mc-loader-size);
   margin: 0 auto 0.85rem;
   flex-shrink: 0;
-  background: var(--green, #22c55e);
-  border: 0;
-  border-radius: 0;
-  clip-path: polygon(50.00% 4.00%, 61.50% 7.08%, 73.00% 10.16%, 81.42% 18.58%, 89.84% 27.00%, 92.92% 38.50%, 96.00% 50.00%, 92.92% 61.50%, 89.84% 73.00%, 81.42% 81.42%, 73.00% 89.84%, 61.50% 92.92%, 50.00% 96.00%, 38.50% 92.92%, 27.00% 89.84%, 18.58% 81.42%, 10.16% 73.00%, 7.08% 61.50%, 4.00% 50.00%, 7.08% 38.50%, 10.16% 27.00%, 18.58% 18.58%, 27.00% 10.16%, 38.50% 7.08%);
-  transform-origin: center;
-  animation: mc-loader-morph 3.4s linear infinite;
-  will-change: transform, clip-path;
+  font-size: 0;
+  line-height: 1;
+  background: radial-gradient(circle at 50% 50%, var(--mc-l-glow) 0%, transparent 66%);
+  border: 1px dashed color-mix(in srgb, var(--mc-l-accent) 22%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+  user-select: none;
 }
 .mc-loader.lag-test-progress {
-  width: 48px;
-  height: 48px;
-  margin: 0 auto 0.85rem;
+  --mc-loader-size: 52px;
+}
+.updates-sentinel .mc-loader,
+.servers-sentinel .mc-loader {
+  --mc-loader-size: 42px;
+  margin-bottom: 0.5rem;
 }
 .reviews-spinner .mc-loader {
-  width: 24px;
-  height: 24px;
+  --mc-loader-size: 28px;
   margin: 0;
 }
+/* Trois cubes voxel en orbite : un pseudo transparent dont les ombres
+   portent les cubes, ce qui garde un seul élément HTML et une seule
+   transformation animée. */
+.mc-loader::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--mc-loader-size) * 0.14);
+  height: calc(var(--mc-loader-size) * 0.14);
+  margin: calc(var(--mc-loader-size) * -0.07) 0 0 calc(var(--mc-loader-size) * -0.07);
+  border-radius: calc(var(--mc-loader-size) * 0.035);
+  background: transparent;
+  box-shadow:
+    0 calc(var(--mc-loader-size) * -0.4) 0 0 var(--mc-l-accent),
+    calc(var(--mc-loader-size) * 0.346) calc(var(--mc-loader-size) * 0.2) 0 0
+      color-mix(in srgb, var(--mc-l-accent) 68%, var(--mc-l-surface)),
+    calc(var(--mc-loader-size) * -0.346) calc(var(--mc-loader-size) * 0.2) 0 0
+      color-mix(in srgb, var(--mc-l-accent) 42%, var(--mc-l-surface));
+  animation: mc-loader-orbit 2.8s linear infinite;
+  will-change: transform;
+}
+/* Médaillon central : monogramme MultiCraft sur la surface des cartes. */
+.mc-loader::after {
+  content: 'MC';
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: calc(var(--mc-loader-size) * 0.54);
+  height: calc(var(--mc-loader-size) * 0.54);
+  border-radius: calc(var(--mc-loader-size) * 0.18);
+  background: var(--mc-l-surface);
+  color: var(--mc-l-accent);
+  font-family: var(--font-display, 'MultiCraftFont'), 'MultiCraftFont', sans-serif;
+  font-size: calc(var(--mc-loader-size) * 0.24);
+  font-weight: normal;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-indent: 0.02em;
+  box-shadow:
+    0 0 0 calc(var(--mc-loader-size) * 0.018) var(--mc-l-rim),
+    0 calc(var(--mc-loader-size) * 0.07) calc(var(--mc-loader-size) * 0.18) var(--mc-l-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  animation: mc-loader-breathe 2.8s ease-in-out infinite;
+  will-change: transform;
+}
+.reviews-spinner .mc-loader::after {
+  font-size: calc(var(--mc-loader-size) * 0.3);
+  letter-spacing: 0;
+  text-indent: 0;
+}
+/* Material : médaillon plus plat et piste continue, comme les surfaces
+   tonales du thème ; la couleur suit l'accent choisi (--m3-primary). */
 html.theme-material .mc-loader {
-  width: 46px;
-  height: 46px;
-  background: var(--m3-primary, var(--green, #22c55e));
+  --mc-loader-size: 58px;
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--mc-l-accent) 16%, transparent);
+}
+html.theme-material .mc-loader.lag-test-progress {
+  --mc-loader-size: 52px;
+}
+html.theme-material .updates-sentinel .mc-loader,
+html.theme-material .servers-sentinel .mc-loader {
+  --mc-loader-size: 42px;
 }
 html.theme-material .reviews-spinner .mc-loader {
-  width: 24px;
-  height: 24px;
+  --mc-loader-size: 28px;
 }
-/* Polygones réguliers de 12, 10, 8, 7, 6, 5, 4 puis 3 côtés, et retour :
-   plus de formes et davantage de côtés que l'ancien carré. */
-@keyframes mc-loader-morph {
-  0% { clip-path: polygon(50.00% 4.00%, 61.50% 7.08%, 73.00% 10.16%, 81.42% 18.58%, 89.84% 27.00%, 92.92% 38.50%, 96.00% 50.00%, 92.92% 61.50%, 89.84% 73.00%, 81.42% 81.42%, 73.00% 89.84%, 61.50% 92.92%, 50.00% 96.00%, 38.50% 92.92%, 27.00% 89.84%, 18.58% 81.42%, 10.16% 73.00%, 7.08% 61.50%, 4.00% 50.00%, 7.08% 38.50%, 10.16% 27.00%, 18.58% 18.58%, 27.00% 10.16%, 38.50% 7.08%); transform: rotate(0deg); }
-  7.692% { clip-path: polygon(50.00% 4.00%, 61.27% 7.66%, 72.53% 11.32%, 81.22% 18.54%, 88.18% 28.12%, 93.75% 38.15%, 93.75% 50.00%, 93.75% 61.85%, 88.18% 71.88%, 81.22% 81.46%, 72.53% 88.68%, 61.27% 92.34%, 50.00% 96.00%, 38.73% 92.34%, 27.47% 88.68%, 18.78% 81.46%, 11.82% 71.88%, 6.25% 61.85%, 6.25% 50.00%, 6.25% 38.15%, 11.82% 28.12%, 18.78% 18.54%, 27.47% 11.32%, 38.73% 7.66%); transform: rotate(28deg); }
-  15.385% { clip-path: polygon(50.00% 4.00%, 60.84% 8.49%, 71.68% 12.98%, 82.53% 17.47%, 87.02% 28.32%, 91.51% 39.16%, 96.00% 50.00%, 91.51% 60.84%, 87.02% 71.68%, 82.53% 82.53%, 71.68% 87.02%, 60.84% 91.51%, 50.00% 96.00%, 39.16% 91.51%, 28.32% 87.02%, 17.47% 82.53%, 12.98% 71.68%, 8.49% 60.84%, 4.00% 50.00%, 8.49% 39.16%, 12.98% 28.32%, 17.47% 17.47%, 28.32% 12.98%, 39.16% 8.49%); transform: rotate(55deg); }
-  23.077% { clip-path: polygon(50.00% 4.00%, 60.49% 9.05%, 70.98% 14.10%, 81.47% 19.15%, 87.44% 27.81%, 90.04% 39.16%, 92.63% 50.51%, 93.81% 61.54%, 86.55% 70.64%, 79.29% 79.74%, 72.03% 88.84%, 61.64% 91.44%, 50.00% 91.44%, 38.36% 91.44%, 27.97% 88.84%, 20.71% 79.74%, 13.45% 70.64%, 6.19% 61.54%, 7.37% 50.51%, 9.96% 39.16%, 12.56% 27.81%, 18.53% 19.15%, 29.02% 14.10%, 39.51% 9.05%); transform: rotate(83deg); }
-  30.769% { clip-path: polygon(50.00% 4.00%, 59.96% 9.75%, 69.92% 15.50%, 79.88% 21.25%, 89.84% 27.00%, 89.84% 38.50%, 89.84% 50.00%, 89.84% 61.50%, 89.84% 73.00%, 79.88% 78.75%, 69.92% 84.50%, 59.96% 90.25%, 50.00% 96.00%, 40.04% 90.25%, 30.08% 84.50%, 20.12% 78.75%, 10.16% 73.00%, 10.16% 61.50%, 10.16% 50.00%, 10.16% 38.50%, 10.16% 27.00%, 20.12% 21.25%, 30.08% 15.50%, 40.04% 9.75%); transform: rotate(111deg); }
-  38.462% { clip-path: polygon(50.00% 4.00%, 59.11% 10.62%, 68.23% 17.24%, 77.34% 23.87%, 86.46% 30.49%, 93.05% 37.93%, 89.57% 48.64%, 86.09% 59.36%, 82.61% 70.07%, 79.13% 80.79%, 72.53% 87.21%, 61.27% 87.21%, 50.00% 87.21%, 38.73% 87.21%, 27.47% 87.21%, 20.87% 80.79%, 17.39% 70.07%, 13.91% 59.36%, 10.43% 48.64%, 6.95% 37.93%, 13.54% 30.49%, 22.66% 23.87%, 31.77% 17.24%, 40.89% 10.62%); transform: rotate(138deg); }
-  46.154% { clip-path: polygon(50.00% 4.00%, 57.67% 11.67%, 65.33% 19.33%, 73.00% 27.00%, 80.67% 34.67%, 88.33% 42.33%, 96.00% 50.00%, 88.33% 57.67%, 80.67% 65.33%, 73.00% 73.00%, 65.33% 80.67%, 57.67% 88.33%, 50.00% 96.00%, 42.33% 88.33%, 34.67% 80.67%, 27.00% 73.00%, 19.33% 65.33%, 11.67% 57.67%, 4.00% 50.00%, 11.67% 42.33%, 19.33% 34.67%, 27.00% 27.00%, 34.67% 19.33%, 42.33% 11.67%); transform: rotate(166deg); }
-  53.846% { clip-path: polygon(50.00% 4.00%, 54.98% 12.63%, 59.96% 21.25%, 64.94% 29.87%, 69.92% 38.50%, 74.90% 47.12%, 79.88% 55.75%, 84.86% 64.38%, 89.84% 73.00%, 79.88% 73.00%, 69.92% 73.00%, 59.96% 73.00%, 50.00% 73.00%, 40.04% 73.00%, 30.08% 73.00%, 20.12% 73.00%, 10.16% 73.00%, 15.14% 64.38%, 20.12% 55.75%, 25.10% 47.13%, 30.08% 38.50%, 35.06% 29.88%, 40.04% 21.25%, 45.02% 12.63%); transform: rotate(194deg); }
-  61.538% { clip-path: polygon(50.00% 4.00%, 57.67% 11.67%, 65.33% 19.33%, 73.00% 27.00%, 80.67% 34.67%, 88.33% 42.33%, 96.00% 50.00%, 88.33% 57.67%, 80.67% 65.33%, 73.00% 73.00%, 65.33% 80.67%, 57.67% 88.33%, 50.00% 96.00%, 42.33% 88.33%, 34.67% 80.67%, 27.00% 73.00%, 19.33% 65.33%, 11.67% 57.67%, 4.00% 50.00%, 11.67% 42.33%, 19.33% 34.67%, 27.00% 27.00%, 34.67% 19.33%, 42.33% 11.67%); transform: rotate(222deg); }
-  69.231% { clip-path: polygon(50.00% 4.00%, 59.11% 10.62%, 68.23% 17.24%, 77.34% 23.87%, 86.46% 30.49%, 93.05% 37.93%, 89.57% 48.64%, 86.09% 59.36%, 82.61% 70.07%, 79.13% 80.79%, 72.53% 87.21%, 61.27% 87.21%, 50.00% 87.21%, 38.73% 87.21%, 27.47% 87.21%, 20.87% 80.79%, 17.39% 70.07%, 13.91% 59.36%, 10.43% 48.64%, 6.95% 37.93%, 13.54% 30.49%, 22.66% 23.87%, 31.77% 17.24%, 40.89% 10.62%); transform: rotate(249deg); }
-  76.923% { clip-path: polygon(50.00% 4.00%, 59.96% 9.75%, 69.92% 15.50%, 79.88% 21.25%, 89.84% 27.00%, 89.84% 38.50%, 89.84% 50.00%, 89.84% 61.50%, 89.84% 73.00%, 79.88% 78.75%, 69.92% 84.50%, 59.96% 90.25%, 50.00% 96.00%, 40.04% 90.25%, 30.08% 84.50%, 20.12% 78.75%, 10.16% 73.00%, 10.16% 61.50%, 10.16% 50.00%, 10.16% 38.50%, 10.16% 27.00%, 20.12% 21.25%, 30.08% 15.50%, 40.04% 9.75%); transform: rotate(277deg); }
-  84.615% { clip-path: polygon(50.00% 4.00%, 60.84% 8.49%, 71.68% 12.98%, 82.53% 17.47%, 87.02% 28.32%, 91.51% 39.16%, 96.00% 50.00%, 91.51% 60.84%, 87.02% 71.68%, 82.53% 82.53%, 71.68% 87.02%, 60.84% 91.51%, 50.00% 96.00%, 39.16% 91.51%, 28.32% 87.02%, 17.47% 82.53%, 12.98% 71.68%, 8.49% 60.84%, 4.00% 50.00%, 8.49% 39.16%, 12.98% 28.32%, 17.47% 17.47%, 28.32% 12.98%, 39.16% 8.49%); transform: rotate(305deg); }
-  92.308% { clip-path: polygon(50.00% 4.00%, 61.27% 7.66%, 72.53% 11.32%, 81.22% 18.54%, 88.18% 28.12%, 93.75% 38.15%, 93.75% 50.00%, 93.75% 61.85%, 88.18% 71.88%, 81.22% 81.46%, 72.53% 88.68%, 61.27% 92.34%, 50.00% 96.00%, 38.73% 92.34%, 27.47% 88.68%, 18.78% 81.46%, 11.82% 71.88%, 6.25% 61.85%, 6.25% 50.00%, 6.25% 38.15%, 11.82% 28.12%, 18.78% 18.54%, 27.47% 11.32%, 38.73% 7.66%); transform: rotate(332deg); }
-  100% { clip-path: polygon(50.00% 4.00%, 61.50% 7.08%, 73.00% 10.16%, 81.42% 18.58%, 89.84% 27.00%, 92.92% 38.50%, 96.00% 50.00%, 92.92% 61.50%, 89.84% 73.00%, 81.42% 81.42%, 73.00% 89.84%, 61.50% 92.92%, 50.00% 96.00%, 38.50% 92.92%, 27.00% 89.84%, 18.58% 81.42%, 10.16% 73.00%, 7.08% 61.50%, 4.00% 50.00%, 7.08% 38.50%, 10.16% 27.00%, 18.58% 18.58%, 27.00% 10.16%, 38.50% 7.08%); transform: rotate(360deg); }
+html.theme-material .mc-loader::after {
+  box-shadow: 0 0 0 calc(var(--mc-loader-size) * 0.022) var(--mc-l-rim);
+}
+@keyframes mc-loader-orbit {
+  to { transform: rotate(360deg); }
+}
+@keyframes mc-loader-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mc-loader::before,
+  .mc-loader::after {
+    animation: none;
+  }
 }
 
 /* ── 2. Boutons et contrôles communs ─────────────────────────────────────── */

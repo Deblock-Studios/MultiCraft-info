@@ -1,5 +1,5 @@
 ---
-date: 2026-12-28
+date: 2026-12-29
 title: Überarbeitete Leaderboard-Benutzeroberfläche
 images: [1.jpg]
 ---

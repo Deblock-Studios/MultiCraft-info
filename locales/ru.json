@@ -58,6 +58,8 @@
   "servers.allCountries": "🌍 Все страны",
   "servers.sortRatingDesc": "Оценка (по убыванию)",
   "servers.sortRatingAsc": "Оценка (по возрастанию)",
+  "servers.sortUpdatedDesc": "Недавно обновлённые",
+  "servers.sortUpdatedAsc": "Давно не обновлявшиеся",
   "servers.sortNameAsc": "Название (А-Я)",
   "servers.sortNameDesc": "Название (Я-А)",
   "servers.filterAll": "Все серверы",

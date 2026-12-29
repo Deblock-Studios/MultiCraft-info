@@ -58,6 +58,8 @@
   "servers.allCountries": "🌍 সব দেশ",
   "servers.sortRatingDesc": "রেটিং (কমতে থাকা)",
   "servers.sortRatingAsc": "রেটিং (বাড়তে থাকা)",
+  "servers.sortUpdatedDesc": "সাম্প্রতিক আপডেট করা",
+  "servers.sortUpdatedAsc": "পুরনো আপডেট করা",
   "servers.sortNameAsc": "নাম (A-Z)",
   "servers.sortNameDesc": "নাম (Z-A)",
   "servers.filterAll": "সব সার্ভার",

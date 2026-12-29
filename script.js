@@ -2945,6 +2945,18 @@
           return sortType === 'name-asc' ? cmp : -cmp;
         });
       }
+    } else if (sortType === 'updated-desc' || sortType === 'updated-asc') {
+      // Tri par date de dernière mise à jour (updated_at), toujours local :
+      // les serveurs sans date valide restent à la fin.
+      if (!preserveSearchOrder) {
+        const dated = filtered.filter(function (s) { return getServerUpdatedAtDate(s) !== null; });
+        const undated = filtered.filter(function (s) { return getServerUpdatedAtDate(s) === null; });
+        dated.sort(function (a, b) {
+          const diff = getServerUpdatedAtDate(b).getTime() - getServerUpdatedAtDate(a).getTime();
+          return sortType === 'updated-desc' ? diff : -diff;
+        });
+        filtered = dated.concat(undated);
+      }
     }
     filteredServers = filtered;
   }
@@ -3127,13 +3139,18 @@
 
   // Date de dernière mise à jour du serveur (champ API `updated_at`, ISO 8601).
   // Renvoie un objet Date valide, ou null si le champ est absent ou invalide.
+  const _serverUpdatedAtCache = new WeakMap();
   function getServerUpdatedAtDate(server) {
     if (!server || typeof server !== 'object') return null;
+    if (_serverUpdatedAtCache.has(server)) return _serverUpdatedAtCache.get(server);
+    let result = null;
     const raw = server.updated_at;
-    if (typeof raw !== 'string' || !raw.trim()) return null;
-    const date = new Date(raw.trim());
-    if (isNaN(date.getTime())) return null;
-    return date;
+    if (typeof raw === 'string' && raw.trim()) {
+      const date = new Date(raw.trim());
+      if (!isNaN(date.getTime())) result = date;
+    }
+    _serverUpdatedAtCache.set(server, result);
+    return result;
   }
 
   // Formate une date dans la langue du site. Repli : langue de base, puis date

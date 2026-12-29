@@ -58,6 +58,8 @@
   "servers.allCountries": "🌍 所有国家",
   "servers.sortRatingDesc": "评分（降序）",
   "servers.sortRatingAsc": "评分（升序）",
+  "servers.sortUpdatedDesc": "最近更新",
+  "servers.sortUpdatedAsc": "最早更新",
   "servers.sortNameAsc": "名称（A-Z）",
   "servers.sortNameDesc": "名称（Z-A）",
   "servers.filterAll": "所有服务器",

@@ -58,6 +58,8 @@
   "servers.allCountries": "🌍 An holl broioù",
   "servers.sortRatingDesc": "Notenn (war ziskenn)",
   "servers.sortRatingAsc": "Notenn (war gresk)",
+  "servers.sortUpdatedDesc": "Hizivaet nevez",
+  "servers.sortUpdatedAsc": "Hizivaet pell zo",
   "servers.sortNameAsc": "Anv (A-Z)",
   "servers.sortNameDesc": "Anv (Z-A)",
   "servers.filterAll": "An holl servijerioù",

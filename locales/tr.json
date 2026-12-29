@@ -58,6 +58,8 @@
   "servers.allCountries": "🌍 Tüm ülkeler",
   "servers.sortRatingDesc": "Puan (azalan)",
   "servers.sortRatingAsc": "Puan (artan)",
+  "servers.sortUpdatedDesc": "En son güncellenenler",
+  "servers.sortUpdatedAsc": "En eskiden güncellenenler",
   "servers.sortNameAsc": "Ad (A-Z)",
   "servers.sortNameDesc": "Ad (Z-A)",
   "servers.filterAll": "Tüm sunucular",

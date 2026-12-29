@@ -58,6 +58,8 @@
   "servers.allCountries": "🌍 كل البلدان",
   "servers.sortRatingDesc": "التقييم (تنازلي)",
   "servers.sortRatingAsc": "التقييم (تصاعدي)",
+  "servers.sortUpdatedDesc": "المحدثة مؤخرًا",
+  "servers.sortUpdatedAsc": "الأقدم تحديثًا",
   "servers.sortNameAsc": "الاسم (A-Z)",
   "servers.sortNameDesc": "الاسم (Z-A)",
   "servers.filterAll": "كل الخوادم",

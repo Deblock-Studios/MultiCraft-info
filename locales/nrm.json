@@ -58,6 +58,8 @@
   "servers.allCountries": "🌍 Tous les pays",
   "servers.sortRatingDesc": "Note (décroissant)",
   "servers.sortRatingAsc": "Note (croissant)",
+  "servers.sortUpdatedDesc": "Pus récemment mis à jour",
+  "servers.sortUpdatedAsc": "Pus anciennement mis à jour",
   "servers.sortNameAsc": "Nom (A-Z)",
   "servers.sortNameDesc": "Nom (Z-A)",
   "servers.filterAll": "Tous les serveurs",

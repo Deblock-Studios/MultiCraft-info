@@ -881,6 +881,8 @@
           <select id="sort-by" class="filter-select" aria-label="Trier les serveurs">
             <option value="rating-desc" data-i18n="servers.sortRatingDesc">Note (décroissant)</option>
             <option value="rating-asc" data-i18n="servers.sortRatingAsc">Note (croissant)</option>
+            <option value="updated-desc" data-i18n="servers.sortUpdatedDesc">Plus récemment mis à jour</option>
+            <option value="updated-asc" data-i18n="servers.sortUpdatedAsc">Plus anciennement mis à jour</option>
             <option value="name-asc" data-i18n="servers.sortNameAsc">Nom (A-Z)</option>
             <option value="name-desc" data-i18n="servers.sortNameDesc">Nom (Z-A)</option>
           </select>
@@ -1262,23 +1264,27 @@
   </footer>
   <!-- Pop-up code d'invitation / Server modal -->
   <div id="server-modal" class="modal-overlay" hidden>
-    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-server-name">
+    <div class="modal-box server-modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-server-name">
       <button type="button" class="modal-close" id="modal-close-btn" data-i18n-aria-label="modal.close" aria-label="Fermer">✕</button>
-      <p class="modal-eyebrow" data-i18n="modal.serverInfo">Informations du serveur</p>
-      <h2 id="modal-server-name" data-i18n="modal.server">Serveur</h2>
-      <div class="modal-body">
-        <!-- Filled dynamically by JS -->
+      <div class="modal-head">
+        <p class="modal-eyebrow" data-i18n="modal.serverInfo">Informations du serveur</p>
+        <h2 id="modal-server-name" data-i18n="modal.server">Serveur</h2>
       </div>
-      <p class="modal-label" data-i18n="modal.inviteCode">Code d'invitation</p>
-      <div class="modal-code-row">
-        <code id="modal-code" class="modal-code"></code>
-        <button type="button" id="modal-copy-btn" class="btn btn-primary btn-copy"data-i18n="modal.copy">Copier</button>
+      <div class="modal-scroll">
+        <div class="modal-body">
+          <!-- Filled dynamically by JS -->
+        </div>
+        <p class="modal-label" data-i18n="modal.inviteCode">Code d'invitation</p>
+        <div class="modal-code-row">
+          <code id="modal-code" class="modal-code"></code>
+          <button type="button" id="modal-copy-btn" class="btn btn-primary btn-copy"data-i18n="modal.copy">Copier</button>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="modal-share-btn" class="btn btn-ghost" data-i18n="modal.share">🔗 Partager</button>
+          <button type="button" id="modal-close-btn-2" class="btn btn-ghost modal-close-bottom"data-i18n="modal.close">Fermer</button>
+        </div>
+        <div id="modal-reviews-section" class="modal-reviews-section"></div>
       </div>
-      <div class="modal-actions">
-        <button type="button" id="modal-share-btn" class="btn btn-ghost" data-i18n="modal.share">🔗 Partager</button>
-        <button type="button" id="modal-close-btn-2" class="btn btn-ghost modal-close-bottom"data-i18n="modal.close">Fermer</button>
-      </div>
-      <div id="modal-reviews-section" class="modal-reviews-section"></div>
     </div>
   </div>
   <!-- Pop-up liste des joueurs / Players modal -->

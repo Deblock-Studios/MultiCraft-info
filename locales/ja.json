@@ -58,6 +58,8 @@
   "servers.allCountries": "🌍 すべての国",
   "servers.sortRatingDesc": "評価（降順）",
   "servers.sortRatingAsc": "評価（昇順）",
+  "servers.sortUpdatedDesc": "最近更新された順",
+  "servers.sortUpdatedAsc": "更新が古い順",
   "servers.sortNameAsc": "名前（A-Z）",
   "servers.sortNameDesc": "名前（Z-A）",
   "servers.filterAll": "すべてのサーバー",

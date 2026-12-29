@@ -58,6 +58,8 @@
   "servers.allCountries": "🌍 Alle landen",
   "servers.sortRatingDesc": "Beoordeling (aflopend)",
   "servers.sortRatingAsc": "Beoordeling (oplopend)",
+  "servers.sortUpdatedDesc": "Meest recent bijgewerkt",
+  "servers.sortUpdatedAsc": "Langst niet bijgewerkt",
   "servers.sortNameAsc": "Naam (A-Z)",
   "servers.sortNameDesc": "Naam (Z-A)",
   "servers.filterAll": "Alle servers",

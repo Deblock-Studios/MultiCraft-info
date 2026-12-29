@@ -58,6 +58,8 @@
   "servers.allCountries": "🌍 Semua negara",
   "servers.sortRatingDesc": "Peringkat (menurun)",
   "servers.sortRatingAsc": "Peringkat (menaik)",
+  "servers.sortUpdatedDesc": "Terbaru diperbarui",
+  "servers.sortUpdatedAsc": "Terlama diperbarui",
   "servers.sortNameAsc": "Nama (A-Z)",
   "servers.sortNameDesc": "Nama (Z-A)",
   "servers.filterAll": "Semua server",

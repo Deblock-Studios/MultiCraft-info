@@ -58,6 +58,8 @@
   "servers.allCountries": "🌍 모든 국가",
   "servers.sortRatingDesc": "평점 (내림차순)",
   "servers.sortRatingAsc": "평점 (오름차순)",
+  "servers.sortUpdatedDesc": "최근 업데이트순",
+  "servers.sortUpdatedAsc": "오래된 업데이트순",
   "servers.sortNameAsc": "이름 (A-Z)",
   "servers.sortNameDesc": "이름 (Z-A)",
   "servers.filterAll": "모든 서버",

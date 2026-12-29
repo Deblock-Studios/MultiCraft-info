@@ -58,6 +58,8 @@
   "servers.allCountries": "🌍 सभी देश",
   "servers.sortRatingDesc": "रेटिंग (घटती हुई)",
   "servers.sortRatingAsc": "रेटिंग (बढ़ती हुई)",
+  "servers.sortUpdatedDesc": "हाल में अपडेट किए गए",
+  "servers.sortUpdatedAsc": "पहले अपडेट किए गए",
   "servers.sortNameAsc": "नाम (A-Z)",
   "servers.sortNameDesc": "नाम (Z-A)",
   "servers.filterAll": "सभी सर्वर",

@@ -68,6 +68,8 @@
   "servers.filterAdult": "18+",
   "servers.filterMinor": "-18",
   "servers.dataDate": "تاريخ البيانات: 30/07/2026",
+  "servers.updatedAt": "تم التحديث في {date}",
+  "servers.updatedAtLabel": "آخر تحديث",
   "servers.empty": "لا يوجد خادم يطابق بحثك.",
   "servers.errorLoad": "لا يمكن الوصول إلى قائمة الخوادم. تحقق مما إذا كانت تعمل على صفحة الحالة الخاصة بنا.",
   "servers.errorBtn": "صفحة الحالة",

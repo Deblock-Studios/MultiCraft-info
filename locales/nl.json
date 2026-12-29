@@ -68,6 +68,8 @@
   "servers.filterAdult": "18+",
   "servers.filterMinor": "-18",
   "servers.dataDate": "Datum van gegevens: 30/07/2026",
+  "servers.updatedAt": "Bijgewerkt op {date}",
+  "servers.updatedAtLabel": "Laatste update",
   "servers.empty": "Geen enkele server komt overeen met je zoekopdracht.",
   "servers.errorLoad": "De serverlijst is niet bereikbaar. Controleer of alles werkt op onze statuspagina.",
   "servers.errorBtn": "Statuspagina",

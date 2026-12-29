@@ -68,6 +68,8 @@
   "servers.filterAdult": "18+",
   "servers.filterMinor": "-18",
   "servers.dataDate": "ডেটার তারিখ: 30/07/2026",
+  "servers.updatedAt": "{date}-এ আপডেট করা হয়েছে",
+  "servers.updatedAtLabel": "সর্বশেষ আপডেট",
   "servers.empty": "আপনার খোঁজের সঙ্গে কোনো সার্ভার মেলে না।",
   "servers.errorLoad": "সার্ভার তালিকা পাওয়া যাচ্ছে না। আমাদের স্ট্যাটাস পেজে দেখুন এটি কাজ করছে কি না।",
   "servers.errorBtn": "স্ট্যাটাস পেজ",

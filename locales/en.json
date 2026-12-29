@@ -68,6 +68,8 @@
   "servers.filterAdult": "18+",
   "servers.filterMinor": "-18",
   "servers.dataDate": "Data date: 30/07/2026",
+  "servers.updatedAt": "Updated on {date}",
+  "servers.updatedAtLabel": "Last update",
   "servers.empty": "No server matches your search.",
   "servers.errorLoad": "The server list is unreachable. Check if it is working on our Status page.",
   "servers.errorBtn": "Status page",

@@ -68,6 +68,8 @@
   "servers.filterAdult": "18+",
   "servers.filterMinor": "-18",
   "servers.dataDate": "Дата данных: 30/07/2026",
+  "servers.updatedAt": "Обновлено {date}",
+  "servers.updatedAtLabel": "Последнее обновление",
   "servers.empty": "Нет серверов, подходящих под ваш поиск.",
   "servers.errorLoad": "Список серверов недоступен. Проверьте, работает ли он на нашей странице Status.",
   "servers.errorBtn": "Страница Status",

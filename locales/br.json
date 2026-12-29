@@ -68,6 +68,8 @@
   "servers.filterAdult": "18+",
   "servers.filterMinor": "-18",
   "servers.dataDate": "Deiziad ar roadennoù : 30/07/2026",
+  "servers.updatedAt": "Hizivaet d'ar {date}",
+  "servers.updatedAtLabel": "Hizivadenn diwezhañ",
   "servers.empty": "Servijer ebet ne glot gant ho klask.",
   "servers.errorLoad": "N'haller ket tizhout roll ar servijerioù. Gwiriit ha mont a ra en-dro war hor pajenn Stad.",
   "servers.errorBtn": "Pajenn Stad",

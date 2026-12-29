@@ -68,6 +68,8 @@
   "servers.filterAdult": "18+",
   "servers.filterMinor": "-18",
   "servers.dataDate": "Date des données : 30/07/2026",
+  "servers.updatedAt": "Mis à jour le {date}",
+  "servers.updatedAtLabel": "Dernière mise à jour",
   "servers.empty": "Aucun serveur ne correspond à votre recherche.",
   "servers.errorLoad": "La liste des serveurs est inaccessible. Vérifiez si elle fonctionne sur notre page Status.",
   "servers.errorBtn": "Page Status",

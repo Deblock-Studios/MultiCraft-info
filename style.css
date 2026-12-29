@@ -1455,6 +1455,14 @@ md-circular-progress:not(:defined) {
   word-break: break-word;
 }
 
+.server-updated {
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Badge « Officiel » des serveurs de MultiCraft. C'est un vrai <button> (il ouvre
    la pop-up d'information), il faut donc neutraliser le style natif du navigateur.
    Même famille que les autres pastilles du site : bord arrondi, teinte du thème,

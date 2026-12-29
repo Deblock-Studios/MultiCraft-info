@@ -68,6 +68,8 @@
   "servers.filterAdult": "18+",
   "servers.filterMinor": "-18",
   "servers.dataDate": "데이터 날짜: 2026/07/30",
+  "servers.updatedAt": "업데이트: {date}",
+  "servers.updatedAtLabel": "마지막 업데이트",
   "servers.empty": "검색과 일치하는 서버가 없습니다.",
   "servers.errorLoad": "서버 목록에 접근할 수 없습니다. 상태 페이지에서 작동 여부를 확인하세요.",
   "servers.errorBtn": "상태 페이지",

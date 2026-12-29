@@ -68,6 +68,8 @@
   "servers.filterAdult": "18+",
   "servers.filterMinor": "-18",
   "servers.dataDate": "データ日付: 2026/07/30",
+  "servers.updatedAt": "更新日: {date}",
+  "servers.updatedAtLabel": "最終更新",
   "servers.empty": "検索に一致するサーバーはありません。",
   "servers.errorLoad": "サーバー一覧にアクセスできません。ステータスページで動作を確認してください。",
   "servers.errorBtn": "ステータスページ",

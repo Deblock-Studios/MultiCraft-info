@@ -3125,6 +3125,40 @@
     return OFFICIAL_SERVER_IDS.indexOf(id.trim().toUpperCase()) !== -1;
   }
 
+  // Date de dernière mise à jour du serveur (champ API `updated_at`, ISO 8601).
+  // Renvoie un objet Date valide, ou null si le champ est absent ou invalide.
+  function getServerUpdatedAtDate(server) {
+    if (!server || typeof server !== 'object') return null;
+    const raw = server.updated_at;
+    if (typeof raw !== 'string' || !raw.trim()) return null;
+    const date = new Date(raw.trim());
+    if (isNaN(date.getTime())) return null;
+    return date;
+  }
+
+  // Formate une date dans la langue du site. Repli : langue de base, puis date
+  // ISO brute (jamais « Invalid Date »).
+  function formatServerDate(date) {
+    const lang = (window.i18n && window.i18n.lang) || 'fr';
+    const options = { year: 'numeric', month: 'long', day: 'numeric' };
+    try {
+      return new Intl.DateTimeFormat(lang, options).format(date);
+    } catch (e) {
+      try {
+        return new Intl.DateTimeFormat(String(lang).split('-')[0], options).format(date);
+      } catch (err) {
+        return date.toISOString().slice(0, 10);
+      }
+    }
+  }
+
+  // Texte « Mis à jour le … » (traduit), ou chaîne vide si la date est absente/invalide.
+  function serverUpdatedAtText(server) {
+    const date = getServerUpdatedAtDate(server);
+    if (!date) return '';
+    return window.i18n.t('servers.updatedAt', { date: formatServerDate(date) });
+  }
+
   function renderServerCard(server) {
     const online = !!server.online;
     const players = (online ? (server.connected_players || 0) : 0) + ' / ' + (server.max_players != null ? server.max_players : '?');
@@ -3145,7 +3179,9 @@
     const officialBadge = isOfficialServer(server)
       ? '<button type="button" class="server-official btn-official" aria-haspopup="dialog">' + OFFICIAL_BADGE_ICON + escapeHtml(window.i18n.t('servers.officialBadge')) + '</button>'
       : '';
-    return '<article class="server-card"><div class="server-card-head"><div class="server-name-wrapper"><h2 class="server-name">' + name + '</h2><span class="server-location">📍 ' + escapeHtml(location) + '</span></div>' + officialBadge + '<!-- <span class="server-players' + (online ? '' : ' offline') + '"><span class="dot"></span>' + players + '</span> --></div>' + adminHtml + '<div class="server-meta-row">' + ratingHtml + adultHtml + modeHtml + '</div><p class="server-desc">' + description.substring(0, 100) + (description.length > 100 ? '...' : '') + '</p><div class="server-actions">' + discordBtn + '<!-- <button type="button" class="btn btn-players">' + window.i18n.t('servers.playersList') + '</button> --><button type="button" class="btn btn-primary btn-details" data-server-id="' + serverIdAttr + '">Détails</button></div></article>';
+    const updatedRaw = serverUpdatedAtText(server);
+    const updatedHtml = updatedRaw ? '<span class="server-updated">🕒 ' + escapeHtml(updatedRaw) + '</span>' : '';
+    return '<article class="server-card"><div class="server-card-head"><div class="server-name-wrapper"><h2 class="server-name">' + name + '</h2><span class="server-location">📍 ' + escapeHtml(location) + '</span>' + updatedHtml + '</div>' + officialBadge + '<!-- <span class="server-players' + (online ? '' : ' offline') + '"><span class="dot"></span>' + players + '</span> --></div>' + adminHtml + '<div class="server-meta-row">' + ratingHtml + adultHtml + modeHtml + '</div><p class="server-desc">' + description.substring(0, 100) + (description.length > 100 ? '...' : '') + '</p><div class="server-actions">' + discordBtn + '<!-- <button type="button" class="btn btn-players">' + window.i18n.t('servers.playersList') + '</button> --><button type="button" class="btn btn-primary btn-details" data-server-id="' + serverIdAttr + '">Détails</button></div></article>';
   }
 
   // Délégation d'événements : un seul écouteur sur le conteneur, posé une fois,
@@ -4028,7 +4064,11 @@
       const descOptions = DESC_LANG_OPTIONS.map(function (opt) {
         return { value: opt.value, label: window.i18n.t(opt.labelKey), selected: descLangValue === opt.value };
       }).map(function (opt) { return '<option value="' + opt.value + '"' + (opt.selected ? ' selected' : '') + '>' + escapeHtml(opt.label) + '</option>'; }).join('');
-      modalBody.innerHTML = '<div class="modal-details"><div class="modal-description"><h3>' + escapeHtml(window.i18n.t('modal.descriptionTitle')) + '</h3><p id="modal-description-text">' + escapeHtml(description) + '</p><div class="modal-desc-lang"><span class="modal-desc-lang-label">' + escapeHtml(window.i18n.t('servers.descLangLabel')) + '</span><select id="modal-desc-lang" class="modal-desc-lang-select" aria-label="' + escapeHtml(window.i18n.t('servers.descLangLabel')) + '">' + descOptions + '</select></div></div><div class="modal-info-grid"><!-- <div class="modal-info-item"><span class="modal-info-label">👥 Joueurs</span><span class="modal-info-value">' + players + ' / ' + maxPlayers + '</span></div> --><div class="modal-info-item"><span class="modal-info-label">👑 Administrateur</span><span class="modal-info-value">' + escapeHtml(adminName) + '</span></div><div class="modal-info-item"><span class="modal-info-label">📍 Localisation</span><span class="modal-info-value">' + escapeHtml(location) + '</span></div></div>' + (discordUrl ? '<div class="modal-deblock-link"><a href="' + escapeHtml(discordUrl) + '" target="_blank" rel="noopener noreferrer" class="btn btn-discord">' + DISCORD_ICON + '<span>' + escapeHtml(window.i18n.t('modal.joinDiscord')) + '</span></a></div>' : '') + '</div>';
+      const updatedDate = getServerUpdatedAtDate(server);
+      const updatedItemHtml = updatedDate
+        ? '<div class="modal-info-item modal-info-updated"><span class="modal-info-label">🕒 ' + escapeHtml(window.i18n.t('servers.updatedAtLabel')) + '</span><span class="modal-info-value">' + escapeHtml(formatServerDate(updatedDate)) + '</span></div>'
+        : '';
+      modalBody.innerHTML = '<div class="modal-details"><div class="modal-description"><h3>' + escapeHtml(window.i18n.t('modal.descriptionTitle')) + '</h3><p id="modal-description-text">' + escapeHtml(description) + '</p><div class="modal-desc-lang"><span class="modal-desc-lang-label">' + escapeHtml(window.i18n.t('servers.descLangLabel')) + '</span><select id="modal-desc-lang" class="modal-desc-lang-select" aria-label="' + escapeHtml(window.i18n.t('servers.descLangLabel')) + '">' + descOptions + '</select></div></div><div class="modal-info-grid"><!-- <div class="modal-info-item"><span class="modal-info-label">👥 Joueurs</span><span class="modal-info-value">' + players + ' / ' + maxPlayers + '</span></div> --><div class="modal-info-item"><span class="modal-info-label">👑 Administrateur</span><span class="modal-info-value">' + escapeHtml(adminName) + '</span></div><div class="modal-info-item"><span class="modal-info-label">📍 Localisation</span><span class="modal-info-value">' + escapeHtml(location) + '</span></div>' + updatedItemHtml + '</div>' + (discordUrl ? '<div class="modal-deblock-link"><a href="' + escapeHtml(discordUrl) + '" target="_blank" rel="noopener noreferrer" class="btn btn-discord">' + DISCORD_ICON + '<span>' + escapeHtml(window.i18n.t('modal.joinDiscord')) + '</span></a></div>' : '') + '</div>';
       const descLangSelect = document.getElementById('modal-desc-lang');
       if (descLangSelect) {
         descLangSelect.addEventListener('change', function () {

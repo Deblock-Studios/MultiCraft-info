@@ -68,6 +68,8 @@
   "servers.filterAdult": "18+",
   "servers.filterMinor": "-18",
   "servers.dataDate": "数据日期：2026/07/30",
+  "servers.updatedAt": "更新于 {date}",
+  "servers.updatedAtLabel": "最后更新",
   "servers.empty": "没有服务器符合你的搜索。",
   "servers.errorLoad": "无法访问服务器列表。请在我们的状态页面上检查是否正常运行。",
   "servers.errorBtn": "状态页面",

@@ -68,6 +68,8 @@
   "servers.filterAdult": "18+",
   "servers.filterMinor": "-18",
   "servers.dataDate": "डेटा की तारीख़: 30/07/2026",
+  "servers.updatedAt": "{date} को अपडेट किया गया",
+  "servers.updatedAtLabel": "अंतिम अपडेट",
   "servers.empty": "आपकी खोज से कोई सर्वर मेल नहीं खाता।",
   "servers.errorLoad": "सर्वर सूची उपलब्ध नहीं है। हमारे स्टेटस पेज पर जाँचें कि यह काम कर रही है या नहीं।",
   "servers.errorBtn": "स्टेटस पेज",

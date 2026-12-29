@@ -46,8 +46,11 @@
       langSwitcher.classList.add('lang-switcher-inline');
       langMount.appendChild(langSwitcher);
     }
-    const authWidget = document.getElementById('deblock-auth-widget');
-    if (authWidget && accountMount) accountMount.appendChild(authWidget);
+    // Le bouton Se connecter / l'avatar restent dans la barre supérieure.
+    // La section Compte du menu n'a plus de contrôle à déplacer : on la masque
+    // pour ne pas laisser un texte sans bouton.
+    const accountSection = document.querySelector('.app-menu-account-section');
+    if (accountSection && accountMount && !accountMount.childElementCount) accountSection.hidden = true;
 
     const langCurrent = document.getElementById('app-menu-lang-current');
 

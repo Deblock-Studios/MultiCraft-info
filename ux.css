@@ -100,6 +100,41 @@ html:not(.theme-material) .filters-panel-head {
 html.theme-material :focus-visible {
   outline-color: var(--md-sys-color-primary, #22c55e) !important;
 }
+
+/* Barres de recherche : pas de contour vert au focus (ni outline du champ,
+   ni anneau/box-shadow vert sur la barre). */
+.home-search input:focus,
+.home-search input:focus-visible,
+.updates-search input:focus,
+.updates-search input:focus-visible,
+.servers-toolbar .search-bar input:focus,
+.servers-toolbar .search-bar input:focus-visible,
+.search-bar input:focus,
+.search-bar input:focus-visible,
+.lag-test-popup-search:focus,
+.lag-test-popup-search:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.home-search:focus-within,
+.updates-search:focus-within,
+.servers-toolbar .search-bar:focus-within,
+.search-bar:focus-within {
+  border-color: var(--border-strong, rgba(255, 255, 255, 0.12)) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+html.theme-material .search-bar:focus-within,
+html.theme-material .home-search:focus-within,
+html.theme-material .updates-search:focus-within {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+html.theme-material .lag-test-popup-search:focus {
+  box-shadow: none !important;
+  outline: none !important;
+}
 input::placeholder,
 textarea::placeholder {
   color: var(--text-muted, #9aa6b5);
@@ -220,9 +255,20 @@ html:not(.theme-material) .btn-ghost:hover {
    menu par js/ux.js ; leurs conteneurs d'origine restent masqués. */
 .site-header .settings-switcher,
 .site-header .lang-switcher,
-.site-header .deblock-auth-widget,
 .site-header .nav-toggle {
   display: none !important;
+}
+
+/* Compte dans la barre supérieure : bouton Se connecter ou avatar + profil
+   lorsqu'un utilisateur est connecté. */
+.site-header .deblock-auth-widget {
+  display: flex;
+  align-items: center;
+  margin-left: 0;
+  flex-shrink: 0;
+}
+@media (max-width: 1100px) {
+  .site-header .deblock-auth-widget { margin-left: auto; }
 }
 
 html:not(.theme-material) .site-header .header-inner {
@@ -1597,6 +1643,13 @@ html:not(.theme-material) .filters-count { background: var(--primary-bg); color:
   border: none;
   background: rgba(0, 0, 0, 0.3);
 }
+
+/* #app crée un contexte d'empilement (z-index: 1). Quand les filtres sont
+   ouverts, on le place au-dessus du bouton de chat (z-index: 1000) pour que
+   le panneau de filtres et son voile passent devant la bulle de chat. */
+body.filters-sheet-open #app {
+  z-index: 1001;
+}
 .active-filters {
   display: flex;
   flex-wrap: wrap;
@@ -2313,6 +2366,8 @@ html:not(.theme-material) .dc-card-compact .dc-name {
 }
 .chat-badge { animation: none; }
 .chat-window {
+  position: relative;
+  z-index: 2;
   width: 380px;
   height: 560px;
   max-height: calc(100dvh - 110px);
@@ -2373,8 +2428,10 @@ html:not(.theme-material) .chat-header-title { font-family: var(--font-display);
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 999;
-    background: rgba(0, 0, 0, 0.42);
+    z-index: 1;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   body.chat-open { overflow: hidden; }
   body.chat-open .chat-bubble { display: none; }
@@ -2385,6 +2442,7 @@ html:not(.theme-material) .chat-header-title { font-family: var(--font-display);
   }
   .chat-window {
     position: fixed;
+    z-index: 2;
     left: 0;
     right: 0;
     bottom: 0;

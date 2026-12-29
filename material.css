@@ -274,8 +274,7 @@ html.theme-material .site-header.scrolled {
 }
 
 html.theme-material .site-header.compact {
-  --header-h: 56px;
-  max-width: 1300px;
+  max-width: 980px;
 }
 
 
@@ -322,10 +321,6 @@ html.theme-material .logo em {
   font-weight: 300;
 }
 
-html.theme-material .site-header.compact .logo {
-  font-size: 1rem;
-}
-
 /* Navigation en pilules (nav pills) */
 html.theme-material .main-nav {
   gap: 2px;
@@ -356,12 +351,6 @@ html.theme-material .nav-link.active {
   color: var(--m3-on-primary-container);
   background: var(--m3-primary-container);
   border-radius: 13px;
-}
-
-html.theme-material .site-header.compact .nav-link {
-  height: 40px;
-  padding: 0 13px;
-  font-size: 0.9rem;
 }
 
 html.theme-material .nav-toggle {
@@ -2213,6 +2202,10 @@ html.theme-material .m3-ripple-wave {
 
   html.theme-material .site-header {
     width: calc(100% - 24px);
+  }
+
+  html.theme-material .site-header.compact {
+    width: calc(100% - 56px);
   }
 
   /* La barre doit tenir dans la largeur d'un téléphone : les contrôles de

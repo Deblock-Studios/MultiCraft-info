@@ -2758,7 +2758,7 @@
   // Tri API courant. Le sélecteur affiche « Note (décroissant) » par défaut :
   // on initialise donc avec sort=rating_desc pour que le premier chargement
   // soit déjà trié par note (meilleures notes d'abord).
-  let serversApiSort = 'rating_desc';   // tri API en cours : 'asc'/'desc' (alphabétique), 'rating_desc'/'rating_inv' (notes) ; null = ordre par défaut de l'API
+  let serversApiSort = null;   // tri API en cours : 'asc'/'desc' (alphabétique) ; null = ordre par défaut de l'API. Le tri par note est fait localement sur tous les serveurs notés.
   let serversApiCountry = null;      // filtre pays appliqué par l'API (&country=) : code ISO (ex. 'FR'), null = tous les pays
   let serversSearchResults = null;   // résultats de /db/<lang>/search?q= ; null = liste complète
   let serversSearchMode = 'normal';  // 'normal' ou 'ai' (dernière recherche lancée)
@@ -3023,21 +3023,111 @@
       const totals = new Map();
       rows.forEach(function (row) {
         if (!row.server_id || typeof row.rating !== 'number') return;
-        const current = totals.get(row.server_id) || { sum: 0, count: 0 };
+        const key = String(row.server_id);
+        const current = totals.get(key) || { sum: 0, count: 0 };
         current.sum += row.rating;
         current.count += 1;
-        totals.set(row.server_id, current);
+        totals.set(key, current);
       });
-      totals.forEach(function (value, serverId) { ratings.set(serverId, { avg: value.sum / value.count, count: value.count }); });
+      totals.forEach(function (value, serverId) { ratings.set(String(serverId), { avg: value.sum / value.count, count: value.count }); });
     } catch (err) { console.error('Impossible de charger les notes des serveurs', err); }
     return ratings;
   }
 
   function applyServerRatings(servers, ratings) {
     servers.forEach(function (server) {
-      const r = ratings.get(server.server_id);
+      const r = ratings.get(String(server.server_id));
       server._avgRating = r ? r.avg : null;
       server._reviewsCount = r ? r.count : 0;
+    });
+  }
+
+  /* ── Serveurs notés (tous, pas seulement ceux de la page 1) ──
+     Les avis sont stockés dans Supabase avec le code d'invitation du serveur.
+     L'API paginée peut ne renvoyer qu'une partie des serveurs notés dans ses
+     premières pages : pour le tri par note, on récupère donc la fiche de
+     chaque serveur qui a au moins un avis (/db/<langue>/<code>), puis on les
+     fusionne dans la liste pour les afficher tous. */
+  const ratedServersCache = new Map(); // langue → Map(code serveur → fiche)
+
+  function fetchRatedServerInfo(lang, id) {
+    function request() { return fetchWithTimeout(getServerInfoUrl(lang, id), {}, 12000); }
+    return request().then(function (res) {
+      if (res.status !== 429) return res;
+      const retryAfter = parseInt(res.headers.get('Retry-After'), 10);
+      const delay = Math.min(5000, Math.max(500, (retryAfter || 2) * 1000));
+      return new Promise(function (resolve) { setTimeout(resolve, delay); }).then(request);
+    }).then(function (res) {
+      if (!res.ok) throw new Error('Réponse API invalide (' + res.status + ')');
+      return res.json();
+    }).then(function (data) {
+      const info = Array.isArray(data) ? data[0] : data;
+      if (!info || typeof info !== 'object') return null;
+      // Le code d'invitation (server_id) est la clé des avis : on le conserve.
+      return Object.assign({}, info, { server_id: String(id) });
+    });
+  }
+
+  function mergeRatedServers(servers, ratings) {
+    if (!servers || !servers.length) return;
+    const previousDisplayed = (serversActiveList || []).slice(0, serversDisplayedCount);
+    let changed = false;
+    servers.forEach(function (server) {
+      if (!server || server.server_id == null) return;
+      const id = String(server.server_id);
+      if (!ratings.has(id)) return;
+      if (serversSeenIds.has(id)) {
+        const existing = serversById.get(id);
+        if (existing) {
+          existing._avgRating = ratings.get(id).avg;
+          existing._reviewsCount = ratings.get(id).count;
+        }
+        return;
+      }
+      serversSeenIds.add(id);
+      const copy = Object.assign({}, server, { server_id: id });
+      applyServerRatings([copy], ratings);
+      allServers.push(copy);
+      serversById.set(id, copy);
+      changed = true;
+    });
+    if (!serversLoaded || !allServers.length) return;
+    updateCountryFilter();
+    computeFilteredServers();
+    if (serversCountEl) serversCountEl.textContent = serversCountLabelText(filteredServers.length);
+    if (!changed) return;
+    if (displayedPrefixMatches(previousDisplayed, filteredServers)) {
+      serversActiveList = filteredServers;
+      if (serversDisplayedCount < filteredServers.length || !serversNoMore) ensureServersSentinel();
+    } else if (previousDisplayed.length) {
+      renderServers(filteredServers, previousDisplayed.length);
+    } else {
+      renderServers(filteredServers);
+    }
+  }
+
+  function loadRatedServersForCurrentList(loadGen, ratings) {
+    if (!ratings || !ratings.size) return;
+    const lang = getCurrentDescLang();
+    let cache = ratedServersCache.get(lang);
+    if (!cache) { cache = new Map(); ratedServersCache.set(lang, cache); }
+    const missing = Array.from(ratings.keys()).map(String).filter(function (id) { return id && !cache.has(id); });
+    if (!missing.length) { mergeRatedServers(Array.from(cache.values()), ratings); return; }
+    const queue = missing.slice();
+    const CONCURRENCY = 4;
+    function worker() {
+      if (!queue.length) return Promise.resolve();
+      const id = queue.shift();
+      // Petit espacement pour ne pas déclencher le limiteur de débit de l'API.
+      return new Promise(function (resolve) { setTimeout(resolve, 35); })
+        .then(function () { return fetchRatedServerInfo(lang, id); })
+        .then(function (info) { if (info) cache.set(id, info); })
+        .catch(function () { /* fiche indisponible : on garde les autres notes */ })
+        .then(worker);
+    }
+    return Promise.all(Array.from({ length: Math.min(CONCURRENCY, missing.length) }, worker)).then(function () {
+      if (loadGen !== undefined && loadGen !== serversLoadGeneration) return;
+      mergeRatedServers(Array.from(cache.values()), ratings);
     });
   }
 
@@ -3070,10 +3160,11 @@
       });
     }
     if (sortType === 'rating-desc' || sortType === 'rating-asc') {
-      if (preserveSearchOrder || (serversSortFromApi && serversSearchResults === null)) {
-        // L'ordre est déjà fourni par l'API (?sort=rating_desc / rating_inv) :
-        // on préserve l'ordre reçu (les serveurs sans avis sont déjà en fin).
+      if (preserveSearchOrder) {
+        // Recherche IA : l'ordre de pertinence de l'API est conservé.
       } else {
+        // Tri local sur les notes Supabase : tous les serveurs notés (y compris
+        // ceux récupérés hors pagination) passent avant les serveurs sans note.
         const rated = filtered.filter(function (s) { return s._avgRating != null; });
         const unrated = filtered.filter(function (s) { return s._avgRating == null; });
         rated.sort(function (a, b) {
@@ -3389,6 +3480,14 @@
     serversActiveList = list;
     removeServersSentinel();
     var batchEnd = keepCount ? Math.max(keepCount, SERVERS_PER_PAGE) : SERVERS_PER_PAGE;
+    // Tri par note : on affiche d'un coup tous les serveurs qui ont une note.
+    if (sortBySelect && (sortBySelect.value === 'rating-desc' || sortBySelect.value === 'rating-asc')) {
+      var ratedTotal = 0;
+      for (var ri = 0; ri < list.length; ri++) {
+        if (list[ri] && list[ri]._avgRating != null) ratedTotal += 1;
+      }
+      if (ratedTotal > batchEnd) batchEnd = ratedTotal;
+    }
     serversDisplayedCount = 0;
     if (!list || !list.length) {
       serversContainer.innerHTML = '<div class="empty-state"><p>' + window.i18n.t('servers.empty') + '</p></div>';
@@ -3608,16 +3707,12 @@
   }
 
   /* ── Tri côté API (?sort=) ──
-     Valeurs acceptées par l'API :
-       - asc / desc  : tri alphabétique sur server_name (A → Z, Z → A)
-       - rating_desc : meilleures notes d'abord (reviews_avg DESC, puis reviews_count DESC)
-       - rating_inv  : notes les plus basses d'abord (reviews_avg ASC, puis reviews_count ASC)
-     Les serveurs sans avis sont toujours renvoyés en fin de liste par l'API. */
+     Le tri alphabétique est délégué à l'API (asc / desc). Le tri par note est
+     fait localement sur les avis Supabase et sur toutes les fiches de serveurs
+     notés, pour ne pas dépendre des notes propres à l'API ni de la pagination. */
   const API_SORT_PARAMS = {
     'name-asc': 'asc',
     'name-desc': 'desc',
-    'rating-desc': 'rating_desc',
-    'rating-asc': 'rating_inv',
   };
   // Vrai lorsque la liste affichée provient d'un appel API avec ?sort= (ordre déjà trié).
   let serversSortFromApi = false;
@@ -3687,26 +3782,53 @@
     return getServersApiUrl(lang) + '/stats' + (country ? '?country=' + encodeURIComponent(country) : '');
   }
 
-  // Nombre total de serveurs de la base (total du pays quand un filtre pays est
-  // actif). Même cache sessionStorage (30 min, même clé) que le compteur de la
-  // page d'accueil : une seule requête pour les deux.
+  // Extrait le dernier total_servers du relevé /stats le plus récent.
+  function extractLatestStatsTotal(data) {
+    const rows = Array.isArray(data && data.stats) ? data.stats : (Array.isArray(data) ? data : []);
+    let latest = null;
+    rows.forEach(function (row) {
+      if (!row || typeof row !== 'object') return;
+      const total = parseInt(row.total_servers, 10);
+      if (!total) return;
+      if (!latest || String(row.date || '') >= String(latest.date || '')) {
+        latest = { date: row.date || '', total: total };
+      }
+    });
+    return latest ? latest.total : 0;
+  }
+
+  // Nombre total de serveurs de la base : le vrai total vient de /stats
+  // (champ total_servers, comme la page Stats), et non du compteur abrégé de
+  // /db/<langue>/stats qui peut se limiter à 100. Le filtre pays garde
+  // l'endpoint dédié (?country=). Cache sessionStorage 30 min commun avec
+  // l'accueil : une seule requête pour les deux.
   function fetchServersTotal(lang, country) {
     const value = lang || getCurrentDescLang();
-    const CACHE_KEY = 'mc_servers_total_' + value + (country ? '_' + country : '');
+    const CACHE_KEY = 'mc_servers_total_v2_' + value + (country ? '_' + country : '');
     const CACHE_TTL = 30 * 60 * 1000;
     try {
       const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
       if (cached && cached.total > 0 && (Date.now() - cached.at) < CACHE_TTL) return Promise.resolve(cached.total);
     } catch (e) { /* ignore */ }
-    return apiFetch(getServersStatsUrl(value, country), {}, 12000)
+    function fromLegacy() {
+      return apiFetch(getServersStatsUrl(value, country), {}, 12000)
+        .then(function (res) { if (!res.ok) throw new Error('Réponse API invalide (' + res.status + ')'); return res.json(); })
+        .then(function (data) { return parseInt(data && data.count, 10) || 0; });
+    }
+    const request = country ? fromLegacy() : apiFetch(SERVERS_API_URL + '/stats?days=7', {}, 12000)
       .then(function (res) { if (!res.ok) throw new Error('Réponse API invalide (' + res.status + ')'); return res.json(); })
       .then(function (data) {
-        const total = parseInt(data && data.count, 10) || 0;
-        if (total) {
-          try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), total: total })); } catch (e) { /* ignore */ }
-        }
+        const total = extractLatestStatsTotal(data);
+        if (!total) throw new Error('Total indisponible');
         return total;
-      });
+      })
+      .catch(fromLegacy);
+    return request.then(function (total) {
+      if (total) {
+        try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), total: total })); } catch (e) { /* ignore */ }
+      }
+      return total;
+    });
   }
 
   // Met à jour serversTotalCount (compteur de la page serveurs) via l'endpoint
@@ -3812,6 +3934,8 @@
       updateCountryFilter();
       applyFiltersAndSort();
       handleServerShare();
+      // Complète la liste avec toutes les fiches de serveurs qui ont des avis.
+      loadRatedServersForCurrentList(loadGen, ratings);
     } catch (err) {
       serversSortFromApi = false;
       console.error(err);
@@ -4585,6 +4709,9 @@
   function appendNewMessagesForTab(msgs, tab) {
     chatMessagesEl = document.getElementById('chat-messages');
     if (!chatMessagesEl) return;
+    if (msgs && msgs.length) {
+      chatMessagesEl.querySelectorAll('.chat-empty, .chat-loading, .chat-error').forEach(function (el) { el.remove(); });
+    }
 
     var existingIds = {};
     chatMessagesEl.querySelectorAll('[data-msg-id]').forEach(function (el) {
@@ -5056,7 +5183,7 @@
         if (created && created.length > 0) {
           var msg = created[0];
           chatMessages.push(msg);
-          renderMessagesForTab([msg], 'private');
+          appendNewMessagesForTab([msg], 'private');
           scrollToBottom();
         }
       } catch (err) {
@@ -5131,7 +5258,9 @@
         var existingIds = new Set(chatMessages.map(function (m) { return m.id; }));
         if (!existingIds.has(msg.id)) {
           chatMessages.push(msg);
-          renderMessagesForTab([msg], channel);
+          // Ajoute uniquement le nouveau message : la liste existante reste
+          // affichée pendant l'envoi (pas de remplacement par un seul message).
+          appendNewMessagesForTab([msg], channel);
           scrollToBottom();
           if (badWordCheck.found && warningMessage) showTemporaryNotification(warningMessage);
         }
@@ -5912,26 +6041,24 @@
     }
   })();
 
-  /* ── Compact Header on Scroll ── */
+  /* ── Barre supérieure : se resserre en largeur au scroll ── */
   (function () {
     var header = document.querySelector('.site-header');
     if (!header) return;
     var ticking = false;
-
-    // Hysteresis thresholds: the header only shrinks after scrolling far
-    // enough (>120px) and only grows back after returning near the top
-    // (<60px). This prevents the jitter when slightly scrolling up/down.
-    var COMPACT_ADD = 120;
-    var COMPACT_REMOVE = 60;
+    var lastY = window.scrollY;
+    var COMPACT_START = 80;
 
     function onScroll() {
-      var scrollY = window.scrollY;
-      header.classList.toggle('scrolled', scrollY > 30);
-      if (scrollY > COMPACT_ADD) {
-        header.classList.add('compact');
-      } else if (scrollY < COMPACT_REMOVE) {
+      var y = Math.max(0, window.scrollY);
+      header.classList.toggle('scrolled', y > 10);
+      if (y <= 10 || y < lastY) {
+        // Dès qu'on remonte, même d'un petit cran, la barre retrouve sa largeur initiale.
         header.classList.remove('compact');
+      } else if (y > lastY + 2 && y > COMPACT_START) {
+        header.classList.add('compact');
       }
+      lastY = y;
       ticking = false;
     }
 
@@ -6588,25 +6715,12 @@
       requestAnimationFrame(step);
     }
 
-    // Le nombre total de serveurs vient de l'API : /db/<lang>/stats renvoie
-    // { count: <nombre> }. La langue est celle du sélecteur « langue des
-    // descriptions », initialisé sur la langue du site (i18n.js). Résultat mis
-    // en cache 30 minutes (une entrée par langue).
-    var lang = getCurrentDescLang();
-    var CACHE_KEY = 'mc_servers_total_' + lang;
-    var CACHE_TTL = 30 * 60 * 1000;
-    try {
-      var cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
-      if (cached && cached.total > 0 && (Date.now() - cached.at) < CACHE_TTL) { animateValue(serversEl, cached.total); return; }
-    } catch (e) { /* ignore */ }
-
-    apiFetch(getServersStatsUrl(lang), {}, 12000)
-      .then(function (res) { if (!res.ok) throw new Error('Réponse API invalide (' + res.status + ')'); return res.json(); })
-      .then(function (data) {
-        var total = parseInt(data && data.count, 10);
+    // Le nombre total de serveurs vient de l'API : /api/stats (total_servers),
+    // avec le même cache que la page Serveurs.
+    fetchServersTotal(getCurrentDescLang())
+      .then(function (total) {
         if (!total) throw new Error('Total indisponible');
         animateValue(serversEl, total);
-        try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), total: total })); } catch (e) { /* ignore */ }
       })
       .catch(function (err) {
         console.error('Erreur de chargement du nombre de serveurs', err);

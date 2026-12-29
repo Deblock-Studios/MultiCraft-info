@@ -6,18 +6,16 @@
   "nav.download": "Descargar",
   "nav.theGame": "El juego",
   "nav.profile": "Perfil",
-
   "home.title": "Todo sobre <span class=\"gradient-text\">MultiCraft</span>",
   "home.subtitle": "Aquí encontrarás la lista de actualizaciones del juego y todos sus servidores.",
   "home.cardServersTitle": "Lista de servidores",
-  "home.cardServersDesc": "Descubre nuevos servidores en nuestra enorme base de más de 7800 servidores.",
+  "home.cardServersDesc": "Descubre nuevos servidores y encuentra el que mejor se adapte a ti.",
   "home.cardUpdatesTitle": "Actualizaciones",
   "home.cardUpdatesDesc": "¡Entérate de las actualizaciones del juego antes que nadie!",
   "home.cardTelegramTitle": "Telegram",
   "home.cardTelegramDesc": "¡Únete a nuestro Telegram para recibir las novedades del sitio y de MultiCraft antes que nadie!",
   "home.statServers": "servidores registrados",
   "home.newYear": "¡Feliz Año Nuevo!",
-
   "footer.tagline": "El sitio definitivo para los jugadores de MultiCraft.",
   "footer.source": "Código fuente",
   "footer.notAffiliated": "No estamos afiliados a MultiCraft.",
@@ -26,9 +24,7 @@
   "footer.rights": "© Deblock Studios 2026 — Todos los derechos reservados",
   "footer.musicCredit": "Música: <a href=\"https://youtu.be/XH3ueF02l2A\" target=\"_blank\" rel=\"noopener noreferrer\">Pixel Christmas March</a> de <a href=\"https://www.youtube.com/@muzofob\" target=\"_blank\" rel=\"noopener noreferrer\">muzofob</a>.",
   "footer.legal": "Aviso legal y política de privacidad",
-
   "meta.description": "MultiCraft Info — Noticias, actualizaciones e información sobre los servidores de MultiCraft.",
-
   "updates.subtitle": "Lo último del juego, ordenado de lo más reciente a lo más antiguo.",
   "updates.aiNotice": "Traducción automática por IA: los textos de las actualizaciones pueden contener imprecisiones.",
   "updates.loading": "Cargando actualizaciones…",
@@ -48,7 +44,6 @@
   "updates.chatDeleteError": "No se pudo eliminar este mensaje.",
   "updates.chatBlocked": "❌ Mensaje bloqueado: no se permite contenido racista/homófobo",
   "updates.chatCensored": "⚠️ Mensaje censurado (lenguaje inapropiado)",
-
   "servers.subtitle": "Lista de servidores en directo. Encuentra un servidor y únete con un clic.",
   "servers.loading": "Cargando servidores…",
   "servers.searchPlaceholder": "Buscar un servidor…",
@@ -90,7 +85,6 @@
   "servers.descLangTurkish": "Turco",
   "servers.descLangUkrainian": "Ucraniano",
   "servers.descLangRussian": "Ruso",
-
   "gameInfo.subtitle": "Lista de los servidores físicos de MultiCraft.",
   "gameInfo.locations": {
     "Falkenstein, Allemagne": "Falkenstein, Alemania",
@@ -101,7 +95,6 @@
     "Helsinki, Finlande": "Helsinki, Finlandia",
     "Sydney, Autralie": "Sídney, Australia"
   },
-
   "download.subtitle": "Descarga MultiCraft para Android y elige la versión que quieras.",
   "download.androidTitle": "Android",
   "download.androidDesc": "Archivo APK para instalar en tu dispositivo Android.",
@@ -112,7 +105,6 @@
   "download.btnWindows": "Descargar para Windows",
   "download.latest": "(última versión)",
   "download.error": "No se han podido cargar las versiones disponibles.",
-
   "modal.serverInfo": "Información del servidor",
   "modal.server": "Servidor",
   "modal.descriptionTitle": "Descripción",
@@ -133,11 +125,9 @@
   "modal.noInviteCode": "No se ha encontrado el código de invitación de este servidor.",
   "modal.playerOnline1": "jugador en línea",
   "modal.playerOnlineN": "jugadores en línea",
-
   "official.eyebrow": "Servidor oficial",
   "official.title": "Servidor oficial",
   "official.text": "Este servidor pertenece directamente a MultiCraft. Las actualizaciones llegan antes aquí.",
-
   "reviews.title": "⭐ Opiniones de la comunidad",
   "reviews.loading": "Cargando…",
   "reviews.sortRecent": "Más recientes",
@@ -154,7 +144,6 @@
   "reviews.submit": "Enviar",
   "reviews.loginPrompt": "Inicia sesión con Deblock para dejar una opinión.",
   "reviews.loginBtn": "Iniciar sesión",
-
   "deblock.heroTitle": "CUENTA DEBLOCK",
   "deblock.tagline": "Una sola cuenta para todo un universo",
   "deblock.login": "Iniciar sesión",
@@ -179,7 +168,6 @@
   "deblock.logout": "Cerrar sesión",
   "deblock.consent": "Acepto la <a href=\"/legal.html#deblock-privacy\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--green);\">política de privacidad</a> y las <a href=\"/legal.html#deblock-tos\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--green);\">condiciones de uso</a>.",
   "deblock.consentRequired": "Acepta la política de privacidad y las condiciones de uso.",
-
   "profile.title": "Mi perfil",
   "profile.subtitle": "Gestiona tu información personal",
   "profile.settings": "Ajustes",
@@ -212,12 +200,10 @@
   "profile.avatarTooBig": "❌ Imagen demasiado grande (máx. 2 MB).",
   "profile.logout": "Cerrar sesión",
   "profile.logoutBtn": "Cerrar sesión",
-
   "chat.title": "Chat global",
   "chat.placeholder": "Escribe un mensaje...",
   "chat.loginPrompt": "Inicia sesión con Deblock para chatear.",
   "chat.send": "Enviar",
-
   "lagTest.btnOpen": "📡 Probar la latencia",
   "lagTest.eyebrow": "Prueba de latencia",
   "lagTest.title": "📡 Probar la latencia",
@@ -241,10 +227,8 @@
   "modal.joinDiscord": "Unirse al Discord",
   "lagTest.colUrl": "URL",
   "lagTest.colLatency": "Latencia",
-
   "ui.openMenu": "Abrir el menú",
   "ui.scrollTop": "Volver arriba",
-
   "settings.ariaLabel": "Ajustes",
   "settings.theme": "Tema",
   "settings.themeNormal": "Normal",
@@ -271,7 +255,6 @@
   "settings.clickSoundsDesc": "Sound played on every click",
   "settings.music": "Música del sitio",
   "settings.musicDesc": "Suena de fondo mientras navegas. Desactívala aquí.",
-
   "nav.stats": "Estadísticas",
   "stats.subtitle": "Evolución de la base de datos de servidores, registro a registro.",
   "stats.snapshotNote": "Los registros se realizan cada día a las 4:00 UTC: las fechas mostradas son días UTC.",
@@ -295,7 +278,6 @@
   "stats.games": "Juegos",
   "stats.hardcore": "Hardcore",
   "stats.snapshots": "registros",
-
   "stats.international": "Internacional",
   "stats.globalServer": "Servidor global"
 }

@@ -6,18 +6,16 @@
   "nav.download": "डाउनलोड",
   "nav.theGame": "गेम",
   "nav.profile": "प्रोफ़ाइल",
-
   "home.title": "<span class=\"gradient-text\">MultiCraft</span> के बारे में सब कुछ",
   "home.subtitle": "यहाँ आप गेम अपडेट की सूची और उसके सभी सर्वर पा सकते हैं।",
   "home.cardServersTitle": "सर्वर सूची",
-  "home.cardServersDesc": "7800 से अधिक सर्वर वाले हमारे विशाल डेटाबेस में नए सर्वर खोजें।",
+  "home.cardServersDesc": "नए सर्वर खोजें और अपने लिए सही सर्वर चुनें।",
   "home.cardUpdatesTitle": "अपडेट",
   "home.cardUpdatesDesc": "सबसे पहले गेम अपडेट के बारे में जानें!",
   "home.cardTelegramTitle": "Telegram",
   "home.cardTelegramDesc": "साइट और MultiCraft की ख़बरें सबसे पहले पाने के लिए हमारे Telegram से जुड़ें!",
   "home.statServers": "पंजीकृत सर्वर",
   "home.newYear": "नव वर्ष की शुभकामनाएँ!",
-
   "footer.tagline": "MultiCraft खिलाड़ियों के लिए बेहतरीन साइट।",
   "footer.source": "स्रोत कोड",
   "footer.notAffiliated": "हम MultiCraft से संबद्ध नहीं हैं।",
@@ -26,9 +24,7 @@
   "footer.rights": "© Deblock Studios 2026 — सर्वाधिकार सुरक्षित",
   "footer.musicCredit": "संगीत: <a href=\"https://youtu.be/XH3ueF02l2A\" target=\"_blank\" rel=\"noopener noreferrer\">Pixel Christmas March</a> — <a href=\"https://www.youtube.com/@muzofob\" target=\"_blank\" rel=\"noopener noreferrer\">muzofob</a>",
   "footer.legal": "कानूनी सूचना और गोपनीयता नीति",
-
   "meta.description": "MultiCraft Info — MultiCraft सर्वर के बारे में समाचार, अपडेट और जानकारी।",
-
   "updates.subtitle": "गेम की ताज़ा खबरें, नई से पुरानी क्रम में।",
   "updates.aiNotice": "AI द्वारा अनुवाद: अपडेट के पाठ में अशुद्धियाँ हो सकती हैं।",
   "updates.loading": "अपडेट लोड हो रहे हैं…",
@@ -48,7 +44,6 @@
   "updates.chatDeleteError": "यह संदेश हटाया नहीं जा सका।",
   "updates.chatBlocked": "❌ संदेश अवरुद्ध - नस्लवादी/समलैंगिक-विरोधी सामग्री मना है",
   "updates.chatCensored": "⚠️ संदेश सेंसर किया गया (अनुचित भाषा)",
-
   "servers.subtitle": "लाइव सर्वर सूची। कोई सर्वर ढूँढें और एक क्लिक में जुड़ें।",
   "servers.loading": "सर्वर लोड हो रहे हैं…",
   "servers.searchPlaceholder": "सर्वर खोजें…",
@@ -90,7 +85,6 @@
   "servers.descLangTurkish": "तुर्की",
   "servers.descLangUkrainian": "यूक्रेनी",
   "servers.descLangRussian": "रूसी",
-
   "gameInfo.subtitle": "MultiCraft के भौतिक सर्वरों की सूची।",
   "gameInfo.locations": {
     "Falkenstein, Allemagne": "Falkenstein, जर्मनी",
@@ -101,7 +95,6 @@
     "Helsinki, Finlande": "हेलसिंकी, फ़िनलैंड",
     "Sydney, Autralie": "सिडनी, ऑस्ट्रेलिया"
   },
-
   "download.subtitle": "Android के लिए MultiCraft डाउनलोड करें और अपनी पसंद का संस्करण चुनें।",
   "download.androidTitle": "Android",
   "download.androidDesc": "अपने Android डिवाइस पर इंस्टॉल करने के लिए APK फ़ाइल।",
@@ -112,7 +105,6 @@
   "download.btnWindows": "Windows के लिए डाउनलोड करें",
   "download.latest": "(नवीनतम संस्करण)",
   "download.error": "उपलब्ध संस्करण लोड नहीं हो सके।",
-
   "modal.serverInfo": "सर्वर जानकारी",
   "modal.server": "सर्वर",
   "modal.descriptionTitle": "विवरण",
@@ -133,11 +125,9 @@
   "modal.noInviteCode": "इस सर्वर के लिए कोई आमंत्रण कोड नहीं मिला।",
   "modal.playerOnline1": "खिलाड़ी ऑनलाइन",
   "modal.playerOnlineN": "खिलाड़ी ऑनलाइन",
-
   "official.eyebrow": "आधिकारिक सर्वर",
   "official.title": "आधिकारिक सर्वर",
   "official.text": "यह सर्वर सीधे MultiCraft का है। गेम अपडेट यहाँ पहले उपलब्ध होंगे।",
-
   "reviews.title": "⭐ समुदाय की समीक्षाएँ",
   "reviews.loading": "लोड हो रहा है…",
   "reviews.sortRecent": "सबसे नई",
@@ -154,7 +144,6 @@
   "reviews.submit": "भेजें",
   "reviews.loginPrompt": "समीक्षा छोड़ने के लिए Deblock से लॉग इन करें।",
   "reviews.loginBtn": "लॉग इन करें",
-
   "deblock.heroTitle": "DEBLOCK खाता",
   "deblock.tagline": "एक खाता, पूरा ब्रह्मांड",
   "deblock.login": "लॉग इन करें",
@@ -179,7 +168,6 @@
   "deblock.logout": "लॉग आउट करें",
   "deblock.consent": "मैं <a href=\"/legal.html#deblock-privacy\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--green);\">गोपनीयता नीति</a> और <a href=\"/legal.html#deblock-tos\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--green);\">उपयोग की शर्तों</a> से सहमत हूँ।",
   "deblock.consentRequired": "कृपया गोपनीयता नीति और उपयोग की शर्तों से सहमत हों।",
-
   "profile.title": "मेरी प्रोफ़ाइल",
   "profile.subtitle": "अपनी व्यक्तिगत जानकारी प्रबंधित करें",
   "profile.settings": "सेटिंग्स",
@@ -212,12 +200,10 @@
   "profile.avatarTooBig": "❌ चित्र बहुत बड़ा है (अधिकतम 2 MB)।",
   "profile.logout": "लॉग आउट करें",
   "profile.logoutBtn": "लॉग आउट करें",
-
   "chat.title": "वैश्विक चैट",
   "chat.placeholder": "संदेश लिखें...",
   "chat.loginPrompt": "चैट करने के लिए Deblock से लॉग इन करें।",
   "chat.send": "भेजें",
-
   "lagTest.btnOpen": "📡 लेटेंसी जाँचें",
   "lagTest.eyebrow": "लेटेंसी परीक्षण",
   "lagTest.title": "📡 लेटेंसी जाँचें",
@@ -241,10 +227,8 @@
   "modal.joinDiscord": "Discord से जुड़ें",
   "lagTest.colUrl": "URL",
   "lagTest.colLatency": "लेटेंसी",
-
   "ui.openMenu": "मेनू खोलें",
   "ui.scrollTop": "ऊपर वापस जाएँ",
-
   "settings.ariaLabel": "सेटिंग्स",
   "settings.theme": "थीम",
   "settings.themeNormal": "सामान्य",
@@ -271,7 +255,6 @@
   "settings.clickSoundsDesc": "Sound played on every click",
   "settings.music": "साइट संगीत",
   "settings.musicDesc": "ब्राउज़ करते समय पृष्ठभूमि में बजता है। यहाँ बंद करें।",
-
   "nav.stats": "आँकड़े",
   "stats.subtitle": "सर्वर डेटाबेस का विकास, प्रत्येक रिकॉर्ड के साथ।",
   "stats.snapshotNote": "रिकॉर्ड हर दिन 4:00 UTC पर लिए जाते हैं: दिखाई गई तारीखें UTC दिन हैं।",
@@ -295,7 +278,6 @@
   "stats.games": "गेम",
   "stats.hardcore": "हार्डकोर",
   "stats.snapshots": "रिकॉर्ड",
-
   "stats.international": "अंतरराष्ट्रीय",
   "stats.globalServer": "ग्लोबल सर्वर"
 }

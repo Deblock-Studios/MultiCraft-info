@@ -6,18 +6,16 @@
   "nav.download": "Downloaden",
   "nav.theGame": "Het spel",
   "nav.profile": "Profiel",
-
   "home.title": "Alles over <span class=\"gradient-text\">MultiCraft</span>",
   "home.subtitle": "Hier vind je de lijst met spelupdates en al hun servers.",
   "home.cardServersTitle": "Serverlijst",
-  "home.cardServersDesc": "Ontdek nieuwe servers in onze enorme database met meer dan 7800 servers.",
+  "home.cardServersDesc": "Ontdek nieuwe servers en vind degene die bij je past.",
   "home.cardUpdatesTitle": "Updates",
   "home.cardUpdatesDesc": "Ontdek de game-updates als eerste!",
   "home.cardTelegramTitle": "Telegram",
   "home.cardTelegramDesc": "Sluit je aan bij onze Telegram om als eerste nieuws over de site en MultiCraft te ontvangen!",
   "home.statServers": "geregistreerde servers",
   "home.newYear": "Gelukkig nieuwjaar!",
-
   "footer.tagline": "De ultieme site voor MultiCraft-spelers.",
   "footer.source": "Broncode",
   "footer.notAffiliated": "Wij zijn niet verbonden met MultiCraft.",
@@ -26,9 +24,7 @@
   "footer.rights": "© Deblock Studios 2026 — Alle rechten voorbehouden",
   "footer.musicCredit": "Muziek: <a href=\"https://youtu.be/XH3ueF02l2A\" target=\"_blank\" rel=\"noopener noreferrer\">Pixel Christmas March</a> van <a href=\"https://www.youtube.com/@muzofob\" target=\"_blank\" rel=\"noopener noreferrer\">muzofob</a>.",
   "footer.legal": "Juridische kennisgeving en privacybeleid",
-
   "meta.description": "MultiCraft Info — Nieuws, updates en informatie over MultiCraft-servers.",
-
   "updates.subtitle": "Het laatste spelnieuws, van nieuw naar oud gesorteerd.",
   "updates.aiNotice": "AI-vertaling: de teksten van de updates kunnen onnauwkeurigheden bevatten.",
   "updates.loading": "Updates laden…",
@@ -48,7 +44,6 @@
   "updates.chatDeleteError": "Kan dit bericht niet verwijderen.",
   "updates.chatBlocked": "❌ Bericht geblokkeerd - racistische/homofobe inhoud is verboden",
   "updates.chatCensored": "⚠️ Bericht gecensureerd (ongepast taalgebruik)",
-
   "servers.subtitle": "Live serverlijst. Vind een server en sluit je in één klik aan.",
   "servers.loading": "Servers laden…",
   "servers.searchPlaceholder": "Zoek een server…",
@@ -90,7 +85,6 @@
   "servers.descLangTurkish": "Turks",
   "servers.descLangUkrainian": "Oekraïens",
   "servers.descLangRussian": "Russisch",
-
   "gameInfo.subtitle": "Lijst van fysieke MultiCraft-servers.",
   "gameInfo.locations": {
     "Falkenstein, Allemagne": "Falkenstein, Duitsland",
@@ -101,7 +95,6 @@
     "Helsinki, Finlande": "Helsinki, Finland",
     "Sydney, Autralie": "Sydney, Australië"
   },
-
   "download.subtitle": "Download MultiCraft voor Android en kies de versie die je wilt.",
   "download.androidTitle": "Android",
   "download.androidDesc": "APK-bestand om op je Android-apparaat te installeren.",
@@ -112,7 +105,6 @@
   "download.btnWindows": "Downloaden voor Windows",
   "download.latest": "(nieuwste versie)",
   "download.error": "De beschikbare versies konden niet worden geladen.",
-
   "modal.serverInfo": "Serverinformatie",
   "modal.server": "Server",
   "modal.descriptionTitle": "Beschrijving",
@@ -133,11 +125,9 @@
   "modal.noInviteCode": "Geen uitnodigingscode gevonden voor deze server.",
   "modal.playerOnline1": "speler online",
   "modal.playerOnlineN": "spelers online",
-
   "official.eyebrow": "Officiële server",
   "official.title": "Officiële server",
   "official.text": "Deze server is eigendom van MultiCraft zelf. Game-updates zijn daar eerder beschikbaar.",
-
   "reviews.title": "⭐ Beoordelingen van de community",
   "reviews.loading": "Laden…",
   "reviews.sortRecent": "Nieuwste",
@@ -154,7 +144,6 @@
   "reviews.submit": "Verzenden",
   "reviews.loginPrompt": "Log in met Deblock om een beoordeling achter te laten.",
   "reviews.loginBtn": "Inloggen",
-
   "deblock.heroTitle": "DEBLOCK-ACCOUNT",
   "deblock.tagline": "Één account voor een heel universum",
   "deblock.login": "Inloggen",
@@ -179,7 +168,6 @@
   "deblock.logout": "Uitloggen",
   "deblock.consent": "Ik accepteer het <a href=\"/legal.html#deblock-privacy\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--green);\">privacybeleid</a> en de <a href=\"/legal.html#deblock-tos\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--green);\">gebruiksvoorwaarden</a>.",
   "deblock.consentRequired": "Accepteer het privacybeleid en de gebruiksvoorwaarden.",
-
   "profile.title": "Mijn profiel",
   "profile.subtitle": "Beheer je persoonlijke gegevens",
   "profile.settings": "Instellingen",
@@ -212,12 +200,10 @@
   "profile.avatarTooBig": "❌ Afbeelding te groot (max. 2 MB).",
   "profile.logout": "Uitloggen",
   "profile.logoutBtn": "Uitloggen",
-
   "chat.title": "Globale chat",
   "chat.placeholder": "Typ een bericht...",
   "chat.loginPrompt": "Log in met Deblock om te chatten.",
   "chat.send": "Verzenden",
-
   "lagTest.btnOpen": "📡 Latentie testen",
   "lagTest.eyebrow": "Latentietest",
   "lagTest.title": "📡 Latentie testen",
@@ -241,10 +227,8 @@
   "modal.joinDiscord": "Discord joinen",
   "lagTest.colUrl": "URL",
   "lagTest.colLatency": "Latentie",
-
   "ui.openMenu": "Menu openen",
   "ui.scrollTop": "Terug naar boven",
-
   "settings.ariaLabel": "Instellingen",
   "settings.theme": "Thema",
   "settings.themeNormal": "Normaal",
@@ -271,7 +255,6 @@
   "settings.clickSoundsDesc": "Sound played on every click",
   "settings.music": "Muziek van de site",
   "settings.musicDesc": "Speelt op de achtergrond tijdens het surfen. Hier uitschakelen.",
-
   "nav.stats": "Statistieken",
   "stats.subtitle": "Evolutie van de serverdatabase, meting per meting.",
   "stats.snapshotNote": "De metingen worden elke dag om 4 uur UTC uitgevoerd: de getoonde datums zijn UTC-dagen.",
@@ -295,7 +278,6 @@
   "stats.games": "Spellen",
   "stats.hardcore": "Hardcore",
   "stats.snapshots": "metingen",
-
   "stats.international": "Internationaal",
   "stats.globalServer": "Globale server"
 }

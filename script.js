@@ -2020,7 +2020,7 @@
       const retry = e.target.closest('[data-updates-retry]');
       if (retry) {
         updatesLoaded = false;
-        updatesContainer.innerHTML = '<div class="loading-state"><md-circular-progress indeterminate aria-hidden="true"></md-circular-progress><p>' + escapeHtml(window.i18n.t('updates.loading')) + '</p></div>';
+        updatesContainer.innerHTML = '<div class="loading-state"><span class="mc-loader" aria-hidden="true"></span><p>' + escapeHtml(window.i18n.t('updates.loading')) + '</p></div>';
         loadUpdates();
       }
     });
@@ -2619,11 +2619,12 @@
       '<button type="button" class="update-share" data-folder="' + escapeHtml(post.folder) + '" aria-label="' + escapeHtml(shareLabel) + '" title="' + escapeHtml(shareLabel) + '">' + icon('share') + '<span class="update-share-label">' + escapeHtml(shareLabel) + '</span></button></div>' +
       '<h2 class="update-title">' + escapeHtml(post.title) + '</h2></div>' +
       (excerpt ? '<p class="update-excerpt">' + escapeHtml(excerpt) + '</p>' : '') +
+      '</div>' +
+      '<div class="update-full"' + (open ? '' : ' hidden') + '><div class="update-body">' + renderMarkdown(post.body) + '</div>' + imagesHtml + updateChatBarHtml(post.folder) + '</div>' +
       '<div class="update-summary-foot">' +
-      (mediaCount ? '<span class="update-media-count">' + escapeHtml(window.i18n.t('updates.mediaCount', { count: mediaCount })) + '</span>' : '') +
       '<button type="button" class="btn btn-primary update-read-more" data-update-toggle="' + escapeHtml(post.folder) + '" aria-expanded="' + (open ? 'true' : 'false') + '"><span class="update-read-more-label">' + escapeHtml(readLabel) + '</span>' + icon('chevron') + '</button>' +
-      '</div></div>' +
-      '<div class="update-full"' + (open ? '' : ' hidden') + '><div class="update-body">' + renderMarkdown(post.body) + '</div>' + imagesHtml + updateChatBarHtml(post.folder) + '</div></article>';
+      (mediaCount ? '<span class="update-media-count">' + escapeHtml(window.i18n.t('updates.mediaCount', { count: mediaCount })) + '</span>' : '') +
+      '</div></article>';
   }
 
   let lightboxBound = false;
@@ -3555,7 +3556,7 @@
     serversSentinel.id = 'servers-sentinel';
     serversSentinel.className = 'servers-sentinel';
     serversSentinel.setAttribute('aria-hidden', 'true');
-    serversSentinel.innerHTML = '<div class="loading-state"><md-circular-progress indeterminate aria-hidden="true"></md-circular-progress></div>';
+    serversSentinel.innerHTML = '<div class="loading-state"><span class="mc-loader" aria-hidden="true"></span></div>';
     serversContainer.after(serversSentinel);
 
     if ('IntersectionObserver' in window) {
@@ -3829,7 +3830,7 @@
   // une recherche.
   function reloadServersFromApi() {
     serversLoaded = false;
-    if (serversContainer) serversContainer.innerHTML = '<div class="loading-state"><md-circular-progress indeterminate aria-hidden="true"></md-circular-progress><p>' + window.i18n.t('servers.loading') + '</p></div>';
+    if (serversContainer) serversContainer.innerHTML = '<div class="loading-state"><span class="mc-loader" aria-hidden="true"></span><p>' + window.i18n.t('servers.loading') + '</p></div>';
     if (serversCountEl) serversCountEl.textContent = '';
     loadServers();
   }
@@ -3867,7 +3868,7 @@
     // de chargement (spinner sous la liste) doit disparaître avec elle.
     removeServersSentinel();
     const loadingKey = serversSearchMode === 'ai' ? 'servers.aiSearchLoading' : 'servers.loading';
-    if (serversContainer) serversContainer.innerHTML = '<div class="loading-state"><md-circular-progress indeterminate aria-hidden="true"></md-circular-progress><p>' + window.i18n.t(loadingKey) + '</p></div>';
+    if (serversContainer) serversContainer.innerHTML = '<div class="loading-state"><span class="mc-loader" aria-hidden="true"></span><p>' + window.i18n.t(loadingKey) + '</p></div>';
     if (serversCountEl) serversCountEl.textContent = '';
     const searchUrl = serversSearchMode === 'ai'
       ? getServersAiSearchUrl(null, query)
@@ -3946,7 +3947,7 @@
     serversApiSort = getApiSortParam(v);
     if (serversApiSort && serversSearchResults === null) {
       // On affiche temporairement un loader, et on recharge la liste paginée.
-      if (serversContainer) serversContainer.innerHTML = '<div class="loading-state"><md-circular-progress indeterminate aria-hidden="true"></md-circular-progress><p>' + window.i18n.t('servers.loading') + '</p></div>';
+      if (serversContainer) serversContainer.innerHTML = '<div class="loading-state"><span class="mc-loader" aria-hidden="true"></span><p>' + window.i18n.t('servers.loading') + '</p></div>';
       if (serversCountEl) serversCountEl.textContent = '';
       loadServers().then(function () { applyFiltersAndSort(); });
       return;
@@ -3979,7 +3980,7 @@
     // Recherche en cours : on la relance dans la nouvelle langue.
     if (serversSearchQuery) { applyServerSearch(serversSearchMode === 'ai' ? 'ai' : 'normal'); return; }
     serversLoaded = false;
-    if (serversContainer) serversContainer.innerHTML = '<div class="loading-state"><md-circular-progress indeterminate aria-hidden="true"></md-circular-progress><p>' + window.i18n.t('servers.loading') + '</p></div>';
+    if (serversContainer) serversContainer.innerHTML = '<div class="loading-state"><span class="mc-loader" aria-hidden="true"></span><p>' + window.i18n.t('servers.loading') + '</p></div>';
     if (serversCountEl) serversCountEl.textContent = '';
     loadServers();
   });
@@ -4150,7 +4151,7 @@
       formHtml = '<div class="review-form" id="review-form-wrap"><p class="review-form-title">Laisser un avis en tant que <strong style="color:var(--green-muted)">' + escapeHtml(Deblock.getDisplayName()) + '</strong></p><div class="review-form-fields"><div class="review-form-row"><div class="review-star-picker" data-selected="0"><span class="review-star-picker-label">' + window.i18n.t('reviews.ratingLabel') + '</span><span class="star-pick" data-val="1">★</span><span class="star-pick" data-val="2">★</span><span class="star-pick" data-val="3">★</span><span class="star-pick" data-val="4">★</span><span class="star-pick" data-val="5">★</span></div></div><textarea class="review-input review-text-input" placeholder="' + window.i18n.t('reviews.placeholder') + '" maxlength="280" rows="2"></textarea><div class="review-form-footer"><span class="review-char-count" id="review-char-count">0 / 280</span><button type="button" class="btn btn-primary review-submit-btn">Publier</button></div></div></div>';
     }
 
-    section.innerHTML = '<div class="reviews-divider"></div><div class="reviews-header"><h3 class="reviews-title">' + window.i18n.t('reviews.title') + '</h3><div class="reviews-header-right"><span class="reviews-avg-wrap"><span class="reviews-no-badge">' + window.i18n.t('reviews.loading') + '</span></span><select class="reviews-sort-select" id="reviews-sort-select" aria-label="Trier les avis"><option value="recent">' + window.i18n.t('reviews.sortRecent') + '</option><option value="desc">' + window.i18n.t('reviews.sortDesc') + '</option><option value="asc">' + window.i18n.t('reviews.sortAsc') + '</option></select></div></div><div class="reviews-list" id="reviews-list-inner"><div class="reviews-spinner"><md-circular-progress indeterminate aria-hidden="true"></md-circular-progress></div></div>' + formHtml;
+    section.innerHTML = '<div class="reviews-divider"></div><div class="reviews-header"><h3 class="reviews-title">' + window.i18n.t('reviews.title') + '</h3><div class="reviews-header-right"><span class="reviews-avg-wrap"><span class="reviews-no-badge">' + window.i18n.t('reviews.loading') + '</span></span><select class="reviews-sort-select" id="reviews-sort-select" aria-label="Trier les avis"><option value="recent">' + window.i18n.t('reviews.sortRecent') + '</option><option value="desc">' + window.i18n.t('reviews.sortDesc') + '</option><option value="asc">' + window.i18n.t('reviews.sortAsc') + '</option></select></div></div><div class="reviews-list" id="reviews-list-inner"><div class="reviews-spinner"><span class="mc-loader" aria-hidden="true"></span></div></div>' + formHtml;
     const reviewLoginBtn = section.querySelector('#review-deblock-login-btn');
     if (reviewLoginBtn) reviewLoginBtn.addEventListener('click', function () { if (!Deblock.getUser()) openAuthPage(); });
     // Actions de modération sur les avis : délégation d'événement, car la liste
@@ -4387,7 +4388,7 @@
     if (playersSearchInput) playersSearchInput.value = '';
     currentPlayersList = [];
     if (playersModalCount) playersModalCount.textContent = '';
-    if (playersListContainer) playersListContainer.innerHTML = '<div class="loading-state"><md-circular-progress indeterminate aria-hidden="true"></md-circular-progress><p>' + window.i18n.t('modal.loadingPlayers') + '</p></div>';
+    if (playersListContainer) playersListContainer.innerHTML = '<div class="loading-state"><span class="mc-loader" aria-hidden="true"></span><p>' + window.i18n.t('modal.loadingPlayers') + '</p></div>';
     playersModal.hidden = false;
     syncModalOpenState();
     if (!serverId) { playersListContainer.innerHTML = '<div class="error-state"><p>' + window.i18n.t('modal.noInviteCode') + '</p></div>'; return; }
@@ -6182,7 +6183,7 @@
   function renderStatsLoading() {
     clearStatsContent();
     if (statsSection) { statsSection.classList.add('is-loading'); statsSection.classList.remove('is-error'); }
-    showStatsStatus('<div class="loading-state"><md-circular-progress indeterminate aria-hidden="true"></md-circular-progress><p>' + escapeHtml(statsT('stats.loading')) + '</p></div>');
+    showStatsStatus('<div class="loading-state"><span class="mc-loader" aria-hidden="true"></span><p>' + escapeHtml(statsT('stats.loading')) + '</p></div>');
   }
 
   function renderStatsError() {
@@ -6614,15 +6615,10 @@
       })
       .catch(function (err) {
         console.error('Erreur de chargement du nombre de serveurs', err);
-        // Pas de tiret orphelin : on retire l'indicateur indisponible (la
-        // statistique « langues disponibles » reste affichée).
-        var item = serversEl.closest ? serversEl.closest('.stat-item') : null;
-        if (item) item.hidden = true;
-        var divider = item && item.nextElementSibling;
-        if (divider && divider.classList.contains('stat-divider')) divider.hidden = true;
+        // Pas de tiret orphelin ni de bloc vide : on masque le bloc stats.
+        var statsBox = document.getElementById('hero-stats');
+        if (statsBox) statsBox.hidden = true;
       });
-    var langsEl = document.getElementById('stat-langs');
-    if (langsEl && window.i18n && window.i18n.languages) langsEl.textContent = window.i18n.languages.length;
   })();
 
   /* ── Bouton « revenir en haut » (pages serveurs + mises à jour) ── */

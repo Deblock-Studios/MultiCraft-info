@@ -6,18 +6,16 @@
   "nav.download": "ダウンロード",
   "nav.theGame": "ゲーム",
   "nav.profile": "プロフィール",
-
   "home.title": "<span class=\"gradient-text\">MultiCraft</span> のすべて",
   "home.subtitle": "ゲームのアップデート一覧とすべてのサーバーをここで確認できます。",
   "home.cardServersTitle": "サーバー一覧",
-  "home.cardServersDesc": "7800 以上のサーバーを誇る巨大データベースから新しいサーバーを見つけよう。",
+  "home.cardServersDesc": "新しいサーバーを見つけて、自分にぴったりのサーバーを探そう。",
   "home.cardUpdatesTitle": "アップデート",
   "home.cardUpdatesDesc": "誰よりも早くゲームのアップデートをチェック！",
   "home.cardTelegramTitle": "Telegram",
   "home.cardTelegramDesc": "Telegramに参加して、サイトとMultiCraftの最新情報をいち早く受け取ろう！",
   "home.statServers": "登録サーバー数",
   "home.newYear": "あけましておめでとう！",
-
   "footer.tagline": "MultiCraft プレイヤーのための究極のサイト。",
   "footer.source": "ソースコード",
   "footer.notAffiliated": "当サイトは MultiCraft と提携していません。",
@@ -26,9 +24,7 @@
   "footer.rights": "© Deblock Studios 2026 — 無断転載を禁じます",
   "footer.musicCredit": "音楽：<a href=\"https://youtu.be/XH3ueF02l2A\" target=\"_blank\" rel=\"noopener noreferrer\">Pixel Christmas March</a>／<a href=\"https://www.youtube.com/@muzofob\" target=\"_blank\" rel=\"noopener noreferrer\">muzofob</a>",
   "footer.legal": "法的通知とプライバシーポリシー",
-
   "meta.description": "MultiCraft Info — MultiCraft サーバーに関するニュース、アップデート、情報。",
-
   "updates.subtitle": "最新のゲーム情報を新しい順に掲載。",
   "updates.aiNotice": "AI による自動翻訳のため、更新内容に不正確な点が含まれる場合があります。",
   "updates.loading": "アップデートを読み込み中…",
@@ -48,7 +44,6 @@
   "updates.chatDeleteError": "このメッセージを削除できませんでした。",
   "updates.chatBlocked": "❌ メッセージはブロックされました - 人種差別・同性愛嫌悪の内容は禁止です",
   "updates.chatCensored": "⚠️ メッセージは伏せ字になりました（不適切な言葉）",
-
   "servers.subtitle": "リアルタイムのサーバー一覧。サーバーを見つけてワンクリックで参加。",
   "servers.loading": "サーバーを読み込み中…",
   "servers.searchPlaceholder": "サーバーを検索…",
@@ -90,7 +85,6 @@
   "servers.descLangTurkish": "トルコ語",
   "servers.descLangUkrainian": "ウクライナ語",
   "servers.descLangRussian": "ロシア語",
-
   "gameInfo.subtitle": "MultiCraft の物理サーバー一覧。",
   "gameInfo.locations": {
     "Falkenstein, Allemagne": "Falkenstein, ドイツ",
@@ -101,7 +95,6 @@
     "Helsinki, Finlande": "ヘルシンキ, フィンランド",
     "Sydney, Autralie": "シドニー, オーストラリア"
   },
-
   "download.subtitle": "Android 版 MultiCraft をダウンロードして、好きなバージョンを選べます。",
   "download.androidTitle": "Android",
   "download.androidDesc": "Android 端末にインストールするための APK ファイル。",
@@ -112,7 +105,6 @@
   "download.btnWindows": "Windows 版をダウンロード",
   "download.latest": "（最新バージョン）",
   "download.error": "利用可能なバージョンを読み込めませんでした。",
-
   "modal.serverInfo": "サーバー情報",
   "modal.server": "サーバー",
   "modal.descriptionTitle": "説明",
@@ -133,11 +125,9 @@
   "modal.noInviteCode": "このサーバーの招待コードは見つかりませんでした。",
   "modal.playerOnline1": "人がオンライン",
   "modal.playerOnlineN": "人がオンライン",
-
   "official.eyebrow": "公式サーバー",
   "official.title": "公式サーバー",
   "official.text": "このサーバーは MultiCraft に直接属しています。ゲームのアップデートがいち早く配信されます。",
-
   "reviews.title": "⭐ コミュニティのレビュー",
   "reviews.loading": "読み込み中…",
   "reviews.sortRecent": "最新順",
@@ -154,7 +144,6 @@
   "reviews.submit": "送信",
   "reviews.loginPrompt": "レビューを投稿するには Deblock でログインしてください。",
   "reviews.loginBtn": "ログイン",
-
   "deblock.heroTitle": "DEBLOCK アカウント",
   "deblock.tagline": "ひとつのアカウントで、ひとつの宇宙を",
   "deblock.login": "ログイン",
@@ -179,7 +168,6 @@
   "deblock.logout": "ログアウト",
   "deblock.consent": "<a href=\"/legal.html#deblock-privacy\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--green);\">プライバシーポリシー</a>と<a href=\"/legal.html#deblock-tos\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--green);\">利用規約</a>に同意します。",
   "deblock.consentRequired": "プライバシーポリシーと利用規約に同意してください。",
-
   "profile.title": "マイプロフィール",
   "profile.subtitle": "個人情報を管理",
   "profile.settings": "設定",
@@ -212,12 +200,10 @@
   "profile.avatarTooBig": "❌ 画像が大きすぎます（最大 2 MB）。",
   "profile.logout": "ログアウト",
   "profile.logoutBtn": "ログアウト",
-
   "chat.title": "グローバルチャット",
   "chat.placeholder": "メッセージを入力...",
   "chat.loginPrompt": "チャットするには Deblock でログインしてください。",
   "chat.send": "送信",
-
   "lagTest.btnOpen": "📡 遅延をテスト",
   "lagTest.eyebrow": "遅延テスト",
   "lagTest.title": "📡 遅延をテスト",
@@ -241,10 +227,8 @@
   "modal.joinDiscord": "Discord に参加",
   "lagTest.colUrl": "URL",
   "lagTest.colLatency": "遅延",
-
   "ui.openMenu": "メニューを開く",
   "ui.scrollTop": "ページの先頭へ戻る",
-
   "settings.ariaLabel": "設定",
   "settings.theme": "テーマ",
   "settings.themeNormal": "標準",
@@ -271,7 +255,6 @@
   "settings.clickSoundsDesc": "Sound played on every click",
   "settings.music": "サイトの音楽",
   "settings.musicDesc": "閲覧中にバックグラウンドで再生します。ここでオフにできます。",
-
   "nav.stats": "統計",
   "stats.subtitle": "サーバーデータベースの推移を計測ごとに表示します。",
   "stats.snapshotNote": "計測は毎日 4:00 UTC に行われます。表示される日付は UTC の日付です。",
@@ -295,7 +278,6 @@
   "stats.games": "ゲーム",
   "stats.hardcore": "ハードコア",
   "stats.snapshots": "件の計測",
-
   "stats.international": "インターナショナル",
   "stats.globalServer": "グローバルサーバー"
 }

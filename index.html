@@ -54,15 +54,14 @@
       } catch (e) { /* stockage indisponible : on garde le thème Normal */ }
     })();
   </script>
-  <!-- Composants Material Web officiels (interrupteur du réglage « hublots »,
-       indicateurs de chargement). Chargés en différé : si le CDN est
-       injoignable, le reste du site fonctionne exactement pareil. -->
+  <!-- Composant Material Web officiel (interrupteur du réglage « hublots »).
+       Chargé en différé : si le CDN est injoignable, le reste du site
+       fonctionne exactement pareil. -->
   <script type="importmap">
     { "imports": { "@material/web/": "https://esm.run/@material/web/" } }
   </script>
   <script type="module">
     import '@material/web/switch/switch.js';
-    import '@material/web/progress/circular-progress.js';
   </script>
   <style>
     /* ── Language Switcher : bouton drapeau + menu déroulant ── */
@@ -915,7 +914,7 @@
             <span class="home-card-icon" aria-hidden="true"><svg class="icon"><use href="#i-server"></use></svg></span>
             <span class="home-card-text">
               <span class="home-card-title" data-i18n="home.cardServersTitle">Liste des serveurs</span>
-              <span class="home-card-desc" data-i18n="home.cardServersDesc">Découvrez de nouveaux serveurs dans notre gigantesque base de +7800 serveurs.</span>
+              <span class="home-card-desc" data-i18n="home.cardServersDesc">Découvrez de nouveaux serveurs et trouvez celui qui vous correspond.</span>
             </span>
             <span class="home-card-arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow-right"></use></svg></span>
           </a>
@@ -923,11 +922,6 @@
             <div class="stat-item">
               <span class="stat-value" id="stat-servers">—</span>
               <span class="stat-label" data-i18n="home.statServers">serveurs répertoriés</span>
-            </div>
-            <span class="stat-divider" aria-hidden="true"></span>
-            <div class="stat-item">
-              <span class="stat-value" id="stat-langs">—</span>
-              <span class="stat-label" data-i18n="home.statLanguages">langues disponibles</span>
             </div>
           </div>
         </div>
@@ -985,7 +979,7 @@
       <p id="updates-filter-info" class="updates-filter-info" hidden></p>
       <div id="updates-container" class="updates-list">
         <div class="loading-state">
-          <md-circular-progress indeterminate aria-hidden="true"></md-circular-progress>
+          <span class="mc-loader" aria-hidden="true"></span>
           <p data-i18n="updates.loading">Chargement des mises à jour…</p>
         </div>
       </div>
@@ -1069,7 +1063,7 @@
    <!--   <p class="servers-data-date" data-i18n="servers.dataDate">Date des données : 30/07/2026</p> -->
       <div id="servers-container" class="servers-grid">
         <div class="loading-state">
-          <md-circular-progress indeterminate aria-hidden="true"></md-circular-progress>
+          <span class="mc-loader" aria-hidden="true"></span>
           <p data-i18n="servers.loading">Chargement des serveurs…</p>
         </div>
       </div>
@@ -1274,7 +1268,7 @@
           </div>
           <!-- Loading spinner for auth -->
           <div id="deblock-auth-loading" class="deblock-auth-loading" hidden>
-            <md-circular-progress indeterminate aria-hidden="true"></md-circular-progress>
+            <span class="mc-loader" aria-hidden="true"></span>
             <p style="margin-top:0.5rem;font-size:0.85rem;color:var(--text-muted);" data-i18n="deblock.loading">Chargement…</p>
           </div>
         </div>
@@ -1584,7 +1578,7 @@
       <div id="lag-test-results" class="lag-test-results" hidden>
         <div id="lag-test-loading" class="lag-test-loading" hidden>
           <p class="lag-test-loading-title" data-i18n="lagTest.testingTitle">Test en cours</p>
-          <md-circular-progress class="lag-test-progress" indeterminate aria-hidden="true"></md-circular-progress>
+          <span class="mc-loader lag-test-progress" aria-hidden="true"></span>
           <p class="lag-test-loading-server">
             <span class="lag-test-loading-server-label" data-i18n="lagTest.usingServer">Serveur utilisé :</span>
             <span id="lag-test-loading-server-value" class="lag-test-loading-server-value"></span>

@@ -6,18 +6,16 @@
   "nav.download": "تنزيل",
   "nav.theGame": "اللعبة",
   "nav.profile": "الملف الشخصي",
-
   "home.title": "كل شيء عن <span class=\"gradient-text\">MultiCraft</span>",
   "home.subtitle": "ستجد هنا قائمة تحديثات اللعبة وكل خوادمها.",
   "home.cardServersTitle": "قائمة الخوادم",
-  "home.cardServersDesc": "اكتشف خوادم جديدة في قاعدتنا الضخمة التي تضم أكثر من 7800 خادم.",
+  "home.cardServersDesc": "اكتشف خوادم جديدة واعثر على الخادم الذي يناسبك.",
   "home.cardUpdatesTitle": "التحديثات",
   "home.cardUpdatesDesc": "اكتشف تحديثات اللعبة قبل الجميع!",
   "home.cardTelegramTitle": "Telegram",
   "home.cardTelegramDesc": "انضم إلى قناتنا على تيليجرام لتصلك أخبار الموقع وMultiCraft أولًا بأول!",
   "home.statServers": "خادمًا مسجلًا",
   "home.newYear": "سنة جديدة سعيدة!",
-
   "footer.tagline": "الموقع الأمثل للاعبي MultiCraft.",
   "footer.source": "الشيفرة المصدرية",
   "footer.notAffiliated": "نحن غير تابعين لـ MultiCraft.",
@@ -26,9 +24,7 @@
   "footer.rights": "© Deblock Studios 2026 — جميع الحقوق محفوظة",
   "footer.musicCredit": "الموسيقى: <a href=\"https://youtu.be/XH3ueF02l2A\" target=\"_blank\" rel=\"noopener noreferrer\">Pixel Christmas March</a> من <a href=\"https://www.youtube.com/@muzofob\" target=\"_blank\" rel=\"noopener noreferrer\">muzofob</a>.",
   "footer.legal": "إشعار قانوني وسياسة الخصوصية",
-
   "meta.description": "MultiCraft Info — أخبار وتحديثات ومعلومات عن خوادم MultiCraft.",
-
   "updates.subtitle": "أحدث أخبار اللعبة، مرتبة من الأحدث إلى الأقدم.",
   "updates.aiNotice": "ترجمة آلية بالذكاء الاصطناعي: قد تحتوي نصوص التحديثات على أخطاء.",
   "updates.loading": "جارٍ تحميل التحديثات…",
@@ -48,7 +44,6 @@
   "updates.chatDeleteError": "تعذّر حذف هذه الرسالة.",
   "updates.chatBlocked": "❌ تم حظر الرسالة - المحتوى العنصري/المعادي للمثليين ممنوع",
   "updates.chatCensored": "⚠️ تم حجب الرسالة (لغة غير لائقة)",
-
   "servers.subtitle": "قائمة الخوادم المباشرة. اعثر على خادم وانضم بنقرة واحدة.",
   "servers.loading": "جارٍ تحميل الخوادم…",
   "servers.searchPlaceholder": "ابحث عن خادم…",
@@ -90,7 +85,6 @@
   "servers.descLangTurkish": "التركية",
   "servers.descLangUkrainian": "الأوكرانية",
   "servers.descLangRussian": "الروسية",
-
   "gameInfo.subtitle": "قائمة خوادم MultiCraft الفعلية.",
   "gameInfo.locations": {
     "Falkenstein, Allemagne": "Falkenstein، ألمانيا",
@@ -101,7 +95,6 @@
     "Helsinki, Finlande": "هلسنكي، فنلندا",
     "Sydney, Autralie": "سيدني، أستراليا"
   },
-
   "download.subtitle": "نزّل MultiCraft لأندرويد واختر الإصدار الذي تريده.",
   "download.androidTitle": "أندرويد",
   "download.androidDesc": "ملف APK للتثبيت على جهاز أندرويد.",
@@ -112,7 +105,6 @@
   "download.btnWindows": "تنزيل لويندوز",
   "download.latest": "(أحدث إصدار)",
   "download.error": "تعذّر تحميل الإصدارات المتاحة.",
-
   "modal.serverInfo": "معلومات الخادم",
   "modal.server": "خادم",
   "modal.descriptionTitle": "الوصف",
@@ -133,11 +125,9 @@
   "modal.noInviteCode": "لم يُعثر على رمز دعوة لهذا الخادم.",
   "modal.playerOnline1": "لاعب متصل",
   "modal.playerOnlineN": "لاعبون متصلون",
-
   "official.eyebrow": "خادم رسمي",
   "official.title": "خادم رسمي",
   "official.text": "هذا الخادم يتبع MultiCraft مباشرة. ستتوفر تحديثات اللعبة فيه مبكرًا.",
-
   "reviews.title": "⭐ تقييمات المجتمع",
   "reviews.loading": "جارٍ التحميل…",
   "reviews.sortRecent": "الأحدث",
@@ -154,7 +144,6 @@
   "reviews.submit": "إرسال",
   "reviews.loginPrompt": "سجّل الدخول عبر Deblock لترك تقييم.",
   "reviews.loginBtn": "تسجيل الدخول",
-
   "deblock.heroTitle": "حساب DEBLOCK",
   "deblock.tagline": "حساب واحد لعالم كامل",
   "deblock.login": "تسجيل الدخول",
@@ -179,7 +168,6 @@
   "deblock.logout": "تسجيل الخروج",
   "deblock.consent": "أوافق على <a href=\"/legal.html#deblock-privacy\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--green);\">سياسة الخصوصية</a> و<a href=\"/legal.html#deblock-tos\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--green);\">شروط الاستخدام</a>.",
   "deblock.consentRequired": "يرجى الموافقة على سياسة الخصوصية وشروط الاستخدام.",
-
   "profile.title": "ملفي الشخصي",
   "profile.subtitle": "أدر معلوماتك الشخصية",
   "profile.settings": "الإعدادات",
@@ -212,12 +200,10 @@
   "profile.avatarTooBig": "❌ الصورة كبيرة جدًا (بحد أقصى 2 MB).",
   "profile.logout": "تسجيل الخروج",
   "profile.logoutBtn": "تسجيل الخروج",
-
   "chat.title": "الدردشة العامة",
   "chat.placeholder": "اكتب رسالة...",
   "chat.loginPrompt": "سجّل الدخول عبر Deblock للدردشة.",
   "chat.send": "إرسال",
-
   "lagTest.btnOpen": "📡 اختبار زمن الاستجابة",
   "lagTest.eyebrow": "اختبار زمن الاستجابة",
   "lagTest.title": "📡 اختبار زمن الاستجابة",
@@ -241,10 +227,8 @@
   "modal.joinDiscord": "انضم إلى Discord",
   "lagTest.colUrl": "الرابط",
   "lagTest.colLatency": "زمن الاستجابة",
-
   "ui.openMenu": "فتح القائمة",
   "ui.scrollTop": "العودة إلى الأعلى",
-
   "settings.ariaLabel": "الإعدادات",
   "settings.theme": "المظهر",
   "settings.themeNormal": "عادي",
@@ -271,7 +255,6 @@
   "settings.clickSoundsDesc": "Sound played on every click",
   "settings.music": "موسيقى الموقع",
   "settings.musicDesc": "تُشغَّل في الخلفية أثناء التصفح. أوقفها من هنا.",
-
   "nav.stats": "الإحصائيات",
   "stats.subtitle": "تطور قاعدة بيانات السيرفرات، قياسًا بعد قياس.",
   "stats.snapshotNote": "تُجرى القياسات كل يوم عند الساعة 4:00 بتوقيت UTC: التواريخ المعروضة أيام بتوقيت UTC.",
@@ -295,7 +278,6 @@
   "stats.games": "الألعاب",
   "stats.hardcore": "هاردكور",
   "stats.snapshots": "قياس",
-
   "stats.international": "دولي",
   "stats.globalServer": "سيرفر عالمي"
 }

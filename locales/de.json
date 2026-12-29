@@ -6,18 +6,16 @@
   "nav.download": "Herunterladen",
   "nav.theGame": "Das Spiel",
   "nav.profile": "Profil",
-
   "home.title": "Alles über <span class=\"gradient-text\">MultiCraft</span>",
   "home.subtitle": "Hier findest du die Liste der Spiel-Updates und alle ihre Server.",
   "home.cardServersTitle": "Serverliste",
-  "home.cardServersDesc": "Entdecke neue Server in unserer riesigen Datenbank mit über 7800 Servern.",
+  "home.cardServersDesc": "Entdecke neue Server und finde den, der zu dir passt.",
   "home.cardUpdatesTitle": "Updates",
   "home.cardUpdatesDesc": "Erfahre als Erster von den Spiel-Updates!",
   "home.cardTelegramTitle": "Telegram",
   "home.cardTelegramDesc": "Tritt unserem Telegram bei und erhalte Neuigkeiten zur Website und zu MultiCraft als Erster!",
   "home.statServers": "gelistete Server",
   "home.newYear": "Frohes neues Jahr!",
-
   "footer.tagline": "Die ultimative Seite für MultiCraft-Spieler.",
   "footer.source": "Quellcode",
   "footer.notAffiliated": "Wir sind nicht mit MultiCraft verbunden.",
@@ -26,9 +24,7 @@
   "footer.rights": "© Deblock Studios 2026 — Alle Rechte vorbehalten",
   "footer.musicCredit": "Musik: <a href=\"https://youtu.be/XH3ueF02l2A\" target=\"_blank\" rel=\"noopener noreferrer\">Pixel Christmas March</a> von <a href=\"https://www.youtube.com/@muzofob\" target=\"_blank\" rel=\"noopener noreferrer\">muzofob</a>.",
   "footer.legal": "Impressum und Datenschutzerklärung",
-
   "meta.description": "MultiCraft Info — News, Updates und Informationen zu MultiCraft-Servern.",
-
   "updates.subtitle": "Die neuesten Spielinhalte, vom neuesten zum ältesten sortiert.",
   "updates.aiNotice": "KI-Übersetzung: Die Texte der Updates können Ungenauigkeiten enthalten.",
   "updates.loading": "Updates werden geladen…",
@@ -48,7 +44,6 @@
   "updates.chatDeleteError": "Diese Nachricht konnte nicht gelöscht werden.",
   "updates.chatBlocked": "❌ Nachricht blockiert – rassistische/homophobe Inhalte sind verboten",
   "updates.chatCensored": "⚠️ Nachricht zensiert (unangemessene Sprache)",
-
   "servers.subtitle": "Live-Serverliste. Finde einen Server und tritt mit einem Klick bei.",
   "servers.loading": "Server werden geladen…",
   "servers.searchPlaceholder": "Server suchen…",
@@ -90,7 +85,6 @@
   "servers.descLangTurkish": "Türkisch",
   "servers.descLangUkrainian": "Ukrainisch",
   "servers.descLangRussian": "Russisch",
-
   "gameInfo.subtitle": "Liste der physischen MultiCraft-Server.",
   "gameInfo.locations": {
     "Falkenstein, Allemagne": "Falkenstein, Deutschland",
@@ -101,7 +95,6 @@
     "Helsinki, Finlande": "Helsinki, Finnland",
     "Sydney, Autralie": "Sydney, Australien"
   },
-
   "download.subtitle": "Lade MultiCraft für Android herunter und wähle die gewünschte Version.",
   "download.androidTitle": "Android",
   "download.androidDesc": "APK-Datei zur Installation auf deinem Android-Gerät.",
@@ -112,7 +105,6 @@
   "download.btnWindows": "Für Windows herunterladen",
   "download.latest": "(neueste Version)",
   "download.error": "Die verfügbaren Versionen konnten nicht geladen werden.",
-
   "modal.serverInfo": "Serverinformationen",
   "modal.server": "Server",
   "modal.descriptionTitle": "Beschreibung",
@@ -133,11 +125,9 @@
   "modal.noInviteCode": "Für diesen Server wurde kein Einladungscode gefunden.",
   "modal.playerOnline1": "Spieler online",
   "modal.playerOnlineN": "Spieler online",
-
   "official.eyebrow": "Offizieller Server",
   "official.title": "Offizieller Server",
   "official.text": "Dieser Server gehört direkt zu MultiCraft. Updates sind dort früher verfügbar.",
-
   "reviews.title": "⭐ Bewertungen der Community",
   "reviews.loading": "Wird geladen…",
   "reviews.sortRecent": "Neueste",
@@ -154,7 +144,6 @@
   "reviews.submit": "Senden",
   "reviews.loginPrompt": "Melde dich mit Deblock an, um eine Bewertung abzugeben.",
   "reviews.loginBtn": "Anmelden",
-
   "deblock.heroTitle": "DEBLOCK-KONTO",
   "deblock.tagline": "Ein Konto für ein ganzes Universum",
   "deblock.login": "Anmelden",
@@ -179,7 +168,6 @@
   "deblock.logout": "Abmelden",
   "deblock.consent": "Ich akzeptiere die <a href=\"/legal.html#deblock-privacy\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--green);\">Datenschutzerklärung</a> und die <a href=\"/legal.html#deblock-tos\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--green);\">Nutzungsbedingungen</a>.",
   "deblock.consentRequired": "Bitte akzeptiere die Datenschutzerklärung und die Nutzungsbedingungen.",
-
   "profile.title": "Mein Profil",
   "profile.subtitle": "Verwalte deine persönlichen Daten",
   "profile.settings": "Einstellungen",
@@ -212,12 +200,10 @@
   "profile.avatarTooBig": "❌ Bild zu groß (max. 2 MB).",
   "profile.logout": "Abmelden",
   "profile.logoutBtn": "Abmelden",
-
   "chat.title": "Globaler Chat",
   "chat.placeholder": "Nachricht schreiben...",
   "chat.loginPrompt": "Melde dich mit Deblock an, um zu chatten.",
   "chat.send": "Senden",
-
   "lagTest.btnOpen": "📡 Latenz testen",
   "lagTest.eyebrow": "Latenztest",
   "lagTest.title": "📡 Latenz testen",
@@ -241,10 +227,8 @@
   "modal.joinDiscord": "Discord beitreten",
   "lagTest.colUrl": "URL",
   "lagTest.colLatency": "Latenz",
-
   "ui.openMenu": "Menü öffnen",
   "ui.scrollTop": "Zurück nach oben",
-
   "settings.ariaLabel": "Einstellungen",
   "settings.theme": "Design",
   "settings.themeNormal": "Normal",
@@ -271,7 +255,6 @@
   "settings.clickSoundsDesc": "Sound played on every click",
   "settings.music": "Website-Musik",
   "settings.musicDesc": "Läuft im Hintergrund, während du surfst. Hier ausschalten.",
-
   "nav.stats": "Statistiken",
   "stats.subtitle": "Entwicklung der Serverdatenbank, Momentaufnahme für Momentaufnahme.",
   "stats.snapshotNote": "Die Momentaufnahmen werden täglich um 4 Uhr UTC erstellt: die angezeigten Daten sind UTC-Tage.",
@@ -295,7 +278,6 @@
   "stats.games": "Spiele",
   "stats.hardcore": "Hardcore",
   "stats.snapshots": "Momentaufnahmen",
-
   "stats.international": "International",
   "stats.globalServer": "Globaler Server"
 }

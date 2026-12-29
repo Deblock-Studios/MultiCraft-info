@@ -6,18 +6,16 @@
   "nav.download": "İndir",
   "nav.theGame": "Oyun",
   "nav.profile": "Profil",
-
   "home.title": "<span class=\"gradient-text\">MultiCraft</span> hakkında her şey",
   "home.subtitle": "Oyun güncellemelerinin listesini ve tüm sunucularını burada bulabilirsiniz.",
   "home.cardServersTitle": "Sunucu listesi",
-  "home.cardServersDesc": "7800'den fazla sunucudan oluşan dev veritabanımızda yeni sunucular keşfedin.",
+  "home.cardServersDesc": "Yeni sunucuları keşfedin ve size en uygun olanı bulun.",
   "home.cardUpdatesTitle": "Güncellemeler",
   "home.cardUpdatesDesc": "Oyun güncellemelerini herkesten önce öğrenin!",
   "home.cardTelegramTitle": "Telegram",
   "home.cardTelegramDesc": "Site ve MultiCraft haberlerini ilk siz almak için Telegram kanalımıza katılın!",
   "home.statServers": "kayıtlı sunucu",
   "home.newYear": "Mutlu yıllar!",
-
   "footer.tagline": "MultiCraft oyuncuları için en iyi site.",
   "footer.source": "Kaynak kodu",
   "footer.notAffiliated": "MultiCraft ile bağlantımız yoktur.",
@@ -26,9 +24,7 @@
   "footer.rights": "© Deblock Studios 2026 — Tüm hakları saklıdır",
   "footer.musicCredit": "Müzik: <a href=\"https://youtu.be/XH3ueF02l2A\" target=\"_blank\" rel=\"noopener noreferrer\">Pixel Christmas March</a> — <a href=\"https://www.youtube.com/@muzofob\" target=\"_blank\" rel=\"noopener noreferrer\">muzofob</a>.",
   "footer.legal": "Yasal bilgiler ve gizlilik politikası",
-
   "meta.description": "MultiCraft Info — MultiCraft sunucuları hakkında haberler, güncellemeler ve bilgiler.",
-
   "updates.subtitle": "Oyunun en yeni içerikleri, en yeniden en eskiye doğru sıralanmıştır.",
   "updates.aiNotice": "Yapay zekâ çevirisi: güncelleme metinleri yanlışlıklar içerebilir.",
   "updates.loading": "Güncellemeler yükleniyor…",
@@ -48,7 +44,6 @@
   "updates.chatDeleteError": "Bu mesaj silinemedi.",
   "updates.chatBlocked": "❌ Mesaj engellendi - ırkçı/homofobik içerik yasaktır",
   "updates.chatCensored": "⚠️ Mesaj sansürlendi (uygunsuz dil)",
-
   "servers.subtitle": "Canlı sunucu listesi. Bir sunucu bulun ve tek tıkla katılın.",
   "servers.loading": "Sunucular yükleniyor…",
   "servers.searchPlaceholder": "Sunucu ara…",
@@ -90,7 +85,6 @@
   "servers.descLangTurkish": "Türkçe",
   "servers.descLangUkrainian": "Ukraynaca",
   "servers.descLangRussian": "Rusça",
-
   "gameInfo.subtitle": "MultiCraft fiziksel sunucularının listesi.",
   "gameInfo.locations": {
     "Falkenstein, Allemagne": "Falkenstein, Almanya",
@@ -101,7 +95,6 @@
     "Helsinki, Finlande": "Helsinki, Finlandiya",
     "Sydney, Autralie": "Sydney, Avustralya"
   },
-
   "download.subtitle": "MultiCraft'ı Android için indirin ve istediğiniz sürümü seçin.",
   "download.androidTitle": "Android",
   "download.androidDesc": "Android cihazınıza kurulacak APK dosyası.",
@@ -112,7 +105,6 @@
   "download.btnWindows": "Windows için indir",
   "download.latest": "(son sürüm)",
   "download.error": "Mevcut sürümler yüklenemedi.",
-
   "modal.serverInfo": "Sunucu bilgileri",
   "modal.server": "Sunucu",
   "modal.descriptionTitle": "Açıklama",
@@ -133,11 +125,9 @@
   "modal.noInviteCode": "Bu sunucu için davet kodu bulunamadı.",
   "modal.playerOnline1": "oyuncu çevrimiçi",
   "modal.playerOnlineN": "oyuncu çevrimiçi",
-
   "official.eyebrow": "Resmî sunucu",
   "official.title": "Resmî sunucu",
   "official.text": "Bu sunucu doğrudan MultiCraft'a aittir. Güncellemeler burada daha erken yayınlanır.",
-
   "reviews.title": "⭐ Topluluk yorumları",
   "reviews.loading": "Yükleniyor…",
   "reviews.sortRecent": "En yeni",
@@ -154,7 +144,6 @@
   "reviews.submit": "Gönder",
   "reviews.loginPrompt": "Yorum bırakmak için Deblock ile giriş yapın.",
   "reviews.loginBtn": "Giriş yap",
-
   "deblock.heroTitle": "DEBLOCK HESABI",
   "deblock.tagline": "Tek hesapla koca bir evren",
   "deblock.login": "Giriş",
@@ -179,7 +168,6 @@
   "deblock.logout": "Çıkış yap",
   "deblock.consent": "<a href=\"/legal.html#deblock-privacy\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--green);\">Gizlilik politikasını</a> ve <a href=\"/legal.html#deblock-tos\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--green);\">kullanım koşullarını</a> kabul ediyorum.",
   "deblock.consentRequired": "Lütfen gizlilik politikasını ve kullanım koşullarını kabul edin.",
-
   "profile.title": "Profilim",
   "profile.subtitle": "Kişisel bilgilerinizi yönetin",
   "profile.settings": "Ayarlar",
@@ -212,12 +200,10 @@
   "profile.avatarTooBig": "❌ Görsel çok büyük (en fazla 2 MB).",
   "profile.logout": "Çıkış yap",
   "profile.logoutBtn": "Çıkış yap",
-
   "chat.title": "Genel Sohbet",
   "chat.placeholder": "Bir mesaj yazın...",
   "chat.loginPrompt": "Sohbet etmek için Deblock ile giriş yapın.",
   "chat.send": "Gönder",
-
   "lagTest.btnOpen": "📡 Gecikmeyi test et",
   "lagTest.eyebrow": "Gecikme testi",
   "lagTest.title": "📡 Gecikmeyi test et",
@@ -241,10 +227,8 @@
   "modal.joinDiscord": "Discord'a Katıl",
   "lagTest.colUrl": "URL",
   "lagTest.colLatency": "Gecikme",
-
   "ui.openMenu": "Menüyü aç",
   "ui.scrollTop": "Sayfanın başına dön",
-
   "settings.ariaLabel": "Ayarlar",
   "settings.theme": "Tema",
   "settings.themeNormal": "Normal",
@@ -271,7 +255,6 @@
   "settings.clickSoundsDesc": "Sound played on every click",
   "settings.music": "Site müziği",
   "settings.musicDesc": "Gezinirken arka planda çalar. Buradan kapatın.",
-
   "nav.stats": "İstatistikler",
   "stats.subtitle": "Sunucu veritabanının gelişimi, ölçüm ölçüm.",
   "stats.snapshotNote": "Ölçümler her gün 04:00 UTC'de alınır: gösterilen tarihler UTC günleridir.",
@@ -295,7 +278,6 @@
   "stats.games": "Oyunlar",
   "stats.hardcore": "Hardcore",
   "stats.snapshots": "ölçüm",
-
   "stats.international": "Uluslararası",
   "stats.globalServer": "Küresel sunucu"
 }

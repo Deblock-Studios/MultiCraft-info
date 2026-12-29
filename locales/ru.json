@@ -6,18 +6,16 @@
   "nav.download": "Скачать",
   "nav.theGame": "Игра",
   "nav.profile": "Профиль",
-
   "home.title": "Всё о <span class=\"gradient-text\">MultiCraft</span>",
   "home.subtitle": "Здесь собраны список обновлений игры и все её серверы.",
   "home.cardServersTitle": "Список серверов",
-  "home.cardServersDesc": "Откройте для себя новые серверы в нашей огромной базе из более чем 7800 серверов.",
+  "home.cardServersDesc": "Откройте для себя новые серверы и найдите тот, что подходит именно вам.",
   "home.cardUpdatesTitle": "Обновления",
   "home.cardUpdatesDesc": "Узнавайте об обновлениях игры раньше всех!",
   "home.cardTelegramTitle": "Telegram",
   "home.cardTelegramDesc": "Присоединяйтесь к нашему Telegram, чтобы первыми узнавать новости сайта и MultiCraft!",
   "home.statServers": "серверов в базе",
   "home.newYear": "С Новым годом!",
-
   "footer.tagline": "Лучший сайт для игроков MultiCraft.",
   "footer.source": "Исходный код",
   "footer.notAffiliated": "Мы не связаны с MultiCraft.",
@@ -26,9 +24,7 @@
   "footer.rights": "© Deblock Studios 2026 — Все права защищены",
   "footer.musicCredit": "Музыка: <a href=\"https://youtu.be/XH3ueF02l2A\" target=\"_blank\" rel=\"noopener noreferrer\">Pixel Christmas March</a> — <a href=\"https://www.youtube.com/@muzofob\" target=\"_blank\" rel=\"noopener noreferrer\">muzofob</a>.",
   "footer.legal": "Правовая информация и политика конфиденциальности",
-
   "meta.description": "MultiCraft Info — новости, обновления и информация о серверах MultiCraft.",
-
   "updates.subtitle": "Последние новости игры: от самых свежих к самым старым.",
   "updates.aiNotice": "Перевод выполнен ИИ: тексты обновлений могут содержать неточности.",
   "updates.loading": "Загрузка обновлений…",
@@ -48,7 +44,6 @@
   "updates.chatDeleteError": "Не удалось удалить это сообщение.",
   "updates.chatBlocked": "❌ Сообщение заблокировано — расистский/гомофобный контент запрещён",
   "updates.chatCensored": "⚠️ Сообщение отцензурировано (неподобающие выражения)",
-
   "servers.subtitle": "Список серверов в реальном времени. Найдите сервер и присоединитесь одним кликом.",
   "servers.loading": "Загрузка серверов…",
   "servers.searchPlaceholder": "Найти сервер…",
@@ -90,7 +85,6 @@
   "servers.descLangTurkish": "Турецкий",
   "servers.descLangUkrainian": "Украинский",
   "servers.descLangRussian": "Русский",
-
   "gameInfo.subtitle": "Список физических серверов MultiCraft.",
   "gameInfo.locations": {
     "Falkenstein, Allemagne": "Фалькенштайн, Германия",
@@ -101,7 +95,6 @@
     "Helsinki, Finlande": "Хельсинки, Финляндия",
     "Sydney, Autralie": "Сидней, Австралия"
   },
-
   "download.subtitle": "Скачайте MultiCraft для Android и выберите нужную версию.",
   "download.androidTitle": "Android",
   "download.androidDesc": "APK-файл для установки на устройство Android.",
@@ -112,7 +105,6 @@
   "download.btnWindows": "Скачать для Windows",
   "download.latest": "(последняя версия)",
   "download.error": "Не удалось загрузить доступные версии.",
-
   "modal.serverInfo": "Информация о сервере",
   "modal.server": "Сервер",
   "modal.descriptionTitle": "Описание",
@@ -133,11 +125,9 @@
   "modal.noInviteCode": "Код приглашения этого сервера не найден.",
   "modal.playerOnline1": "игрок онлайн",
   "modal.playerOnlineN": "игроков онлайн",
-
   "official.eyebrow": "Официальный сервер",
   "official.title": "Официальный сервер",
   "official.text": "Этот сервер принадлежит напрямую MultiCraft. Обновления появляются здесь раньше.",
-
   "reviews.title": "⭐ Отзывы сообщества",
   "reviews.loading": "Загрузка…",
   "reviews.sortRecent": "Сначала новые",
@@ -154,7 +144,6 @@
   "reviews.submit": "Отправить",
   "reviews.loginPrompt": "Войдите через Deblock, чтобы оставить отзыв.",
   "reviews.loginBtn": "Войти",
-
   "deblock.heroTitle": "АККАУНТ DEBLOCK",
   "deblock.tagline": "Один аккаунт для целой вселенной",
   "deblock.login": "Вход",
@@ -179,7 +168,6 @@
   "deblock.logout": "Выйти",
   "deblock.consent": "Я принимаю <a href=\"/legal.html#deblock-privacy\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--green);\">политику конфиденциальности</a> и <a href=\"/legal.html#deblock-tos\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--green);\">условия использования</a>.",
   "deblock.consentRequired": "Примите политику конфиденциальности и условия использования.",
-
   "profile.title": "Мой профиль",
   "profile.subtitle": "Управляйте своей личной информацией",
   "profile.settings": "Настройки",
@@ -212,12 +200,10 @@
   "profile.avatarTooBig": "❌ Изображение слишком большое (макс. 2 МБ).",
   "profile.logout": "Выйти",
   "profile.logoutBtn": "Выйти",
-
   "chat.title": "Глобальный чат",
   "chat.placeholder": "Написать сообщение...",
   "chat.loginPrompt": "Войдите через Deblock, чтобы общаться.",
   "chat.send": "Отправить",
-
   "lagTest.btnOpen": "📡 Проверить пинг",
   "lagTest.eyebrow": "Тест пинга",
   "lagTest.title": "📡 Проверить пинг",
@@ -241,10 +227,8 @@
   "modal.joinDiscord": "Присоединиться к Discord",
   "lagTest.colUrl": "URL",
   "lagTest.colLatency": "Пинг",
-
   "ui.openMenu": "Открыть меню",
   "ui.scrollTop": "Вернуться наверх страницы",
-
   "settings.ariaLabel": "Настройки",
   "settings.theme": "Тема",
   "settings.themeNormal": "Обычная",
@@ -271,7 +255,6 @@
   "settings.clickSoundsDesc": "Sound played on every click",
   "settings.music": "Музыка сайта",
   "settings.musicDesc": "Играет фоном во время просмотра. Отключается здесь.",
-
   "nav.stats": "Статистика",
   "stats.subtitle": "Динамика базы данных серверов, замер за замером.",
   "stats.snapshotNote": "Замеры выполняются каждый день в 4:00 UTC: показанные даты — дни по UTC.",
@@ -295,7 +278,6 @@
   "stats.games": "Игры",
   "stats.hardcore": "Хардкор",
   "stats.snapshots": "замеров",
-
   "stats.international": "Международные",
   "stats.globalServer": "Глобальный сервер"
 }

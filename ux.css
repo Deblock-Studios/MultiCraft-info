@@ -116,6 +116,51 @@ html:not(.theme-material) * {
   scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
 }
 
+/* ── Indicateur de chargement expressif (formes qui tournent et changent) ── */
+.mc-loader {
+  display: block;
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 0.85rem;
+  flex-shrink: 0;
+  background: var(--green, #22c55e);
+  border: 0;
+  border-radius: 50%;
+  transform-origin: center;
+  animation: mc-loader-morph 2.6s linear infinite;
+  will-change: transform, border-radius;
+}
+.mc-loader.lag-test-progress {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 0.85rem;
+}
+.reviews-spinner .mc-loader {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+html.theme-material .mc-loader {
+  width: 46px;
+  height: 46px;
+  background: var(--m3-primary, var(--green, #22c55e));
+}
+html.theme-material .reviews-spinner .mc-loader {
+  width: 24px;
+  height: 24px;
+}
+@keyframes mc-loader-morph {
+  0%   { border-radius: 50%; transform: rotate(0deg) scale(1); }
+  12.5% { border-radius: 50% 50% 50% 22%; transform: rotate(45deg) scale(1); }
+  25%  { border-radius: 50% 18% 50% 18%; transform: rotate(90deg) scale(1); }
+  37.5% { border-radius: 18% 50% 18% 50%; transform: rotate(135deg) scale(1); }
+  50%  { border-radius: 16%; transform: rotate(180deg) scale(0.96); }
+  62.5% { border-radius: 50% 16% 50% 50%; transform: rotate(225deg) scale(1); }
+  75%  { border-radius: 50% 50% 16% 50%; transform: rotate(270deg) scale(1); }
+  87.5% { border-radius: 50% 50% 50% 50%; transform: rotate(315deg) scale(1); }
+  100% { border-radius: 50%; transform: rotate(360deg) scale(1); }
+}
+
 /* ── 2. Boutons et contrôles communs ─────────────────────────────────────── */
 html:not(.theme-material) .btn {
   min-height: 40px;
@@ -868,6 +913,12 @@ html:not(.theme-material) .home-card-servers:hover {
   line-height: 1.35;
   color: var(--text-muted, #9aa6b5);
 }
+.home-mini-stats .stat-item:only-child {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.45rem;
+}
 .home-mini-stats .stat-divider {
   width: 1px;
   height: 34px;
@@ -1067,7 +1118,7 @@ html:not(.theme-material) .update-post:hover {
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
-  padding: 1.15rem 1.35rem;
+  padding: 1.15rem 1.35rem 0.9rem;
 }
 .update-summary .update-header {
   padding: 0;
@@ -1129,14 +1180,21 @@ html:not(.theme-material) .update-summary .update-title { font-family: var(--fon
   font-size: 0.96rem;
   line-height: 1.62;
 }
+/* Une fois la fiche ouverte, l'extrait laisse place au texte complet : le
+   début du texte n'est jamais affiché deux fois. */
+.update-post.is-open .update-excerpt { display: none; }
 .update-summary-foot {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 0.1rem;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0 1.35rem 1.15rem;
 }
+.update-summary-foot .update-read-more { order: 1; }
+.update-summary-foot .update-media-count { order: 2; }
+.update-post.is-open .update-summary-foot { padding-top: 0.7rem; }
 .update-media-count {
   font-size: 0.82rem;
   color: var(--text-muted, #9aa6b5);
@@ -1179,21 +1237,26 @@ html:not(.theme-material) .update-body {
 .update-images {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  align-items: start;
   gap: 0.7rem;
   padding: 0 1.35rem 1.35rem;
 }
 .update-images img,
 .update-images video {
+  display: block;
   width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
+  height: auto;
+  max-width: 100%;
+  aspect-ratio: auto;
+  object-fit: contain;
   border-radius: 9px;
 }
 .update-images > :only-child {
   grid-column: 1 / -1;
-  max-width: 620px;
+  width: auto;
+  height: auto;
+  max-width: min(100%, 620px);
   justify-self: center;
-  aspect-ratio: auto;
   object-fit: contain;
 }
 .update-full .update-chat-toggle {
@@ -1237,7 +1300,8 @@ html:not(.theme-material) .update-body {
     -webkit-overflow-scrolling: touch;
   }
   .updates-chip { flex-shrink: 0; min-height: 42px; padding: 0.35rem 0.8rem; font-size: 0.82rem; }
-  .update-summary { padding: 1rem; gap: 0.55rem; }
+  .update-summary { padding: 1rem 1rem 0.8rem; gap: 0.55rem; }
+  .update-summary-foot { padding: 0 1rem 1.05rem; }
   .update-summary .update-title { font-size: 1.18rem; }
   .update-excerpt { font-size: 0.94rem; }
   .update-share { width: 40px; padding: 0; }
@@ -2225,9 +2289,7 @@ html:not(.theme-material) .chat-header-title { font-family: var(--font-display);
     position: fixed;
     inset: 0;
     z-index: 999;
-    background: rgba(0, 0, 0, 0.58);
-    -webkit-backdrop-filter: blur(2px);
-    backdrop-filter: blur(2px);
+    background: rgba(0, 0, 0, 0.42);
   }
   body.chat-open { overflow: hidden; }
   body.chat-open .chat-bubble { display: none; }

@@ -6,18 +6,16 @@
   "nav.download": "Pellgargañ",
   "nav.theGame": "Ar c'hoari",
   "nav.profile": "Profil",
-
   "home.title": "Pep tra diwar-benn <span class=\"gradient-text\">MultiCraft</span>",
   "home.subtitle": "Kavout a reot amañ roll hizivadennoù ar c'hoari hag e holl servijerioù.",
   "home.cardServersTitle": "Roll ar servijerioù",
-  "home.cardServersDesc": "Dizoloit servijerioù nevez en hor bazenn roadennoù ramzel gant ouzhpenn 7800 servijer.",
+  "home.cardServersDesc": "Dizoloit servijerioù nevez ha kavit an hini a zere ouzhoc'h.",
   "home.cardUpdatesTitle": "Hizivadennoù",
   "home.cardUpdatesDesc": "Dizoloit hizivadennoù ar c'hoari a-raok an holl!",
   "home.cardTelegramTitle": "Telegram",
   "home.cardTelegramDesc": "Deuit en hor Telegram da resev keloù al lec'hienn ha re MultiCraft a-raok an holl !",
   "home.statServers": "servijer renablet",
   "home.newYear": "Bloaz nevez laouen !",
-
   "footer.tagline": "Al lec'hienn diwezhañ evit ar MultiCrafters.",
   "footer.source": "Kod mammenn",
   "footer.notAffiliated": "N'omp ket liammet ouzh MultiCraft.",
@@ -26,9 +24,7 @@
   "footer.rights": "© Deblock Studios 2026 — Gwirioù holl vir",
   "footer.musicCredit": "Sonerezh : <a href=\"https://youtu.be/XH3ueF02l2A\" target=\"_blank\" rel=\"noopener noreferrer\">Pixel Christmas March</a> gant <a href=\"https://www.youtube.com/@muzofob\" target=\"_blank\" rel=\"noopener noreferrer\">muzofob</a>.",
   "footer.legal": "Kemennoù lezennel ha politikerezh prevezded",
-
   "meta.description": "MultiCraft Info — Keleier, hizivadennoù ha titouroù diwar-benn servijerioù MultiCraft.",
-
   "updates.subtitle": "An nevesadennoù diwezhañ eus ar c'hoari, rummataet eus an hini nevesañ d'an hini koshañ.",
   "updates.aiNotice": "Troidigezh gant IA: marteze ez eus fazioù e testennoù an hizivadennoù.",
   "updates.loading": "O kargañ an hizivadennoù…",
@@ -48,7 +44,6 @@
   "updates.chatDeleteError": "Ne c'haller ket dilemel ar gemenadenn-mañ.",
   "updates.chatBlocked": "❌ Kemenadenn stanket - berzet eo an endalc'h gouennelour/homofobek",
   "updates.chatCensored": "⚠️ Kemenadenn gwasket (yezh direizh)",
-
   "servers.subtitle": "Roll ar servijerioù war-eeun. Kavet ur servijer ha kit dezhañ en ur c'hlik.",
   "servers.loading": "O kargañ ar servijerioù…",
   "servers.searchPlaceholder": "Klask ur servijer…",
@@ -90,7 +85,6 @@
   "servers.descLangTurkish": "Turkeg",
   "servers.descLangUkrainian": "Ukrainat",
   "servers.descLangRussian": "Rusianeg",
-
   "gameInfo.subtitle": "Roll servijerioù fizikel MultiCraft.",
   "gameInfo.locations": {
     "Falkenstein, Allemagne": "Falkenstein, Alamagn",
@@ -101,7 +95,6 @@
     "Helsinki, Finlande": "Helsinki, Finland",
     "Sydney, Autralie": "Sydney, Aostralia"
   },
-
   "download.subtitle": "Pellgargit MultiCraft evit Android ha dibabit ar stumm a fell deoc'h.",
   "download.androidTitle": "Android",
   "download.androidDesc": "Restr APK da staliañ war ho trobarzhell Android.",
@@ -112,7 +105,6 @@
   "download.btnWindows": "Pellgargañ evit Windows",
   "download.latest": "(ar stumm diwezhañ)",
   "download.error": "N'haller ket kargañ ar stummoù a zo da gaout.",
-
   "modal.serverInfo": "Titouroù ar servijer",
   "modal.server": "Servijer",
   "modal.descriptionTitle": "Deskrivadur",
@@ -133,11 +125,9 @@
   "modal.noInviteCode": "Kod pedadenn ebet kavet evit ar servijer-mañ.",
   "modal.playerOnline1": "c'hoarier war-linenn",
   "modal.playerOnlineN": "c'hoarier war-linenn",
-
   "official.eyebrow": "Servijer ofisiel",
   "official.title": "Servijer ofisiel",
   "official.text": "Ar servijer-mañ a zo da MultiCraft e-unan. Hizivadennoù ar c'hoari a vo da gaout eno a-raok.",
-
   "reviews.title": "⭐ Ali ar gumuniezh",
   "reviews.loading": "O kargañ…",
   "reviews.sortRecent": "An nevesañ",
@@ -154,7 +144,6 @@
   "reviews.submit": "Kas",
   "reviews.loginPrompt": "Kennaskit gant Deblock evit lezel un ali.",
   "reviews.loginBtn": "Kennaskañ",
-
   "deblock.heroTitle": "KONT DEBLOCK",
   "deblock.tagline": "Ur gont hepken evit ur bed a-bezh",
   "deblock.login": "Kennaskañ",
@@ -179,7 +168,6 @@
   "deblock.logout": "Digennaskañ",
   "deblock.consent": "Asantiñ a ran gant ar <a href=\"/legal.html#deblock-privacy\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--green);\">politikerezh prevezded</a> hag an <a href=\"/legal.html#deblock-tos\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--green);\">divizoù implij</a>.",
   "deblock.consentRequired": "Mar plij, asantit gant ar politikerezh prevezded hag an divizoù implij.",
-
   "profile.title": "Va Frofil",
   "profile.subtitle": "Merit ho titouroù personel",
   "profile.settings": "Arventennoù",
@@ -212,12 +200,10 @@
   "profile.avatarTooBig": "❌ Skeudenn re vras (2 Mo d'ar muiañ).",
   "profile.logout": "Digennaskañ",
   "profile.logoutBtn": "Digennaskañ",
-
   "chat.title": "Flapañ hollek",
   "chat.placeholder": "Skrivit ur gemenadenn...",
   "chat.loginPrompt": "Kennaskit gant Deblock evit kaozeal.",
   "chat.send": "Kas",
-
   "lagTest.btnOpen": "📡 Arnodiñ al laten",
   "lagTest.eyebrow": "Arnod laten",
   "lagTest.title": "📡 Arnodiñ al laten",
@@ -241,10 +227,8 @@
   "modal.joinDiscord": "Mont e-barzh Discord",
   "lagTest.colUrl": "URL",
   "lagTest.colLatency": "Laten",
-
   "ui.openMenu": "Digeriñ al lañser",
   "ui.scrollTop": "Distreiñ e penn-krec'h ar bajenn",
-
   "settings.ariaLabel": "Arventennoù",
   "settings.theme": "Neuz",
   "settings.themeNormal": "Normal",
@@ -271,7 +255,6 @@
   "settings.clickSoundsDesc": "Sound played on every click",
   "settings.music": "Son ar sit",
   "settings.musicDesc": "A vez sonet en drekleur e-pad ar merdeiñ. Lazhañ anezhañ amañ.",
-
   "nav.stats": "Stadegoù",
   "stats.subtitle": "Emdroadur diaz roadennoù ar servijerien, advezh goude advezh.",
   "stats.snapshotNote": "Graet e vez an advezhioù bemdez da 4e e UTC: an deiziadoù diskouezet zo deizioù UTC.",
@@ -295,7 +278,6 @@
   "stats.games": "C'hoarioù",
   "stats.hardcore": "Hardcore",
   "stats.snapshots": "advezh",
-
   "stats.international": "Etrebroadel",
   "stats.globalServer": "Servijer hollek"
 }

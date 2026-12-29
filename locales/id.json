@@ -6,18 +6,16 @@
   "nav.download": "Unduh",
   "nav.theGame": "Game",
   "nav.profile": "Profil",
-
   "home.title": "Segalanya tentang <span class=\"gradient-text\">MultiCraft</span>",
   "home.subtitle": "Di sini kamu bisa menemukan daftar pembaruan game dan semua servernya.",
   "home.cardServersTitle": "Daftar server",
-  "home.cardServersDesc": "Temukan server baru di basis data raksasa kami dengan lebih dari 7800 server.",
+  "home.cardServersDesc": "Temukan server baru dan pilih yang paling cocok untuk Anda.",
   "home.cardUpdatesTitle": "Pembaruan",
   "home.cardUpdatesDesc": "Ketahui pembaruan game sebelum orang lain!",
   "home.cardTelegramTitle": "Telegram",
   "home.cardTelegramDesc": "Gabung Telegram kami untuk mendapat kabar situs dan MultiCraft lebih dulu!",
   "home.statServers": "server terdaftar",
   "home.newYear": "Selamat Tahun Baru!",
-
   "footer.tagline": "Situs terbaik untuk para pemain MultiCraft.",
   "footer.source": "Kode sumber",
   "footer.notAffiliated": "Kami tidak berafiliasi dengan MultiCraft.",
@@ -26,9 +24,7 @@
   "footer.rights": "© Deblock Studios 2026 — Semua hak dilindungi",
   "footer.musicCredit": "Musik: <a href=\"https://youtu.be/XH3ueF02l2A\" target=\"_blank\" rel=\"noopener noreferrer\">Pixel Christmas March</a> oleh <a href=\"https://www.youtube.com/@muzofob\" target=\"_blank\" rel=\"noopener noreferrer\">muzofob</a>.",
   "footer.legal": "Pemberitahuan hukum & kebijakan privasi",
-
   "meta.description": "MultiCraft Info — Berita, pembaruan, dan informasi tentang server MultiCraft.",
-
   "updates.subtitle": "Berita game terbaru, diurutkan dari yang paling baru ke paling lama.",
   "updates.aiNotice": "Terjemahan AI: teks pembaruan dapat mengandung ketidakakuratan.",
   "updates.loading": "Memuat pembaruan…",
@@ -48,7 +44,6 @@
   "updates.chatDeleteError": "Tidak dapat menghapus pesan ini.",
   "updates.chatBlocked": "❌ Pesan diblokir - konten rasis/homofobik dilarang",
   "updates.chatCensored": "⚠️ Pesan disensor (bahasa tidak pantas)",
-
   "servers.subtitle": "Daftar server langsung. Temukan server dan bergabung dengan satu klik.",
   "servers.loading": "Memuat server…",
   "servers.searchPlaceholder": "Cari server…",
@@ -90,7 +85,6 @@
   "servers.descLangTurkish": "Turki",
   "servers.descLangUkrainian": "Ukraina",
   "servers.descLangRussian": "Rusia",
-
   "gameInfo.subtitle": "Daftar server fisik MultiCraft.",
   "gameInfo.locations": {
     "Falkenstein, Allemagne": "Falkenstein, Jerman",
@@ -101,7 +95,6 @@
     "Helsinki, Finlande": "Helsinki, Finlandia",
     "Sydney, Autralie": "Sydney, Australia"
   },
-
   "download.subtitle": "Unduh MultiCraft untuk Android dan pilih versi yang kamu inginkan.",
   "download.androidTitle": "Android",
   "download.androidDesc": "File APK untuk dipasang di perangkat Android-mu.",
@@ -112,7 +105,6 @@
   "download.btnWindows": "Unduh untuk Windows",
   "download.latest": "(versi terbaru)",
   "download.error": "Tidak dapat memuat versi yang tersedia.",
-
   "modal.serverInfo": "Informasi server",
   "modal.server": "Server",
   "modal.descriptionTitle": "Deskripsi",
@@ -133,11 +125,9 @@
   "modal.noInviteCode": "Kode undangan untuk server ini tidak ditemukan.",
   "modal.playerOnline1": "pemain online",
   "modal.playerOnlineN": "pemain online",
-
   "official.eyebrow": "Server resmi",
   "official.title": "Server resmi",
   "official.text": "Server ini milik MultiCraft secara langsung. Pembaruan game tersedia lebih awal di sana.",
-
   "reviews.title": "⭐ Ulasan komunitas",
   "reviews.loading": "Memuat…",
   "reviews.sortRecent": "Terbaru",
@@ -154,7 +144,6 @@
   "reviews.submit": "Kirim",
   "reviews.loginPrompt": "Masuk dengan Deblock untuk meninggalkan ulasan.",
   "reviews.loginBtn": "Masuk",
-
   "deblock.heroTitle": "AKUN DEBLOCK",
   "deblock.tagline": "Satu akun untuk seluruh semesta",
   "deblock.login": "Masuk",
@@ -179,7 +168,6 @@
   "deblock.logout": "Keluar",
   "deblock.consent": "Saya menyetujui <a href=\"/legal.html#deblock-privacy\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--green);\">kebijakan privasi</a> dan <a href=\"/legal.html#deblock-tos\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--green);\">syarat penggunaan</a>.",
   "deblock.consentRequired": "Harap setujui kebijakan privasi dan syarat penggunaan.",
-
   "profile.title": "Profil saya",
   "profile.subtitle": "Kelola informasi pribadimu",
   "profile.settings": "Pengaturan",
@@ -212,12 +200,10 @@
   "profile.avatarTooBig": "❌ Gambar terlalu besar (maks. 2 MB).",
   "profile.logout": "Keluar",
   "profile.logoutBtn": "Keluar",
-
   "chat.title": "Obrolan global",
   "chat.placeholder": "Ketik pesan...",
   "chat.loginPrompt": "Masuk dengan Deblock untuk mengobrol.",
   "chat.send": "Kirim",
-
   "lagTest.btnOpen": "📡 Uji latensi",
   "lagTest.eyebrow": "Uji latensi",
   "lagTest.title": "📡 Uji latensi",
@@ -241,10 +227,8 @@
   "modal.joinDiscord": "Gabung ke Discord",
   "lagTest.colUrl": "URL",
   "lagTest.colLatency": "Latensi",
-
   "ui.openMenu": "Buka menu",
   "ui.scrollTop": "Kembali ke atas",
-
   "settings.ariaLabel": "Pengaturan",
   "settings.theme": "Tema",
   "settings.themeNormal": "Normal",
@@ -271,7 +255,6 @@
   "settings.clickSoundsDesc": "Sound played on every click",
   "settings.music": "Musik situs",
   "settings.musicDesc": "Diputar di latar belakang saat menjelajah. Matikan di sini.",
-
   "nav.stats": "Statistik",
   "stats.subtitle": "Perkembangan basis data server, catatan demi catatan.",
   "stats.snapshotNote": "Pencatatan dilakukan setiap hari pukul 4:00 UTC: tanggal yang ditampilkan adalah hari UTC.",
@@ -295,7 +278,6 @@
   "stats.games": "Permainan",
   "stats.hardcore": "Hardcore",
   "stats.snapshots": "catatan",
-
   "stats.international": "Internasional",
   "stats.globalServer": "Server global"
 }

@@ -904,6 +904,18 @@
     "images": "[1.jpg]"
   },
   {
+    "slug": "leaderboard",
+    "date": "2026-12-28",
+    "title": "Interface de leaderboard retravaillée",
+    "author": "",
+    "sourceLang": "fr",
+    "availableLangs": [
+      "en",
+      "fr"
+    ],
+    "images": "[1.jpg]"
+  },
+  {
     "slug": "liste-de-joueurs",
     "date": "",
     "title": "liste-de-joueurs",

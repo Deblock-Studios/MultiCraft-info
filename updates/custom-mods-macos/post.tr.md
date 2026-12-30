@@ -6,4 +6,4 @@ images: [1.jpg, 2.jpg]
 
 Özel modlar MacOS'ta kullanılabilir, MoNTE48 onaylıyor.
 
-macOS'taki MultiCraft istemcisinde "Server hosting" sekmesi sağda bir tezgâh simgesi gösteriyor (aşağıdaki ekran görüntülerine bakın).
+macOS'ta bu özellik bir Premium hesap gerektirir (MultiCraft premium). MultiCraft istemcisinde "Server hosting" sekmesi sağda bir tezgâh simgesi gösteriyor (aşağıdaki ekran görüntülerine bakın).

@@ -6,4 +6,4 @@ images: [1.jpg, 2.jpg]
 
 Mod kustom tersedia di MacOS, konfirmasi MoNTE48.
 
-Di klien MultiCraft pada macOS, tab "Server hosting" menampilkan ikon meja kerja di sebelah kanan (lihat tangkapan layar di bawah).
+Fitur ini di macOS memerlukan akun Premium (MultiCraft premium). Di klien MultiCraft, tab "Server hosting" menampilkan ikon meja kerja di sebelah kanan (lihat tangkapan layar di bawah).

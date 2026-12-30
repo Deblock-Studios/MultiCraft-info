@@ -6,4 +6,4 @@ images: [1.jpg, 2.jpg]
 
 Les mods custom sont disponibles sur MacOS, confirme MoNTE48.
 
-Dans le client MultiCraft sur macOS, l'onglet « Server hosting » affiche une icône d'établi à droite (voir les captures ci-dessous).
+Cette fonctionnalité sur macOS nécessite un compte Premium (MultiCraft premium). Dans le client MultiCraft, l'onglet « Server hosting » affiche une icône d'établi à droite (voir les captures ci-dessous).

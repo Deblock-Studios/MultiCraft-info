@@ -6,4 +6,4 @@ images: [1.jpg, 2.jpg]
 
 المودات المخصصة متاحة على MacOS، يؤكد MoNTE48.
 
-تتطلب هذه الميزة على macOS حساب Premium (MultiCraft premium). في عميل MultiCraft، يعرض تبويب «Server hosting» أيقونة طاولة عمل على اليمين (انظر لقطات الشاشة أدناه).
+تتطلب هذه الميزة على macOS Premium، لكنها غير قابلة للاستخدام حاليًا لأن Premium معطّل. في عميل MultiCraft، يعرض تبويب «Server hosting» أيقونة طاولة عمل على اليمين (انظر لقطات الشاشة أدناه).

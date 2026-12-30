@@ -6,4 +6,4 @@ images: [1.jpg, 2.jpg]
 
 Custom mods are available on MacOS, confirms MoNTE48.
 
-This feature on macOS requires a Premium account (MultiCraft premium). In the MultiCraft client, the "Server hosting" tab shows a workbench icon on the right (see the screenshots below).
+This feature on macOS requires Premium, but it is impossible to use for now because Premium is disabled. In the MultiCraft client, the "Server hosting" tab shows a workbench icon on the right (see the screenshots below).

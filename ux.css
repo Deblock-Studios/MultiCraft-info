@@ -2490,7 +2490,17 @@ html:not(.theme-material) .chat-header-title { font-family: var(--font-display);
   background: rgba(255, 255, 255, 0.04);
 }
 .chat-messages { padding: 14px; }
+.chat-messages.chat-messages--conversations { padding: 8px; }
 .chat-footer { padding: 10px 12px 12px; }
+.chat-back-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--text-muted, #9aa6b5);
+}
+.chat-conv { min-height: 58px; }
+.chat-footer[hidden] { display: none !important; }
 .chat-input-row textarea { font-size: 1rem; min-height: 44px; }
 .chat-send-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
 .chat-login-prompt { font-size: 0.9rem; line-height: 1.45; }
@@ -2550,10 +2560,11 @@ html:not(.theme-material) .chat-header-title { font-family: var(--font-display);
   .chat-tabs { padding: 0 10px; gap: 4px; }
   .chat-tab {
     min-height: 46px;
-    padding: 0 8px;
-    font-size: 0.9rem;
+    padding: 0 6px;
+    font-size: 0.88rem;
   }
   .chat-messages { padding: 12px; }
+  .chat-messages.chat-messages--conversations { padding: 8px; }
   .chat-footer { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
   .chat-input-row textarea { font-size: 16px; }
 }

@@ -1868,6 +1868,55 @@ html.theme-material .chat-msg-time {
   color: var(--m3-on-surface-variant);
 }
 
+html.theme-material .chat-day-separator {
+  color: var(--m3-on-surface-variant);
+}
+
+html.theme-material .chat-day-separator::before,
+html.theme-material .chat-day-separator::after {
+  background: var(--m3-outline-variant, var(--border));
+}
+
+html.theme-material .chat-day-separator span {
+  background: var(--m3-surface-container-highest);
+  border-color: transparent;
+}
+
+html.theme-material .chat-back-btn {
+  color: var(--m3-on-surface-variant);
+}
+
+html.theme-material .chat-back-btn:hover {
+  background: var(--m3-state-hover, rgba(255, 255, 255, 0.05));
+  color: var(--m3-on-surface);
+}
+
+html.theme-material .chat-conv:hover {
+  background: var(--m3-state-hover, rgba(255, 255, 255, 0.05));
+}
+
+html.theme-material .chat-conv-avatar {
+  background: var(--m3-primary-container);
+  color: var(--m3-on-primary-container);
+  border-color: transparent;
+}
+
+html.theme-material .chat-conv-name {
+  color: var(--m3-on-surface);
+}
+
+html.theme-material .chat-conv-time,
+html.theme-material .chat-conv-preview,
+html.theme-material .chat-conv-you,
+html.theme-material .chat-private-empty-hint {
+  color: var(--m3-on-surface-variant);
+}
+
+html.theme-material .chat-private-empty-icon {
+  background: var(--m3-primary-container);
+  border-color: transparent;
+}
+
 html.theme-material .chat-footer {
   background: var(--m3-surface-container);
 }

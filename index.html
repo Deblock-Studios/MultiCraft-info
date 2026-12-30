@@ -1497,6 +1497,9 @@
       <!-- Header -->
       <div class="chat-header">
         <div class="chat-header-left">
+          <button type="button" id="chat-private-back" class="chat-back-btn" aria-label="Retour aux conversations" title="Retour aux conversations" data-i18n-aria-label="chat.privateBack" data-i18n-title="chat.privateBack" hidden>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
           <span class="chat-header-title" id="chat-title">Global <span class="chat-header-title-accent">Chat</span></span>
         </div>
         <div class="chat-header-actions">
@@ -1513,7 +1516,7 @@
         <button class="chat-tab active" data-tab="global" onclick="switchChatTab('global')"><span>Global</span></button>
         <button class="chat-tab" data-tab="french" onclick="switchChatTab('french')"><span>Français</span></button>
         <button class="chat-tab" data-tab="english" onclick="switchChatTab('english')"><span>English</span></button>
-        <button class="chat-tab" data-tab="private" onclick="switchChatTab('private')" id="private-tab" hidden><span>Privé</span></button>
+        <button class="chat-tab" data-tab="private" onclick="switchChatTab('private')" id="private-tab"><span data-i18n="chat.privateTab">Privés</span></button>
       </div>
       <!-- Messages -->
       <div id="chat-messages" class="chat-messages">

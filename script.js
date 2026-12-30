@@ -4578,38 +4578,175 @@
 
   /* ── Fonctions du chat ── */
 
+  let chatLoadSeq = 0;
+  let privateConversations = [];
+  let currentPrivatePartnerName = '';
+
+  function chatT(key, fallback) {
+    try {
+      if (window.i18n && typeof window.i18n.t === 'function') {
+        var value = window.i18n.t(key);
+        if (value && value !== key) return value;
+      }
+    } catch (e) { /* i18n indisponible */ }
+    return fallback || '';
+  }
+
+  function chatDayKey(value) {
+    var d = value instanceof Date ? value : new Date(value);
+    if (isNaN(d.getTime())) return '';
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function compareChatMessages(a, b) {
+    var byDate = String(a.created_at || '').localeCompare(String(b.created_at || ''));
+    if (byDate !== 0) return byDate;
+    return String(a.id).localeCompare(String(b.id), undefined, { numeric: true });
+  }
+
+  function chatYesterdayKey() {
+    var now = new Date();
+    return chatDayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+  }
+
+  function chatDayLabel(dayKey) {
+    if (!dayKey) return '';
+    if (dayKey === chatDayKey(new Date())) return chatT('chat.today', "Aujourd'hui");
+    if (dayKey === chatYesterdayKey()) return chatT('chat.yesterday', 'Hier');
+    var parts = dayKey.split('-');
+    var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    var lang = (window.i18n && window.i18n.lang) || document.documentElement.lang || 'fr';
+    try {
+      return new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+    } catch (e) {
+      return d.toLocaleDateString();
+    }
+  }
+
+  function buildDaySeparatorHtml(dayKey) {
+    return '<div class="chat-day-separator" role="separator" data-day="' + escapeHtmlChat(dayKey) + '"><span>' + escapeHtmlChat(chatDayLabel(dayKey)) + '</span></div>';
+  }
+
+  function chatLoadingHtml() {
+    return '<p class="chat-loading">' + escapeHtmlChat(chatT('chat.loading', 'Chargement…')) + '</p>';
+  }
+
+  function privatePartnerName(partnerId) {
+    if (currentPrivatePartnerName) return currentPrivatePartnerName;
+    for (var i = 0; i < privateConversations.length; i++) {
+      if (privateConversations[i].partnerId === partnerId) return privateConversations[i].partnerName;
+    }
+    return chatT('chat.privateUnknownUser', 'Utilisateur');
+  }
+
+  function paintChatHeader() {
+    var title = document.getElementById('chat-title');
+    var backBtn = document.getElementById('chat-private-back');
+    var inPrivateConversation = currentChatTab === 'private' && !!currentPrivatePartner;
+    if (backBtn) backBtn.hidden = !inPrivateConversation;
+    if (!title) return;
+    if (currentChatTab === 'private') {
+      var label = inPrivateConversation
+        ? privatePartnerName(currentPrivatePartner)
+        : chatT('chat.privateTitle', 'Messages privés');
+      title.innerHTML = '💬 <span class="chat-header-title-accent">' + escapeHtmlChat(label) + '</span>';
+      return;
+    }
+    var titles = {
+      'global': 'Global <span class="chat-header-title-accent">Chat</span>',
+      'french': '🇫🇷 <span class="chat-header-title-accent">French</span>',
+      'english': '🇬🇧 <span class="chat-header-title-accent">English</span>'
+    };
+    title.innerHTML = titles[currentChatTab] || titles.global;
+  }
+
+  function updateChatFooterVisibility() {
+    var footer = document.querySelector('#chat-window .chat-footer');
+    var inputArea = document.getElementById('chat-input-area');
+    var loginArea = document.getElementById('chat-login-area');
+    var loggedIn = !!(window.Deblock && Deblock.getUser());
+    var isPrivate = currentChatTab === 'private';
+    var inConversation = isPrivate && !!currentPrivatePartner;
+    if (footer) footer.hidden = loggedIn && isPrivate && !inConversation;
+    if (loggedIn) {
+      if (inputArea) inputArea.hidden = false;
+      if (loginArea) loginArea.hidden = true;
+    } else {
+      if (inputArea) inputArea.hidden = true;
+      if (loginArea) loginArea.hidden = false;
+    }
+    if (chatInput) {
+      var placeholder = inConversation
+        ? chatT('chat.privatePlaceholder', 'Écrire un message privé...')
+        : chatT('chat.placeholder', 'Écrire un message...');
+      chatInput.placeholder = placeholder;
+      chatInput.setAttribute('aria-label', placeholder);
+    }
+  }
+
+  function paintChatChrome() {
+    chatMessagesEl = document.getElementById('chat-messages');
+    if (chatMessagesEl) {
+      chatMessagesEl.classList.toggle('chat-messages--conversations', currentChatTab === 'private' && !currentPrivatePartner);
+    }
+    paintChatHeader();
+    updateChatFooterVisibility();
+  }
+
+  function resetChatMessagesView() {
+    chatLoadSeq++;
+    chatMessages = [];
+    chatMessagesEl = document.getElementById('chat-messages');
+    if (!chatMessagesEl) return;
+    chatMessagesEl.innerHTML = chatLoadingHtml();
+  }
+
   function switchChatTab(tab, partnerId, partnerName) {
+    if (['global', 'french', 'english', 'private'].indexOf(tab) === -1) tab = 'global';
     currentChatTab = tab;
+    if (tab === 'private') {
+      if (partnerId) {
+        currentPrivatePartner = partnerId;
+        currentPrivatePartnerName = partnerName || '';
+      } else {
+        currentPrivatePartner = null;
+        currentPrivatePartnerName = '';
+      }
+    } else {
+      currentPrivatePartner = null;
+      currentPrivatePartnerName = '';
+    }
 
     document.querySelectorAll('.chat-tab').forEach(function (el) {
       el.classList.remove('active');
     });
-
     var tabEl = document.querySelector('.chat-tab[data-tab="' + tab + '"]');
     if (tabEl) tabEl.classList.add('active');
 
-    var privateTab = document.getElementById('private-tab');
-    if (privateTab) {
-      if (tab === 'private' && partnerId) {
-        privateTab.removeAttribute('hidden');
-        privateTab.textContent = '💬 ' + (partnerName || 'Privé');
-      } else if (tab !== 'private') {
-        privateTab.setAttribute('hidden', '');
-      }
-    }
+    paintChatChrome();
 
-    var title = document.getElementById('chat-title');
-    if (title) {
-      var titles = {
-        'global': 'Global <span class="chat-header-title-accent">Chat</span>',
-        'french': '🇫🇷 <span class="chat-header-title-accent">French</span>',
-        'english': '🇬🇧 <span class="chat-header-title-accent">English</span>',
-        'private': '💬 <span class="chat-header-title-accent">Privé</span>'
-      };
-      title.innerHTML = titles[tab] || titles.global;
+    // Changement d'onglet : on recharge toujours la vue, sans appui sur le
+    // bouton refresh. La liste des conversations déjà connue s'affiche tout de
+    // suite puis se met à jour toute seule.
+    if (tab === 'private' && !currentPrivatePartner && privateConversations.length > 0 && window.Deblock && Deblock.getUser()) {
+      chatMessages = [];
+      chatLoadSeq++;
+      chatMessagesEl = document.getElementById('chat-messages');
+      renderPrivateConversations(privateConversations);
+      loadChatMessagesForTab('private', null, { silent: true });
+    } else {
+      resetChatMessagesView();
+      loadChatMessagesForTab(tab, currentPrivatePartner);
     }
+  }
 
-    loadChatMessagesForTab(tab, partnerId);
+  function openPrivateConversation(partnerId, partnerName) {
+    if (!partnerId) return;
+    if (!Deblock.getUser()) {
+      showTemporaryNotification('❌ ' + chatT('chat.privateLoginPrompt', 'Connectez-vous pour voir vos messages privés.'));
+      return;
+    }
+    switchChatTab('private', partnerId, partnerName);
   }
 
   function startPrivateChat(userId, username) {
@@ -4623,6 +4760,7 @@
       return;
     }
     currentPrivatePartner = userId;
+    currentPrivatePartnerName = username || '';
     var chatWindow = document.getElementById('chat-window');
     if (chatWindow && chatWindow.hidden) {
       openChat();
@@ -4631,50 +4769,230 @@
     showTemporaryNotification('💬 Conversation privée avec ' + username, true);
   }
 
-  async function loadChatMessagesForTab(tab, partnerId) {
-    const currentUser = Deblock.getUser();
+  function buildPrivateConversations(rows, myId) {
+    function validName(name) {
+      return name && name !== 'Inconnu' && name !== 'Anonyme' ? name : '';
+    }
+    var byPartner = {};
+    var list = [];
+    (rows || []).forEach(function (m) {
+      var partnerId = m.sender_id === myId ? m.receiver_id : m.sender_id;
+      if (!partnerId || partnerId === myId) return;
+      var name = validName(m.sender_id === partnerId ? m.sender_username : m.receiver_username);
+      var entry = byPartner[partnerId];
+      if (!entry) {
+        entry = {
+          partnerId: partnerId,
+          partnerName: name || '',
+          lastMessage: m.message || '',
+          lastAt: m.created_at || '',
+          lastFromMe: m.sender_id === myId
+        };
+        byPartner[partnerId] = entry;
+        list.push(entry);
+      } else if (!entry.partnerName && name) {
+        entry.partnerName = name;
+      }
+    });
+    var fallbackName = chatT('chat.privateUnknownUser', 'Utilisateur');
+    list.forEach(function (entry) {
+      if (!entry.partnerName) entry.partnerName = fallbackName;
+    });
+    list.sort(function (a, b) {
+      return String(b.lastAt).localeCompare(String(a.lastAt));
+    });
+    return list;
+  }
+
+  async function fetchPrivateConversations() {
+    var currentUser = Deblock.getUser();
+    if (!currentUser) return [];
+    var myId = encodeURIComponent(currentUser.id);
+    var url = SUPABASE_URL + '/rest/v1/private_messages?select=*&or=(sender_id.eq.' + myId + ',receiver_id.eq.' + myId + ')&order=created_at.desc&limit=500';
+    var res = await fetchWithTimeout(url, { headers: getApiHeaders() }, 15000);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    var rows = await res.json();
+    return buildPrivateConversations(Array.isArray(rows) ? rows : [], currentUser.id);
+  }
+
+  function formatChatListTime(isoString) {
+    if (!isoString) return '';
+    var day = chatDayKey(isoString);
+    if (!day) return '';
+    if (day === chatDayKey(new Date())) return formatTime(isoString);
+    if (day === chatYesterdayKey()) return chatT('chat.yesterday', 'Hier');
+    var parts = day.split('-');
+    var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    var lang = (window.i18n && window.i18n.lang) || document.documentElement.lang || 'fr';
+    try {
+      var sameYear = d.getFullYear() === new Date().getFullYear();
+      return new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', year: sameYear ? undefined : 'numeric' }).format(d);
+    } catch (e) {
+      return d.toLocaleDateString();
+    }
+  }
+
+  var lastConversationsSignature = '';
+
+  function conversationsSignature(convs) {
+    return convs.map(function (c) {
+      return c.partnerId + ':' + c.lastAt + ':' + c.lastMessage + ':' + c.partnerName + ':' + (c.lastFromMe ? '1' : '0');
+    }).join('|');
+  }
+
+  function renderPrivateConversations(convs) {
     chatMessagesEl = document.getElementById('chat-messages');
-    if (!chatMessagesEl) {
-      console.error('chatMessagesEl not found');
+    if (!chatMessagesEl) return;
+    var youPrefix = '<span class="chat-conv-you">' + escapeHtmlChat(chatT('chat.privateYou', 'Vous :')) + '</span> ';
+    lastConversationsSignature = conversationsSignature(convs);
+    chatMessagesEl.innerHTML = convs.map(function (c) {
+      var name = c.partnerName || chatT('chat.privateUnknownUser', 'Utilisateur');
+      var initial = name.trim().charAt(0).toUpperCase() || '?';
+      return '<button type="button" class="chat-conv" data-partner-id="' + escapeHtmlChat(c.partnerId) + '" data-partner-name="' + escapeHtmlChat(name) + '">'
+        + '<span class="chat-conv-avatar" aria-hidden="true">' + escapeHtmlChat(initial) + '</span>'
+        + '<span class="chat-conv-body">'
+        + '<span class="chat-conv-top"><span class="chat-conv-name">' + escapeHtmlChat(name) + '</span>'
+        + '<span class="chat-conv-time">' + escapeHtmlChat(formatChatListTime(c.lastAt)) + '</span></span>'
+        + '<span class="chat-conv-preview">' + (c.lastFromMe ? youPrefix : '') + escapeHtmlChat(c.lastMessage) + '</span>'
+        + '</span>'
+        + '</button>';
+    }).join('');
+    chatMessagesEl.querySelectorAll('.chat-conv').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        openPrivateConversation(btn.getAttribute('data-partner-id'), btn.getAttribute('data-partner-name'));
+      });
+    });
+  }
+
+  function renderPrivateEmptyState() {
+    chatMessagesEl = document.getElementById('chat-messages');
+    if (!chatMessagesEl) return;
+    lastConversationsSignature = '';
+    chatMessagesEl.innerHTML = '<div class="chat-private-empty">'
+      + '<div class="chat-private-empty-icon" aria-hidden="true">💬</div>'
+      + '<p class="chat-private-empty-title">' + escapeHtmlChat(chatT('chat.privateEmpty', 'Aucune conversation privée')) + '</p>'
+      + '<p class="chat-private-empty-hint">' + escapeHtmlChat(chatT('chat.privateEmptyHint', 'Ouvrez une conversation depuis un message public avec le bouton 💬.')) + '</p>'
+      + '</div>';
+  }
+
+  function renderPrivateLoginState() {
+    chatMessagesEl = document.getElementById('chat-messages');
+    if (!chatMessagesEl) return;
+    lastConversationsSignature = '';
+    chatMessagesEl.innerHTML = '<div class="chat-private-empty">'
+      + '<div class="chat-private-empty-icon" aria-hidden="true">🔒</div>'
+      + '<p class="chat-private-empty-title">' + escapeHtmlChat(chatT('chat.privateLoginPrompt', 'Connectez-vous pour voir vos messages privés.')) + '</p>'
+      + '</div>';
+  }
+
+  async function loadPrivateListView(seq, silent) {
+    chatMessagesEl = document.getElementById('chat-messages');
+    if (!chatMessagesEl) return;
+    var currentUser = Deblock.getUser();
+    if (!currentUser) {
+      if (seq !== chatLoadSeq) return;
+      privateConversations = [];
+      renderPrivateLoginState();
       return;
     }
-
-    var hasVisibleMessages = !!chatMessagesEl.querySelector('.chat-msg');
-    if (!hasVisibleMessages) {
-      chatMessagesEl.innerHTML = '<p class="chat-loading">Chargement…</p>';
-    }
-
     try {
-      var url;
-      if (tab === 'private' && partnerId && currentUser) {
-        url = SUPABASE_URL + '/rest/v1/private_messages?select=*&or=(sender_id.eq.' +
-          currentUser.id + ',receiver_id.eq.' + currentUser.id +
-          ')&order=created_at.asc&limit=50';
-      } else {
-        url = SUPABASE_URL + '/rest/v1/global_chat?select=*&channel=eq.' + tab + '&order=created_at.desc&limit=50';
+      var convs = await fetchPrivateConversations();
+      if (seq !== chatLoadSeq) return;
+      privateConversations = convs;
+      if (!convs.length) {
+        renderPrivateEmptyState();
+        return;
       }
+      if (silent && conversationsSignature(convs) === lastConversationsSignature) return;
+      renderPrivateConversations(convs);
+    } catch (err) {
+      console.error('Erreur chargement conversations privées:', err);
+      if (seq !== chatLoadSeq) return;
+      if (!chatMessagesEl.querySelector('.chat-conv')) {
+        chatMessagesEl.innerHTML = '<p class="chat-error">' + escapeHtmlChat(chatT('chat.privateError', 'Impossible de charger les conversations.')) + '</p>';
+      }
+    }
+  }
 
+  async function loadPrivateMessages(partnerId, seq, silent) {
+    chatMessagesEl = document.getElementById('chat-messages');
+    if (!chatMessagesEl) return;
+    var currentUser = Deblock.getUser();
+    if (!currentUser || !partnerId) {
+      if (seq !== chatLoadSeq) return;
+      renderPrivateLoginState();
+      return;
+    }
+    try {
+      var me = encodeURIComponent(currentUser.id);
+      var them = encodeURIComponent(partnerId);
+      var url = SUPABASE_URL + '/rest/v1/private_messages?select=*&or=(and(sender_id.eq.' + me + ',receiver_id.eq.' + them + '),and(sender_id.eq.' + them + ',receiver_id.eq.' + me + '))&order=created_at.desc&limit=100';
       var res = await fetchWithTimeout(url, { headers: getApiHeaders() }, 15000);
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      var msgs = await res.json();
+      var rows = await res.json();
+      if (seq !== chatLoadSeq) return;
+      var msgs = (Array.isArray(rows) ? rows : []).slice().sort(compareChatMessages);
 
-      if (tab === 'private') {
-        msgs = msgs.filter(function (m) {
-          return (m.sender_id === currentUser.id && m.receiver_id === partnerId) ||
-            (m.sender_id === partnerId && m.receiver_id === currentUser.id);
-        });
+      var partnerName = '';
+      msgs.forEach(function (m) {
+        var candidate = m.sender_id === partnerId ? m.sender_username : m.receiver_username;
+        if (candidate && candidate !== 'Inconnu' && candidate !== 'Anonyme') partnerName = candidate;
+      });
+      if (partnerName && partnerName !== currentPrivatePartnerName) {
+        currentPrivatePartnerName = partnerName;
+        paintChatHeader();
       }
 
-      msgs.reverse();
       chatMessages = msgs;
 
       if (msgs.length === 0) {
-        chatMessagesEl.innerHTML = '<p class="chat-empty">Aucun message pour le moment.</p>';
+        if (!silent || !chatMessagesEl.querySelector('.chat-msg')) {
+          chatMessagesEl.innerHTML = '<p class="chat-empty">' + escapeHtmlChat(chatT('chat.privateEmptyChat', 'Aucun message dans cette conversation. Dites bonjour !')) + '</p>';
+        }
       } else {
-        var isFirstLoad = !hasVisibleMessages;
+        var hasVisible = !!chatMessagesEl.querySelector('.chat-msg');
         var wasAtBottom = chatMessagesEl.scrollHeight - chatMessagesEl.scrollTop - chatMessagesEl.clientHeight < 60;
+        if (!hasVisible) {
+          renderMessagesForTab(msgs, 'private');
+          scrollToBottom();
+        } else {
+          appendNewMessagesForTab(msgs, 'private');
+          if (wasAtBottom) scrollToBottom();
+        }
+      }
 
-        if (isFirstLoad) {
+      if (chatOpen) {
+        markChatAsSeen();
+      }
+    } catch (err) {
+      console.error('Erreur chargement messages privés:', err);
+      if (seq !== chatLoadSeq) return;
+      if (!chatMessagesEl.querySelector('.chat-msg')) {
+        chatMessagesEl.innerHTML = '<p class="chat-error">' + escapeHtmlChat(chatT('chat.loadError', 'Impossible de charger les messages.')) + '</p>';
+      }
+    }
+  }
+
+  async function loadChannelMessages(tab, seq, silent) {
+    chatMessagesEl = document.getElementById('chat-messages');
+    if (!chatMessagesEl) return;
+    try {
+      var url = SUPABASE_URL + '/rest/v1/global_chat?select=*&channel=eq.' + encodeURIComponent(tab) + '&order=created_at.desc&limit=50';
+      var res = await fetchWithTimeout(url, { headers: getApiHeaders() }, 15000);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var rows = await res.json();
+      if (seq !== chatLoadSeq) return;
+      var msgs = (Array.isArray(rows) ? rows : []).slice().sort(compareChatMessages);
+      chatMessages = msgs;
+
+      if (msgs.length === 0) {
+        if (!silent || !chatMessagesEl.querySelector('.chat-msg')) {
+          chatMessagesEl.innerHTML = '<p class="chat-empty">Aucun message pour le moment.</p>';
+        }
+      } else {
+        var hasVisible = !!chatMessagesEl.querySelector('.chat-msg');
+        var wasAtBottom = chatMessagesEl.scrollHeight - chatMessagesEl.scrollTop - chatMessagesEl.clientHeight < 60;
+        if (!hasVisible) {
           renderMessagesForTab(msgs, tab);
           scrollToBottom();
         } else {
@@ -4688,21 +5006,37 @@
       }
     } catch (err) {
       console.error('Erreur chargement messages:', err);
-      if (!hasVisibleMessages) {
-        chatMessagesEl.innerHTML = '<p class="chat-error">Impossible de charger les messages.</p>';
+      if (seq !== chatLoadSeq) return;
+      if (!chatMessagesEl.querySelector('.chat-msg')) {
+        chatMessagesEl.innerHTML = '<p class="chat-error">' + escapeHtmlChat(chatT('chat.loadError', 'Impossible de charger les messages.')) + '</p>';
       }
     }
+  }
+
+  function loadChatMessagesForTab(tab, partnerId, opts) {
+    opts = opts || {};
+    var seq = ++chatLoadSeq;
+    var silent = !!opts.silent;
+    if (tab === 'private' && !partnerId) return loadPrivateListView(seq, silent);
+    if (tab === 'private' && partnerId) return loadPrivateMessages(partnerId, seq, silent);
+    return loadChannelMessages(tab, seq, silent);
   }
 
   function renderMessagesForTab(msgs, tab) {
     chatMessagesEl = document.getElementById('chat-messages');
     if (!chatMessagesEl) return;
 
-    if (tab === 'private') {
-      chatMessagesEl.innerHTML = msgs.map(buildPrivateMessageHtml).join('');
-    } else {
-      chatMessagesEl.innerHTML = msgs.map(buildMessageHtml).join('');
-    }
+    var html = '';
+    var lastDay = '';
+    msgs.forEach(function (msg) {
+      var day = msg.created_at ? chatDayKey(msg.created_at) : '';
+      if (day && day !== lastDay) {
+        html += buildDaySeparatorHtml(day);
+        lastDay = day;
+      }
+      html += tab === 'private' ? buildPrivateMessageHtml(msg) : buildMessageHtml(msg);
+    });
+    chatMessagesEl.innerHTML = html;
     addMessageActions();
   }
 
@@ -4718,9 +5052,15 @@
       existingIds[el.getAttribute('data-msg-id')] = el;
     });
 
+    var separators = chatMessagesEl.querySelectorAll('.chat-day-separator');
+    var lastDay = separators.length ? separators[separators.length - 1].getAttribute('data-day') : '';
+
+    var sorted = (msgs || []).slice().sort(compareChatMessages);
+
     var fragment = document.createDocumentFragment();
-    msgs.forEach(function (msg) {
+    sorted.forEach(function (msg) {
       var id = String(msg.id);
+      var day = msg.created_at ? chatDayKey(msg.created_at) : '';
       if (existingIds[id]) {
         var newHtml = tab === 'private' ? buildPrivateMessageHtml(msg) : buildMessageHtml(msg);
         var tmp = document.createElement('div');
@@ -4729,12 +5069,18 @@
         if (newEl && existingIds[id].outerHTML !== newEl.outerHTML) {
           existingIds[id].replaceWith(newEl);
         }
-      } else {
-        var html = tab === 'private' ? buildPrivateMessageHtml(msg) : buildMessageHtml(msg);
-        var tmp2 = document.createElement('div');
-        tmp2.innerHTML = html;
-        if (tmp2.firstElementChild) fragment.appendChild(tmp2.firstElementChild);
+        return;
       }
+      if (day && day !== lastDay) {
+        var sepHolder = document.createElement('div');
+        sepHolder.innerHTML = buildDaySeparatorHtml(day);
+        if (sepHolder.firstElementChild) fragment.appendChild(sepHolder.firstElementChild);
+        lastDay = day;
+      }
+      var html = tab === 'private' ? buildPrivateMessageHtml(msg) : buildMessageHtml(msg);
+      var tmp2 = document.createElement('div');
+      tmp2.innerHTML = html;
+      if (tmp2.firstElementChild) fragment.appendChild(tmp2.firstElementChild);
     });
     chatMessagesEl.appendChild(fragment);
     addMessageActions();
@@ -4758,12 +5104,14 @@
   function buildPrivateMessageHtml(msg) {
     const currentUser = Deblock.getUser();
     var isSelf = currentUser && msg.sender_id === currentUser.id;
-    var senderName = isSelf ? msg.sender_username : msg.receiver_username;
+    var senderName = msg.sender_username || (isSelf
+      ? (window.Deblock ? Deblock.getDisplayName() : '')
+      : (currentPrivatePartnerName || chatT('chat.privateUnknownUser', 'Utilisateur')));
     var avatar = isSelf ? Deblock.getAvatarUrl() : '';
 
     var avatarHtml = avatar
       ? '<img class="chat-msg-avatar" src="' + escapeHtmlChat(avatar) + '" alt="' + escapeHtmlChat(senderName) + '" loading="lazy">'
-      : '<div class="chat-msg-avatar" style="background:var(--bg-card);display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--text-muted);border-radius:50%;">' + escapeHtmlChat(senderName.charAt(0).toUpperCase()) + '</div>';
+      : '<div class="chat-msg-avatar" style="background:var(--bg-card);display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--text-muted);border-radius:50%;">' + escapeHtmlChat((senderName || '?').charAt(0).toUpperCase()) + '</div>';
     avatarHtml = chatAvatarHtml(avatarHtml, msg, !!isSelf);
 
     var time = msg.created_at ? formatTime(msg.created_at) : '';
@@ -4772,7 +5120,7 @@
     return '<div class="chat-msg' + (isSelf ? ' self' : '') + '" data-msg-id="' + escapeHtmlChat(msg.id) + '">'
       + avatarHtml
       + '<div class="chat-msg-content">'
-      + '<span class="chat-msg-user">' + escapeHtmlChat(userDisplay) + ' <span style="font-size:0.6rem;color:var(--text-dim);">(privé)</span></span>'
+      + '<span class="chat-msg-user">' + escapeHtmlChat(userDisplay) + '</span>'
       + '<div class="chat-msg-bubble">' + escapeHtmlChat(msg.message) + '</div>'
       + '<span class="chat-msg-time">' + time + '</span>'
       + '</div>'
@@ -5154,12 +5502,17 @@
 
     // Message privé
     if (currentChatTab === 'private' && currentPrivatePartner) {
-      var partnerName = 'Inconnu';
-      var partnerMsg = chatMessages.find(function (m) {
-        return m.sender_id === currentPrivatePartner || m.receiver_id === currentPrivatePartner;
-      });
-      if (partnerMsg) {
-        partnerName = partnerMsg.sender_id === currentPrivatePartner ? partnerMsg.sender_username : partnerMsg.receiver_username;
+      var partnerName = currentPrivatePartnerName || '';
+      if (!partnerName) {
+        var partnerMsg = chatMessages.find(function (m) {
+          return m.sender_id === currentPrivatePartner || m.receiver_id === currentPrivatePartner;
+        });
+        if (partnerMsg) {
+          partnerName = partnerMsg.sender_id === currentPrivatePartner ? partnerMsg.sender_username : partnerMsg.receiver_username;
+        }
+      }
+      if (!partnerName || partnerName === 'Inconnu') {
+        partnerName = privatePartnerName(currentPrivatePartner);
       }
       chatInput.value = '';
       chatInput.style.height = 'auto';
@@ -5275,18 +5628,7 @@
 
   /* ── Mise à jour de l'état du chat ── */
   function updateChatAuthState() {
-    var chatInputArea = document.getElementById('chat-input-area');
-    var chatLoginArea = document.getElementById('chat-login-area');
-
-    if (!chatInputArea || !chatLoginArea) return;
-
-    if (Deblock.getUser()) {
-      chatInputArea.removeAttribute('hidden');
-      chatLoginArea.setAttribute('hidden', '');
-    } else {
-      chatInputArea.setAttribute('hidden', '');
-      chatLoginArea.removeAttribute('hidden');
-    }
+    updateChatFooterVisibility();
   }
 
   function markChatAsSeen() {
@@ -5306,24 +5648,49 @@
     if (chatBackdrop) chatBackdrop.hidden = false;
     var chatBadge = document.getElementById('chat-badge');
     if (chatBadge) chatBadge.setAttribute('hidden', '');
-    updateChatAuthState();
+    paintChatChrome();
+    chatMessagesEl = document.getElementById('chat-messages');
 
-    if (chatMessages.length === 0) {
-      chatMessagesEl.innerHTML = '<p class="chat-loading">Chargement…</p>';
-      loadChatMessagesForTab(currentChatTab, currentPrivatePartner);
-    } else {
-      scrollToBottom();
+    if (chatMessagesEl) {
+      var isPrivateList = currentChatTab === 'private' && !currentPrivatePartner;
+      var loggedIn = !!(window.Deblock && Deblock.getUser());
+      if (isPrivateList && loggedIn && privateConversations.length > 0) {
+        renderPrivateConversations(privateConversations);
+        loadChatMessagesForTab('private', null, { silent: true });
+      } else if (chatMessages.length === 0) {
+        chatMessagesEl.innerHTML = chatLoadingHtml();
+        loadChatMessagesForTab(currentChatTab, currentPrivatePartner);
+      } else {
+        scrollToBottom();
+        loadChatMessagesForTab(currentChatTab, currentPrivatePartner, { silent: true });
+      }
     }
 
     if (!chatPollingInterval) {
       chatPollingInterval = setInterval(function () {
-        if (isPolling) return;
+        if (isPolling || !chatOpen) return;
         isPolling = true;
-        loadChatMessagesForTab(currentChatTab, currentPrivatePartner)
+        loadChatMessagesForTab(currentChatTab, currentPrivatePartner, { silent: true })
+          .catch(function () {})
           .finally(function () { isPolling = false; });
       }, 3000);
     }
     if (chatInput) chatInput.focus();
+  }
+
+  function reloadChatView(withSpinner) {
+    if (!chatOpen) return Promise.resolve();
+    chatMessagesEl = document.getElementById('chat-messages');
+    if (!chatMessagesEl) return Promise.resolve();
+    var refreshBtn = document.getElementById('chat-refresh-btn');
+    if (refreshBtn && withSpinner) refreshBtn.classList.add('spinning');
+    resetChatMessagesView();
+    paintChatChrome();
+    return loadChatMessagesForTab(currentChatTab, currentPrivatePartner)
+      .catch(function () {})
+      .finally(function () {
+        if (refreshBtn) refreshBtn.classList.remove('spinning');
+      });
   }
 
   function closeChat() {
@@ -5339,8 +5706,6 @@
       chatPollingInterval = null;
     }
     if (currentChatTab === 'private') {
-      currentChatTab = 'global';
-      currentPrivatePartner = null;
       switchChatTab('global');
     }
   }
@@ -5383,17 +5748,14 @@
 
     if (chatRefreshBtn) {
       chatRefreshBtn.addEventListener('click', function () {
-        if (chatOpen && chatMessagesEl) {
-          if (chatRefreshBtn) chatRefreshBtn.classList.add('spinning');
-          chatMessagesEl.innerHTML = '<p class="chat-loading">Rechargement…</p>';
-          loadChatMessagesForTab(currentChatTab, currentPrivatePartner)
-            .then(function () {
-              if (chatRefreshBtn) chatRefreshBtn.classList.remove('spinning');
-            })
-            .catch(function () {
-              if (chatRefreshBtn) chatRefreshBtn.classList.remove('spinning');
-            });
-        }
+        reloadChatView(true);
+      });
+    }
+
+    var chatPrivateBackBtn = document.getElementById('chat-private-back');
+    if (chatPrivateBackBtn) {
+      chatPrivateBackBtn.addEventListener('click', function () {
+        switchChatTab('private');
       });
     }
 
@@ -5426,19 +5788,34 @@
     // Rechargement après connexion/déconnexion authentifiée (via Deblock.onAuthStateChanged)
     Deblock.onAuthStateChanged(function () {
       setTimeout(function () {
-        updateChatAuthState();
-        if (chatOpen) {
-          if (chatRefreshBtn) chatRefreshBtn.classList.add('spinning');
-          chatMessagesEl.innerHTML = '<p class="chat-loading">Rechargement…</p>';
-          loadChatMessagesForTab(currentChatTab, currentPrivatePartner)
-            .then(function () {
-              if (chatRefreshBtn) chatRefreshBtn.classList.remove('spinning');
-            })
-            .catch(function () {
-              if (chatRefreshBtn) chatRefreshBtn.classList.remove('spinning');
-            });
+        if (!Deblock.getUser()) {
+          privateConversations = [];
+          lastConversationsSignature = '';
+          if (currentChatTab === 'private') {
+            currentPrivatePartner = null;
+            currentPrivatePartnerName = '';
+            paintChatChrome();
+          }
         }
+        updateChatAuthState();
+        if (chatOpen) reloadChatView(true);
       }, 300);
+    });
+
+    // La langue change : on retraduit les libellés du chat (titres, séparateurs
+    // de date, liste des conversations) sans recharger la page.
+    document.addEventListener('langchange', function () {
+      if (!chatOpen) return;
+      paintChatHeader();
+      updateChatFooterVisibility();
+      document.querySelectorAll('#chat-messages .chat-day-separator[data-day]').forEach(function (el) {
+        var label = el.querySelector('span');
+        if (label) label.textContent = chatDayLabel(el.getAttribute('data-day'));
+      });
+      if (currentChatTab === 'private' && !currentPrivatePartner && privateConversations.length && window.Deblock && Deblock.getUser()) {
+        lastConversationsSignature = '';
+        renderPrivateConversations(privateConversations);
+      }
     });
 
     if (!chatWindow.hidden) {
@@ -5454,20 +5831,11 @@
 
     // Exposer les fonctions globalement
     window.refreshChat = function () {
-      if (chatOpen && chatMessagesEl) {
-        if (chatRefreshBtn) chatRefreshBtn.classList.add('spinning');
-        chatMessagesEl.innerHTML = '<p class="chat-loading">Rechargement…</p>';
-        loadChatMessagesForTab(currentChatTab, currentPrivatePartner)
-          .then(function () {
-            if (chatRefreshBtn) chatRefreshBtn.classList.remove('spinning');
-          })
-          .catch(function () {
-            if (chatRefreshBtn) chatRefreshBtn.classList.remove('spinning');
-          });
-      }
+      return reloadChatView(true);
     };
     window.switchChatTab = switchChatTab;
     window.startPrivateChat = startPrivateChat;
+    window.openPrivateConversation = openPrivateConversation;
 
   })();
 

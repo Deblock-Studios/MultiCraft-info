@@ -1,5 +1,31 @@
 [
   {
+    "slug": "30-12-2026",
+    "date": "2026-12-30",
+    "title": "Nouvelles textures, pots de fleurs et mod",
+    "author": "",
+    "sourceLang": "fr",
+    "availableLangs": [
+      "ar",
+      "bn",
+      "de",
+      "en",
+      "es",
+      "fr",
+      "hi",
+      "id",
+      "ja",
+      "ko",
+      "nl",
+      "pt",
+      "ru",
+      "tr",
+      "uk",
+      "zh"
+    ],
+    "images": "[1.jpg, 2.jpg, 3.jpg]"
+  },
+  {
     "slug": "32x32-IE",
     "date": "2026-09-14",
     "title": "32x32 dans le /ie",

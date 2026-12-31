@@ -1522,6 +1522,25 @@
     "images": "[1.png, 2.png, 3.png, 4.png, 5.png]"
   },
   {
+    "slug": "rework-settings",
+    "date": "2026-12-31",
+    "title": "refonte du menu paramètres",
+    "author": "",
+    "sourceLang": "fr",
+    "availableLangs": [
+      "ar",
+      "de",
+      "es",
+      "fr",
+      "id",
+      "ru",
+      "tr",
+      "uk",
+      "zh"
+    ],
+    "images": "[1.png]"
+  },
+  {
     "slug": "save-public",
     "date": "2026-12-12",
     "title": "save partagé en public",
